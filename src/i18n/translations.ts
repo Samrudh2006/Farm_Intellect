@@ -395,7 +395,14 @@ const en: Record<string, string> = {
 };
 
 // Helper: create full translation by merging with English fallback
-function full(partial: Record<string, string>): Record<string, string> {
+// Share of the interface strings each language really has, so the picker can
+// say which languages still fall back to English instead of implying that all
+// of them are complete.
+const coverage: Record<string, number> = { en: 100 };
+
+function full(code: string, partial: Record<string, string>): Record<string, string> {
+  const total = Object.keys(en).length;
+  coverage[code] = total ? Math.round((100 * Object.keys(partial).length) / total) : 100;
   const result: Record<string, string> = {};
   for (const key of Object.keys(en)) {
     result[key] = partial[key] || en[key];
@@ -403,7 +410,7 @@ function full(partial: Record<string, string>): Record<string, string> {
   return result;
 }
 
-const hi: Record<string, string> = full({
+const hi: Record<string, string> = full('hi', {
   'auth.welcome': 'स्मार्ट क्रॉप एडवाइजरी में आपका स्वागत है',
   'auth.signin_farmer': 'किसान के रूप में साइन इन करें',
   'auth.signin_merchant': 'व्यापारी के रूप में साइन इन करें',
@@ -706,7 +713,7 @@ const hi: Record<string, string> = full({
   'schemes.no_matches': 'आपकी प्रोफ़ाइल से कोई योजना मेल नहीं खाई',
 });
 
-const bn: Record<string, string> = full({
+const bn: Record<string, string> = full('bn', {
   'auth.welcome': 'স্মার্ট ক্রপ অ্যাডভাইজরিতে স্বাগতম',
   'auth.signin_farmer': 'কৃষক হিসেবে সাইন ইন করুন',
   'auth.signin_merchant': 'ব্যবসায়ী হিসেবে সাইন ইন করুন',
@@ -905,7 +912,7 @@ const bn: Record<string, string> = full({
   'schemes.no_matches': 'আপনার প্রোফাইলের সাথে কোনো প্রকল্প মেলেনি',
 });
 
-const te: Record<string, string> = full({
+const te: Record<string, string> = full('te', {
   'auth.welcome': 'స్మార్ట్ క్రాప్ అడ్వైజరీకి స్వాగతం',
   'auth.signin_farmer': 'రైతుగా సైన్ ఇన్ చేయండి',
   'auth.signin_merchant': 'వ్యాపారిగా సైన్ ఇన్ చేయండి',
@@ -1125,7 +1132,7 @@ const te: Record<string, string> = full({
   'header.app_title': 'స్మార్ట్ క్రాప్ అడ్వైజరీ',
 });
 
-const ta: Record<string, string> = full({
+const ta: Record<string, string> = full('ta', {
   'auth.welcome': 'ஸ்மார்ட் க்ராப் அட்வைசரிக்கு வரவேற்கிறோம்',
   'auth.signin_farmer': 'விவசாயியாக உள்நுழைக',
   'auth.signin_merchant': 'வணிகராக உள்நுழைக',
@@ -1324,7 +1331,7 @@ const ta: Record<string, string> = full({
   'schemes.no_matches': 'உங்கள் சுயவிவரத்துடன் எந்த திட்டமும் பொருந்தவில்லை',
 });
 
-const mr: Record<string, string> = full({
+const mr: Record<string, string> = full('mr', {
   'auth.welcome': 'स्मार्ट क्रॉप अॅडव्हायझरीमध्ये आपले स्वागत आहे',
   'auth.signin_farmer': 'शेतकरी म्हणून साइन इन करा',
   'auth.signin_merchant': 'व्यापारी म्हणून साइन इन करा',
@@ -1460,7 +1467,7 @@ const mr: Record<string, string> = full({
   'header.app_title': 'स्मार्ट क्रॉप अॅडव्हायझरी',
 });
 
-const gu: Record<string, string> = full({
+const gu: Record<string, string> = full('gu', {
   'auth.welcome': 'સ્માર્ટ ક્રોપ એડવાઈઝરીમાં આપનું સ્વાગત છે',
   'auth.signin_farmer': 'ખેડૂત તરીકે સાઈન ઇન કરો',
   'auth.signin_merchant': 'વેપારી તરીકે સાઈન ઇન કરો',
@@ -1596,7 +1603,7 @@ const gu: Record<string, string> = full({
   'header.app_title': 'સ્માર્ટ ક્રોપ એડવાઈઝરી',
 });
 
-const kn: Record<string, string> = full({
+const kn: Record<string, string> = full('kn', {
   'auth.welcome': 'ಸ್ಮಾರ್ಟ್ ಕ್ರಾಪ್ ಅಡ್ವೈಸರಿಗೆ ಸ್ವಾಗತ',
   'auth.signin_farmer': 'ರೈತರಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ',
   'auth.signin_merchant': 'ವ್ಯಾಪಾರಿಯಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ',
@@ -1723,7 +1730,7 @@ const kn: Record<string, string> = full({
 });
 
 
-const ml: Record<string, string> = full({
+const ml: Record<string, string> = full('ml', {
   'auth.welcome': 'സ്മാർട്ട് ക്രോപ്പ് അഡ്വൈസറിയിലേക്ക് സ്വാഗതം',
   'auth.signin_farmer': 'കർഷകനായി സൈൻ ഇൻ ചെയ്യുക',
   'auth.signin_merchant': 'വ്യാപാരിയായി സൈൻ ഇൻ ചെയ്യുക',
@@ -1849,7 +1856,7 @@ const ml: Record<string, string> = full({
   'header.app_title': 'സ്മാർട്ട് ക്രോപ്പ് അഡ്വൈസറി',
 });
 
-const pa: Record<string, string> = full({
+const pa: Record<string, string> = full('pa', {
   'auth.welcome': 'ਸਮਾਰਟ ਕ੍ਰਾਪ ਐਡਵਾਈਜ਼ਰੀ ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ',
   'auth.signin_farmer': 'ਕਿਸਾਨ ਵਜੋਂ ਸਾਈਨ ਇਨ ਕਰੋ',
   'auth.signin_merchant': 'ਵਪਾਰੀ ਵਜੋਂ ਸਾਈਨ ਇਨ ਕਰੋ',
@@ -1975,7 +1982,7 @@ const pa: Record<string, string> = full({
   'header.app_title': 'ਸਮਾਰਟ ਕ੍ਰਾਪ ਐਡਵਾਈਜ਼ਰੀ',
 });
 
-const or_: Record<string, string> = full({
+const or_: Record<string, string> = full('or', {
   'auth.welcome': 'ସ୍ମାର୍ଟ କ୍ରପ ଆଡଭାଇଜରୀରେ ଆପଣଙ୍କୁ ସ୍ବାଗତ',
   'auth.signin_farmer': 'ଚାଷୀ ଭାବରେ ସାଇନ ଇନ କରନ୍ତୁ',
   'auth.signin_merchant': 'ବ୍ୟବସାୟୀ ଭାବରେ ସାଇନ ଇନ କରନ୍ତୁ',
@@ -2101,7 +2108,7 @@ const or_: Record<string, string> = full({
   'header.app_title': 'ସ୍ମାର୍ଟ କ୍ରପ ଆଡଭାଇଜରୀ',
 });
 
-const as_: Record<string, string> = full({
+const as_: Record<string, string> = full('as', {
   'auth.welcome': 'স্মাৰ্ট ক্ৰপ এডভাইজৰীলৈ আপোনাক স্বাগতম',
   'auth.signin_farmer': 'কৃষক হিচাপে ছাইন ইন কৰক',
   'auth.signin_merchant': 'ব্যৱসায়ী হিচাপে ছাইন ইন কৰক',
@@ -2227,7 +2234,7 @@ const as_: Record<string, string> = full({
   'header.app_title': 'স্মাৰ্ট ক্ৰপ এডভাইজৰী',
 });
 
-const ur: Record<string, string> = full({
+const ur: Record<string, string> = full('ur', {
   'auth.welcome': 'سمارٹ کراپ ایڈوائزری میں خوش آمدید',
   'auth.signin_farmer': 'کسان کے طور پر سائن ان کریں',
   'auth.signin_merchant': 'تاجر کے طور پر سائن ان کریں',
@@ -2353,7 +2360,7 @@ const ur: Record<string, string> = full({
   'header.app_title': 'سمارٹ کراپ ایڈوائزری',
 });
 
-const sa: Record<string, string> = full({
+const sa: Record<string, string> = full('sa', {
   'auth.welcome': 'स्मार्ट-सस्य-सलाहकारे स्वागतम्',
   'auth.signin_farmer': 'कृषकरूपेण प्रविशतु',
   'auth.signin_merchant': 'वणिग्रूपेण प्रविशतु',
@@ -2479,7 +2486,7 @@ const sa: Record<string, string> = full({
   'header.app_title': 'स्मार्ट-सस्य-सलाहकारम्',
 });
 
-const ne: Record<string, string> = full({
+const ne: Record<string, string> = full('ne', {
   'auth.welcome': 'स्मार्ट क्रप एडभाइजरीमा स्वागत छ',
   'auth.signin_farmer': 'किसानको रूपमा साइन इन गर्नुहोस्',
   'auth.signin_merchant': 'व्यापारीको रूपमा साइन इन गर्नुहोस्',
@@ -2605,7 +2612,7 @@ const ne: Record<string, string> = full({
   'header.app_title': 'स्मार्ट क्रप एडभाइजरी',
 });
 
-const sd: Record<string, string> = full({
+const sd: Record<string, string> = full('sd', {
   'auth.welcome': 'سمارٽ ڪراپ ايڊوائزري ۾ ڀلي ڪري آيا',
   'auth.signin_farmer': 'هاري طور سائن ان ڪريو',
   'auth.signin_merchant': 'واپاري طور سائن ان ڪريو',
@@ -2720,7 +2727,7 @@ const sd: Record<string, string> = full({
   'header.app_title': 'سمارٽ ڪراپ ايڊوائزري',
 });
 
-const ks: Record<string, string> = full({
+const ks: Record<string, string> = full('ks', {
   'auth.welcome': 'سمارٹ کراپ ایڈوائزری مَنٛز خوش آمدید',
   'auth.signin_farmer': 'کسان بَنِتھ سائن اِن کرِو',
   'auth.signin_merchant': 'واپاری بَنِتھ سائن اِن کرِو',
@@ -2804,7 +2811,7 @@ const ks: Record<string, string> = full({
   'header.app_title': 'سمارٹ کراپ ایڈوائزری',
 });
 
-const kok: Record<string, string> = full({
+const kok: Record<string, string> = full('kok', {
   'auth.welcome': 'स्मार्ट क्रॉप अॅडव्हायझरीक येवकार',
   'auth.signin_farmer': 'शेतकार म्हणून साइन इन करात',
   'auth.signin_merchant': 'व्यापारी म्हणून साइन इन करात',
@@ -2920,7 +2927,7 @@ const kok: Record<string, string> = full({
   'header.app_title': 'स्मार्ट क्रॉप अॅडव्हायझरी',
 });
 
-const doi: Record<string, string> = full({
+const doi: Record<string, string> = full('doi', {
   'auth.welcome': 'स्मार्ट क्रॉप एडवाइजरी च आपदा स्वागत ऐ',
   'auth.signin_farmer': 'किसान दे रूप च साइन इन करो',
   'auth.signin_merchant': 'व्यापारी दे रूप च साइन इन करो',
@@ -3036,7 +3043,7 @@ const doi: Record<string, string> = full({
   'header.app_title': 'स्मार्ट क्रॉप एडवाइजरी',
 });
 
-const mai: Record<string, string> = full({
+const mai: Record<string, string> = full('mai', {
   'auth.welcome': 'स्मार्ट क्रॉप एडवाइजरीमे अहाँक स्वागत अछि',
   'auth.signin_farmer': 'किसानक रूपमे साइन इन करू',
   'auth.signin_merchant': 'व्यापारीक रूपमे साइन इन करू',
@@ -3162,7 +3169,7 @@ const mai: Record<string, string> = full({
   'header.app_title': 'स्मार्ट क्रॉप एडवाइजरी',
 });
 
-const mni: Record<string, string> = full({
+const mni: Record<string, string> = full('mni', {
   'auth.welcome': 'স্মার্ট ক্রপ এডভাইজরীদা ওকচিল্লকপা',
   'auth.signin_farmer': 'লৌউ-শিংগী ওইনা সাইন ইন তৌবীরো',
   'auth.signin_merchant': 'লুহোংবা ওইনা সাইন ইন তৌবীরো',
@@ -3251,7 +3258,7 @@ const mni: Record<string, string> = full({
   'header.app_title': 'স্মার্ট ক্রপ এডভাইজরী',
 });
 
-const sat: Record<string, string> = full({
+const sat: Record<string, string> = full('sat', {
   'auth.welcome': 'ᱥᱢᱟᱨᱴ ᱠᱨᱚᱯ ᱮᱰᱵᱟᱭᱡᱚᱨᱤ ᱨᱮ ᱟᱢᱟᱜ ᱥᱟᱹᱜᱟᱹᱛ ᱢᱮᱱᱟᱜᱼᱟ',
   'auth.signin_farmer': 'ᱠᱤᱥᱟᱱ ᱞᱮᱠᱟᱛᱮ ᱥᱟᱭᱤᱱ ᱤᱱ ᱢᱮ',
   'auth.signin_merchant': 'ᱵᱮᱯᱟᱨᱤ ᱞᱮᱠᱟᱛᱮ ᱥᱟᱭᱤᱱ ᱤᱱ ᱢᱮ',
@@ -3336,7 +3343,7 @@ const sat: Record<string, string> = full({
   'header.app_title': 'ᱥᱢᱟᱨᱴ ᱠᱨᱚᱯ ᱮᱰᱵᱟᱭᱡᱚᱨᱤ',
 });
 
-const brx: Record<string, string> = full({
+const brx: Record<string, string> = full('brx', {
   'auth.welcome': 'स्मार्ट क्रप एडभाइजरीआव सोरजिना बोसोर ओंखारलांबाय',
   'auth.signin_farmer': 'हालो गोनां बादि साइन इन खालाम',
   'auth.signin_merchant': 'दोकाननाय बादि साइन इन खालाम',
@@ -3424,6 +3431,8 @@ const brx: Record<string, string> = full({
   'nav.settings': '⚙️ सेटिं',
   'header.app_title': 'स्मार्ट क्रप एडभाइजरी',
 });
+
+export const translationCoverage: Record<Language, number> = coverage as Record<Language, number>;
 
 export const translations: Record<Language, Record<string, string>> = {
   en,
