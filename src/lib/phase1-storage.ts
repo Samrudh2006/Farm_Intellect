@@ -148,6 +148,25 @@ export const saveCropPlans = (plans: StoredCropEntry[]) => {
   writeToStorage(CROP_PLANS_KEY, plans);
 };
 
+export interface StoredPoll {
+  id: string;
+  title: string;
+  description: string;
+  category: "crop_selection" | "pricing" | "technique" | "market_trend";
+  options: { id: string; text: string }[];
+  endDate: string | null;
+  createdAt: string;
+  voteOptionId: string | null;
+}
+
+const POLLS_KEY = "phase1-polls";
+
+export const getPolls = () => readFromStorage<StoredPoll[]>(POLLS_KEY, []);
+
+export const savePolls = (polls: StoredPoll[]) => {
+  writeToStorage(POLLS_KEY, polls);
+};
+
 export const getFieldHistoryEntries = () => {
   const stored = readFromStorage<FieldHistoryEntry[]>(FIELD_HISTORY_KEY, []);
   return stored.length > 0 ? stored : defaultFieldHistory;
