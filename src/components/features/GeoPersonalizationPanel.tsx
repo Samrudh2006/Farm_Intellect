@@ -21,7 +21,7 @@ export const GeoPersonalizationPanel = () => {
   const [preference, setPreference] = useState({
     ...storedPreference,
     languageCode: language,
-    village: storedPreference.village || user.location?.split(",")[0]?.trim() || "Doraha",
+    village: storedPreference.village || user.location?.split(",")[0]?.trim() || "",
   });
 
   const cityOptions = useMemo(() => getCitiesByState(preference.state), [preference.state]);

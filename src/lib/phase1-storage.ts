@@ -89,58 +89,6 @@ const writeToStorage = <T,>(key: string, value: T) => {
   window.dispatchEvent(new Event(PHASE1_STORAGE_EVENT));
 };
 
-const defaultFieldHistory: FieldHistoryEntry[] = [
-  {
-    id: "field-1-baseline",
-    fieldId: 1,
-    date: "2024-09-02T08:30:00.000Z",
-    type: "soil",
-    title: "Soil test baseline recorded",
-    detail: "Organic carbon improved after compost application. Nitrogen still needs a top-up before tillering.",
-    health: 78,
-    source: "Lab report",
-  },
-  {
-    id: "field-1-irrigation",
-    fieldId: 1,
-    date: "2024-09-10T06:15:00.000Z",
-    type: "irrigation",
-    title: "Protective irrigation completed",
-    detail: "Applied one irrigation cycle after a 5-day dry spell. Moisture stress indicators returned to normal.",
-    health: 84,
-    source: "Farmer log",
-  },
-  {
-    id: "field-2-warning",
-    fieldId: 2,
-    date: "2024-09-11T11:00:00.000Z",
-    type: "weather",
-    title: "Heat stress watch issued",
-    detail: "Afternoon canopy temperature crossed threshold. Field requires closer irrigation monitoring for the next 72 hours.",
-    health: 64,
-    source: "Weather alert",
-  },
-  {
-    id: "field-2-nutrient",
-    fieldId: 2,
-    date: "2024-09-14T09:45:00.000Z",
-    type: "fertilizer",
-    title: "Corrective nutrient spray applied",
-    detail: "Foliar spray completed for pH-linked nutrient uptake issue. Follow-up reading scheduled after 4 days.",
-    health: 70,
-    source: "Expert advisory",
-  },
-  {
-    id: "field-3-observation",
-    fieldId: 3,
-    date: "2024-09-16T07:20:00.000Z",
-    type: "observation",
-    title: "Canopy vigor above seasonal benchmark",
-    detail: "NDVI and plant stand count indicate strong vegetative performance compared with last week.",
-    health: 91,
-    source: "Satellite insight",
-  },
-];
 
 export const getCropPlans = () => readFromStorage<StoredCropEntry[]>(CROP_PLANS_KEY, []);
 
@@ -167,10 +115,7 @@ export const savePolls = (polls: StoredPoll[]) => {
   writeToStorage(POLLS_KEY, polls);
 };
 
-export const getFieldHistoryEntries = () => {
-  const stored = readFromStorage<FieldHistoryEntry[]>(FIELD_HISTORY_KEY, []);
-  return stored.length > 0 ? stored : defaultFieldHistory;
-};
+export const getFieldHistoryEntries = () => readFromStorage<FieldHistoryEntry[]>(FIELD_HISTORY_KEY, []);
 
 export const saveFieldHistoryEntries = (entries: FieldHistoryEntry[]) => {
   writeToStorage(FIELD_HISTORY_KEY, entries);
@@ -193,11 +138,11 @@ export const saveSchemeWizardState = (state: SchemeWizardState) => {
 
 export const getGeoPreference = () =>
   readFromStorage<GeoPreference>(GEO_PREFERENCE_KEY, {
-    state: "Punjab",
-    district: "Ludhiana",
-    village: "Doraha",
-    preferredMarket: "Khanna",
-    primaryCrop: "Wheat",
+    state: "",
+    district: "",
+    village: "",
+    preferredMarket: "",
+    primaryCrop: "",
     languageCode: "en",
   });
 
@@ -205,19 +150,7 @@ export const saveGeoPreference = (preference: GeoPreference) => {
   writeToStorage(GEO_PREFERENCE_KEY, preference);
 };
 
-export const getExpertBookings = () =>
-  readFromStorage<ExpertBooking[]>(EXPERT_BOOKINGS_KEY, [
-    {
-      id: "booking-1",
-      expertName: "Dr. Kavita Sharma",
-      expertise: "Plant pathology",
-      slot: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-      mode: "video",
-      issue: "Recurring leaf spot symptoms after irrigation swings",
-      status: "confirmed",
-      notes: "Keep recent scanner images and field history ready for review.",
-    },
-  ]);
+export const getExpertBookings = () => readFromStorage<ExpertBooking[]>(EXPERT_BOOKINGS_KEY, []);
 
 export const saveExpertBookings = (bookings: ExpertBooking[]) => {
   writeToStorage(EXPERT_BOOKINGS_KEY, bookings);

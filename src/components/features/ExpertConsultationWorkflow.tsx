@@ -11,25 +11,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { ExpertBooking, appendExpertBooking, getExpertBookings } from "@/lib/phase1-storage";
 
-const experts = [
-  { name: "Dr. Kavita Sharma", expertise: "Plant pathology", mode: ["video", "chat"] },
-  { name: "Dr. Arjun Patel", expertise: "Irrigation and soil health", mode: ["call", "video", "field_visit"] },
-  { name: "Dr. Meera Singh", expertise: "Market linkage and schemes", mode: ["chat", "call"] },
-];
+const CONSULTATION_MODES: ExpertBooking["mode"][] = ["video", "call", "chat", "field_visit"];
 
 export const ExpertConsultationWorkflow = () => {
   const { toast } = useToast();
   const [bookings, setBookings] = useState<ExpertBooking[]>(() => getExpertBookings());
   const [form, setForm] = useState({
-    expertName: experts[0].name,
-    expertise: experts[0].expertise,
+    expertName: "",
+    expertise: "",
     slot: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
     mode: "video" as ExpertBooking["mode"],
     issue: "",
     notes: "",
   });
 
-  const selectedExpert = useMemo(() => experts.find((expert) => expert.name === form.expertName) ?? experts[0], [form.expertName]);
 
   const handleBook = () => {
     if (!form.issue.trim()) {
@@ -43,8 +38,8 @@ export const ExpertConsultationWorkflow = () => {
 
     const booking: ExpertBooking = {
       id: `booking-${Date.now()}`,
-      expertName: form.expertName,
-      expertise: selectedExpert.expertise,
+      expertName: form.expertName.trim() || "Expert not named",
+      expertise: form.expertise.trim(),
       slot: new Date(form.slot).toISOString(),
       mode: form.mode,
       issue: form.issue.trim(),
@@ -57,7 +52,7 @@ export const ExpertConsultationWorkflow = () => {
     setForm((current) => ({ ...current, issue: "", notes: "" }));
     toast({
       title: "Consultation requested",
-      description: `${booking.expertName} received your ${booking.mode.replace("_", " ")} request for ${format(parseISO(booking.slot), "dd MMM, hh:mm a")}.`,
+      description: `Saved on this device as a request for ${format(parseISO(booking.slot), "dd MMM, hh:mm a")}. No expert has been notified yet.`,
     });
   };
 
@@ -76,16 +71,13 @@ export const ExpertConsultationWorkflow = () => {
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="booking-expert">Expert</Label>
-              <Select value={form.expertName} onValueChange={(value) => {
-                const expert = experts.find((item) => item.name === value) ?? experts[0];
-                setForm((current) => ({ ...current, expertName: expert.name, expertise: expert.expertise, mode: expert.mode[0] as ExpertBooking["mode"] }));
-              }}>
-                <SelectTrigger id="booking-expert"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {experts.map((expert) => <SelectItem key={expert.name} value={expert.name}>{expert.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Label htmlFor="booking-expert">Expert or clinic</Label>
+              <Input
+                id="booking-expert"
+                value={form.expertName}
+                onChange={(event) => setForm((current) => ({ ...current, expertName: event.target.value }))}
+                placeholder="Who should review this? Leave blank if unsure"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="booking-slot">Preferred slot</Label>
@@ -99,13 +91,18 @@ export const ExpertConsultationWorkflow = () => {
               <Select value={form.mode} onValueChange={(value) => setForm((current) => ({ ...current, mode: value as ExpertBooking["mode"] }))}>
                 <SelectTrigger id="booking-mode"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {selectedExpert.mode.map((mode) => <SelectItem key={mode} value={mode}>{mode.replace("_", " ")}</SelectItem>)}
+                  {CONSULTATION_MODES.map((mode) => <SelectItem key={mode} value={mode}>{mode.replace("_", " ")}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-            <div className="rounded-lg border p-3 text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">{selectedExpert.expertise}</p>
-              <p className="mt-1">Best for disease diagnosis, irrigation planning, scheme guidance, and recovery steps.</p>
+            <div className="space-y-2">
+              <Label htmlFor="booking-expertise">What do you need help with</Label>
+              <Input
+                id="booking-expertise"
+                value={form.expertise}
+                onChange={(event) => setForm((current) => ({ ...current, expertise: event.target.value }))}
+                placeholder="Disease diagnosis, irrigation, scheme paperwork..."
+              />
             </div>
           </div>
 
@@ -134,6 +131,11 @@ export const ExpertConsultationWorkflow = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
+          {bookings.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No consultations booked yet. A booking you request appears here.
+            </p>
+          )}
           {bookings.map((booking) => (
             <div key={booking.id} className="rounded-xl border p-4 shadow-sm">
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -141,7 +143,7 @@ export const ExpertConsultationWorkflow = () => {
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold">{booking.expertName}</h3>
                     <Badge variant={booking.status === "confirmed" ? "default" : booking.status === "completed" ? "outline" : "secondary"}>{booking.status}</Badge>
-                    <Badge variant="outline">{booking.expertise}</Badge>
+                    {booking.expertise && <Badge variant="outline">{booking.expertise}</Badge>}
                   </div>
                   <p className="mt-2 text-sm text-muted-foreground">{booking.issue}</p>
                   {booking.notes && <p className="mt-2 text-sm text-muted-foreground">Prep: {booking.notes}</p>}

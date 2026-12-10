@@ -71,9 +71,11 @@ export const AlertEnginePanel = () => {
       });
     }
 
-    const marketPrices = getMandiPricesByMarket(geo.preferredMarket);
-    const cropMarket = marketPrices.find((entry) => entry.commodity.toLowerCase().includes(geo.primaryCrop.toLowerCase()));
-    const cropReference = getMandiPricesByCommodity(geo.primaryCrop);
+    const marketPrices = geo.preferredMarket ? getMandiPricesByMarket(geo.preferredMarket) : [];
+    const cropMarket = geo.primaryCrop
+      ? marketPrices.find((entry) => entry.commodity.toLowerCase().includes(geo.primaryCrop.toLowerCase()))
+      : undefined;
+    const cropReference = geo.primaryCrop ? getMandiPricesByCommodity(geo.primaryCrop) : undefined;
     const marketPrice = cropMarket?.price.modalPrice;
     const msp = cropReference?.mspPrice;
     if (marketPrice && msp && marketPrice < msp) {

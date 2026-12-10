@@ -60,8 +60,8 @@ export const OfflineFarmerMode = () => {
                 {isOnline ? <Wifi className="mr-1 h-3.5 w-3.5" /> : <WifiOff className="mr-1 h-3.5 w-3.5" />}
                 {isOnline ? "Online now" : "Currently offline"}
               </Badge>
-              <Badge variant="outline">Village: {geoPreference.village}</Badge>
-              <Badge variant="outline">Market: {geoPreference.preferredMarket}</Badge>
+              <Badge variant="outline">Village: {geoPreference.village || "not set"}</Badge>
+              <Badge variant="outline">Market: {geoPreference.preferredMarket || "not set"}</Badge>
             </div>
           </div>
         </CardHeader>
