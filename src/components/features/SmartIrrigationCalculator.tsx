@@ -388,27 +388,34 @@ export const SmartIrrigationCalculator = () => {
           
           <TabsContent value="schedule" className="space-y-4">
             <div className="space-y-3">
-              <h3 className="text-lg font-semibold">Upcoming Irrigation Schedule</h3>
-              
-              {[
-                { time: "Tomorrow 6:00 AM", crop: "Wheat Field A", amount: "1,200L", status: "scheduled" },
-                { time: "Tomorrow 7:30 AM", crop: "Rice Field B", amount: "2,800L", status: "scheduled" },
-                { time: "Day After 6:00 AM", crop: "Cotton Field C", amount: "950L", status: "pending" },
-                { time: "In 3 days", crop: "Maize Field D", amount: "1,100L", status: "pending" }
-              ].map((item, index) => (
-                <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div>
-                    <p className="font-medium">{item.crop}</p>
-                    <p className="text-sm text-muted-foreground">{item.time}</p>
+              <h3 className="text-lg font-semibold">Next irrigation</h3>
+
+              {recommendation ? (
+                <>
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div>
+                      <p className="font-medium">
+                        {cropType} - {fieldSize} acre{fieldSize === "1" ? "" : "s"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {recommendation.nextIrrigation} - {recommendation.frequency}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium">{recommendation.amount.toLocaleString("en-IN")} L</p>
+                      <Badge variant="outline">{recommendation.schedule}</Badge>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-medium">{item.amount}</p>
-                    <Badge variant={item.status === "scheduled" ? "default" : "outline"}>
-                      {item.status}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
+                  <p className="text-xs text-muted-foreground">
+                    This is the result of the calculation above. Nothing is saved or scheduled automatically.
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Nothing scheduled yet. Run the calculation above and the water need it works out for this crop
+                  appears here.
+                </p>
+              )}
             </div>
           </TabsContent>
         </Tabs>
