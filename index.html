@@ -23,16 +23,13 @@
     <!-- Core fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" />
-
-    <!-- LCP hint: preload hero image so browser discovers it from HTML immediately -->
-    <link rel="preload" as="image" href="/hero-farming.jpg" fetchpriority="high" />
-
-    <!-- Regional fonts -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ol+Chiki:wght@400;600;700&family=Noto+Sans+Meetei+Mayek:wght@400;600;700&display=swap" />
+    <!-- One font request for every family the app can render. Four separate
+         stylesheet links each blocked first paint; the combined URL is one
+         render-blocking request instead of four. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Ol+Chiki:wght@400;600;700&family=Noto+Sans+Meetei+Mayek:wght@400;600;700&display=swap"
+    />
 
     <meta property="og:title" content="Farm Intellect — AI-Powered Smart Agriculture for India 🌾" />
     <meta property="og:description" content="AI crop advisory that answers in 22 Indian languages, plus weather, pest detection, market prices & government schemes for Indian farmers." />
@@ -51,10 +48,6 @@
     <link rel="dns-prefetch" href="//analytics.google.com" />
     <link rel="dns-prefetch" href="//www.googletagmanager.com" />
     
-    <!-- Preconnect for Critical Resources -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    
     <!-- Prefetch Important Resources -->
     <link rel="prefetch" href="/sitemap.xml" as="document" />
     
@@ -65,7 +58,6 @@
     <meta property="linkedin:url" content="https://farminggamma.vercel.app" />
     
     <!-- Discord Embed -->
-    <meta name="theme-color" content="#1a7d3a" />
     <meta name="twitter:title" content="Farm Intellect — AI-Powered Smart Agriculture for India" />
     <meta name="twitter:description" content="AI crop advisory answering in 22 Indian languages, weather, pest detection & market prices for Indian farmers." />
     <meta name="twitter:card" content="summary_large_image" />

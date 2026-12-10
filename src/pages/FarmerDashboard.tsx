@@ -6,7 +6,7 @@ import { RoleDashboard } from "@/components/dashboard/RoleDashboard";
 import { FarmerConsultationForm } from "@/components/consultations/FarmerConsultationForm";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLanguage } from "@/contexts/LanguageContext";
-import heroImage from "@/assets/hero-farming.png";
+import heroImage from "@/assets/hero-farming.webp";
 
 const FarmerDashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);

@@ -15,15 +15,15 @@ import {
   ArrowRight, CheckCircle, Sparkles, Zap, BarChart3, Leaf, Play, X
 } from "lucide-react";
 
-import aiRecommendationsImg from "@/assets/icons/ai-recommendations.jpg";
-import weatherIntegrationImg from "@/assets/icons/weather-integration.jpg";
-import yieldOptimizationImg from "@/assets/icons/yield-optimization.jpg";
-import pestDiseaseControlImg from "@/assets/icons/pest-disease-control.jpg";
-import smartIrrigationImg from "@/assets/icons/smart-irrigation.jpg";
-import marketAnalyticsImg from "@/assets/icons/market-analytics.jpg";
-import organicFarmingImg from "@/assets/icons/organic-farming.jpg";
-import cropScannerImg from "@/assets/icons/crop-scanner.jpg";
-import heroFarmingImg from "@/assets/hero-farming.png";
+import aiRecommendationsImg from "@/assets/icons/ai-recommendations.webp";
+import weatherIntegrationImg from "@/assets/icons/weather-integration.webp";
+import yieldOptimizationImg from "@/assets/icons/yield-optimization.webp";
+import pestDiseaseControlImg from "@/assets/icons/pest-disease-control.webp";
+import smartIrrigationImg from "@/assets/icons/smart-irrigation.webp";
+import marketAnalyticsImg from "@/assets/icons/market-analytics.webp";
+import organicFarmingImg from "@/assets/icons/organic-farming.webp";
+import cropScannerImg from "@/assets/icons/crop-scanner.webp";
+import heroFarmingImg from "@/assets/hero-farming.webp";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -202,8 +202,8 @@ const Index = () => {
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            width={1920}
-            height={1080}
+            width={1440}
+            height={810}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/90" />
           <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-accent/10" />
