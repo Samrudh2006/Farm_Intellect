@@ -7,9 +7,10 @@
     "NODE_ENV": "production"
   },
   "functions": {
-    "backend/**": {
+    "api/index.js": {
       "memory": 2048,
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "backend/**"
     }
   },
   "headers": [
@@ -143,7 +144,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/backend/src/server.js"
+      "destination": "/api/index.js"
     },
     {
       "source": "/(.*)",
