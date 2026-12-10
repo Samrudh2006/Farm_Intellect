@@ -19,40 +19,11 @@ interface FarmerProfile {
   created_at: string;
 }
 
-const DEFAULT_MOCK_FARMERS: FarmerProfile[] = [
-  {
-    user_id: "mock-farmer-1",
-    display_name: "Rajesh Kumar",
-    email: "rajesh@farmapp.local.io",
-    phone: "+919876543210",
-    location: "Karnal, Haryana",
-    avatar_url: null,
-    created_at: "2025-06-10T10:00:00Z"
-  },
-  {
-    user_id: "mock-farmer-2",
-    display_name: "Sukhwinder Singh",
-    email: "sukhwinder@farmapp.local.io",
-    phone: "+919876543220",
-    location: "Amritsar, Punjab",
-    avatar_url: null,
-    created_at: "2025-05-18T14:20:00Z"
-  },
-  {
-    user_id: "mock-farmer-3",
-    display_name: "Ramesh Patel",
-    email: "ramesh@farmapp.local.io",
-    phone: "+919876543230",
-    location: "Rajkot, Gujarat",
-    avatar_url: null,
-    created_at: "2025-04-12T09:15:00Z"
-  }
-];
-
 const MerchantFarmers = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [farmers, setFarmers] = useState<FarmerProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const user = { name: "Merchant User", role: "merchant" };
 
@@ -61,23 +32,27 @@ const MerchantFarmers = () => {
       setLoading(true);
       try {
         if (!hasSupabaseEnv) {
-          setFarmers(DEFAULT_MOCK_FARMERS);
+          setFarmers([]);
+          setLoadError("The farmer directory is not connected on this deployment.");
           setLoading(false);
           return;
         }
 
         // Get all user_ids with farmer role, then fetch their profiles
-        const { data: roles } = await supabase.from("user_roles").select("user_id").eq("role", "farmer");
+        const { data: roles, error: rolesError } = await supabase.from("user_roles").select("user_id").eq("role", "farmer");
+        if (rolesError) throw rolesError;
         if (roles && roles.length > 0) {
           const farmerIds = roles.map(r => r.user_id);
-          const { data: profiles } = await supabase.from("profiles").select("*").in("user_id", farmerIds);
+          const { data: profiles, error: profilesError } = await supabase.from("profiles").select("*").in("user_id", farmerIds);
+          if (profilesError) throw profilesError;
           setFarmers(profiles || []);
         } else {
           setFarmers([]);
         }
       } catch (err) {
-        console.warn("Failed to fetch farmers, using mock fallback:", err);
-        setFarmers(DEFAULT_MOCK_FARMERS);
+        console.warn("Failed to fetch farmers:", err);
+        setFarmers([]);
+        setLoadError("Could not load farmers. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -110,7 +85,7 @@ const MerchantFarmers = () => {
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground">
                 <Users className="h-12 w-12 mx-auto mb-3 opacity-40" />
-                <p>No partner farmers registered yet.</p>
+                <p>{loadError ?? "No partner farmers registered yet."}</p>
               </CardContent>
             </Card>
           ) : (
