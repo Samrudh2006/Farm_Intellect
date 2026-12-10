@@ -8,7 +8,7 @@
 
 <!-- ──────────────  TYPING ANIMATION HERO  ────────────── -->
 
-<a href="https://samrudh2006.github.io/farm-intellect-65/">
+<a href="https://samrudh2006.github.io/Farm_Intellect/">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=800&size=34&duration=2600&pause=900&color=22C55E&center=true&vCenter=true&multiline=true&repeat=true&width=900&height=170&lines=%F0%9F%8C%BE+Welcome+to+Farm+Intellect+65;%F0%9F%A4%96+AI+%E2%80%A2+Vision+%E2%80%A2+Voice+%E2%80%A2+Vernacular;%F0%9F%93%B1+22+Languages+%E2%80%A2+PWA+%E2%80%A2+Offline-First;%F0%9F%92%9A+Built+for+Every+Indian+Farmer+%F0%9F%87%AE%F0%9F%87%B3" alt="Typing Hero"/>
 </a>
 
@@ -17,7 +17,7 @@
 <!-- ──────────────  ACTION BUTTONS  ────────────── -->
 
 <p>
-  <a href="https://samrudh2006.github.io/farm-intellect-65/"><img src="https://img.shields.io/badge/🚀_LIVE_DEMO-22c55e?style=for-the-badge&logoColor=white&labelColor=15803d" alt="Live Demo"/></a>
+  <a href="https://samrudh2006.github.io/Farm_Intellect/"><img src="https://img.shields.io/badge/🚀_LIVE_DEMO-22c55e?style=for-the-badge&logoColor=white&labelColor=15803d" alt="Live Demo"/></a>
   <a href="https://share.google/TTWfBJLBxRkpxbl0U"><img src="https://img.shields.io/badge/📱_DOWNLOAD_PWA-3b82f6?style=for-the-badge&logoColor=white&labelColor=1e40af" alt="PWA"/></a>
   <a href="#-quick-start"><img src="https://img.shields.io/badge/⚡_QUICK_START-f97316?style=for-the-badge&logoColor=white&labelColor=c2410c" alt="Quick Start"/></a>
   <a href="#-contributing"><img src="https://img.shields.io/badge/🤝_CONTRIBUTE-ec4899?style=for-the-badge&logoColor=white&labelColor=9d174d" alt="Contribute"/></a>
@@ -1080,7 +1080,7 @@ We follow the [Contributor Covenant](https://www.contributor-covenant.org/). Be 
 
 | Resource | Link |
 |:--|:--|
-| 📖 Full Docs | [docs.farmintellect.in](https://samrudh2006.github.io/farm-intellect-65/) |
+| 📖 Full Docs | [docs.farmintellect.in](https://samrudh2006.github.io/Farm_Intellect/) |
 | 🎬 Video Walkthrough | [YouTube Playlist](#) |
 | 🛠️ API Reference | [/docs/api](#) |
 | 🎨 Design System | [/docs/design](#) |
@@ -1105,7 +1105,7 @@ We follow the [Contributor Covenant](https://www.contributor-covenant.org/). Be 
 
 <p>
 <a href="https://github.com/Samrudh2006"><img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" /></a>
-<a href="https://samrudh2006.github.io/farm-intellect-65/"><img src="https://img.shields.io/badge/Live_Demo-22c55e?style=for-the-badge&logo=googlechrome&logoColor=white" /></a>
+<a href="https://samrudh2006.github.io/Farm_Intellect/"><img src="https://img.shields.io/badge/Live_Demo-22c55e?style=for-the-badge&logo=googlechrome&logoColor=white" /></a>
 <a href="#"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
 <a href="#"><img src="https://img.shields.io/badge/Twitter-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white" /></a>
 </p>
