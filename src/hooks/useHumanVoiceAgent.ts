@@ -79,7 +79,7 @@ export function useHumanVoiceAgent(opts: Options = {}) {
   const stopSpeaking = useCallback(() => {
     ttsAbortRef.current?.abort();
     ttsAbortRef.current = null;
-    activeSourcesRef.current.forEach((s) => { try { s.stop(); } catch {} });
+    activeSourcesRef.current.forEach((s) => { try { s.stop(); } catch { /* already stopped or closed, nothing to clean up */ } });
     activeSourcesRef.current = [];
     playheadRef.current = 0;
   }, []);
@@ -157,7 +157,7 @@ export function useHumanVoiceAgent(opts: Options = {}) {
               for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
               scheduleChunk(arr);
             }
-          } catch {}
+          } catch { /* already stopped or closed, nothing to clean up */ }
         }
       }
       // wait for playback to finish
@@ -221,7 +221,7 @@ export function useHumanVoiceAgent(opts: Options = {}) {
                 ttsQueue = ttsQueue.then(() => speak(sentence.trim()));
               }
             }
-          } catch {}
+          } catch { /* already stopped or closed, nothing to clean up */ }
         }
       }
       if (fullReply.slice(spoken).trim()) {
@@ -287,7 +287,7 @@ export function useHumanVoiceAgent(opts: Options = {}) {
               finalText = p.text;
               setTranscript(finalText);
             }
-          } catch {}
+          } catch { /* already stopped or closed, nothing to clean up */ }
         }
       }
       if (finalText.trim()) {
