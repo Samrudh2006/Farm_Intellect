@@ -37,7 +37,16 @@ export const loadLanguageResources = async (language: Language) => {
   if (loadedLanguages.has(language)) return;
   const loader = localeLoaders[language] ?? localeLoaders[DEFAULT_LANGUAGE];
   const translation = await loader();
-  if (!i18n.hasResourceBundle(language, "translation")) {
+  // i18next 26 removed the instance method `hasResourceBundle` that older
+  // releases exposed, which crashed the whole app at load with
+  // "i18n.hasResourceBundle is not a function". Feature-detect instead of
+  // pinning to one release.
+  const alreadyLoaded =
+    typeof (i18n as unknown as { hasResourceBundle?: unknown }).hasResourceBundle === "function"
+      ? (i18n as unknown as { hasResourceBundle: (l: string, ns: string) => boolean }).hasResourceBundle(language, "translation")
+      : Boolean(i18n.getResourceBundle(language, "translation"));
+
+  if (!alreadyLoaded) {
     i18n.addResourceBundle(language, "translation", translation, true, true);
   }
   loadedLanguages.add(language);
