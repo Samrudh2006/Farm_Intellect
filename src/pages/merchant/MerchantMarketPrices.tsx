@@ -12,8 +12,9 @@ import { useToast } from "@/hooks/use-toast";
 interface MandiPrice {
   crop: string;
   market: string;
-  minPrice: number;
-  maxPrice: number;
+  // The feed publishes one price per crop, so a mandi min/max may be absent.
+  minPrice: number | null;
+  maxPrice: number | null;
   modalPrice: number;
   unit: string;
   date?: string;
@@ -122,10 +123,14 @@ const MerchantMarketPrices = () => {
                       </div>
                       <p className="text-xs text-muted-foreground">{item.unit}</p>
                     </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Min: ₹{item.minPrice.toLocaleString("en-IN")}</span>
-                      <span className="text-muted-foreground">Max: ₹{item.maxPrice.toLocaleString("en-IN")}</span>
-                    </div>
+                    {item.minPrice != null && item.maxPrice != null ? (
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Min: ₹{item.minPrice.toLocaleString("en-IN")}</span>
+                        <span className="text-muted-foreground">Max: ₹{item.maxPrice.toLocaleString("en-IN")}</span>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">Mandi range not published</p>
+                    )}
                   </CardContent>
                 </Card>
               ))}

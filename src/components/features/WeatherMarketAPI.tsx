@@ -196,12 +196,20 @@ export const WeatherMarketAPI = () => {
                   <div className="text-sm text-muted-foreground">{item.market}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-lg font-bold">₹{item.modalPrice || item.maxPrice}</div>
+                  <div className="text-lg font-bold">
+                    {item.modalPrice != null ? `₹${item.modalPrice}` : "Not published"}
+                  </div>
                   <div className="text-sm text-muted-foreground">{item.unit}</div>
                 </div>
                 <div className="text-right text-sm">
-                  <div className="text-muted-foreground">Min: ₹{item.minPrice}</div>
-                  <div className="text-muted-foreground">Max: ₹{item.maxPrice}</div>
+                  {item.minPrice != null && item.maxPrice != null ? (
+                    <>
+                      <div className="text-muted-foreground">Min: ₹{item.minPrice}</div>
+                      <div className="text-muted-foreground">Max: ₹{item.maxPrice}</div>
+                    </>
+                  ) : (
+                    <div className="text-muted-foreground">Mandi range not published</div>
+                  )}
                 </div>
               </div>
             ))}

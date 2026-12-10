@@ -72,7 +72,7 @@ const CHAIN: Provider[] = [
     kind: "gemini",
     envKey: "GEMINI_API_KEY",
     url: "https://generativelanguage.googleapis.com/v1beta/models",
-    model: "gemini-flash-latest",
+    model: "gemini-flash-lite-latest",
     vision: true,
     jsonMode: true,
   },

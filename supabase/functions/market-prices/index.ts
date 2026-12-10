@@ -80,11 +80,14 @@ serve(async (req) => {
             // The API provides per kg price. Convert to quintal (100kg)
             const pricePerQuintal = basePrice * 100;
             
+            // The source publishes one price per vegetable. It does not publish a
+            // mandi minimum or maximum, so those stay null rather than a made-up
+            // spread around the published figure.
             return {
               crop: r.vegetablename,
               market: `${state || "Punjab"}, ${district || "Local Market"}`,
-              minPrice: Math.round(pricePerQuintal * 0.9), // Synthesize min price
-              maxPrice: Math.round(pricePerQuintal * 1.1), // Synthesize max price
+              minPrice: null,
+              maxPrice: null,
               modalPrice: pricePerQuintal,
               unit: "per quintal",
               date: today,
@@ -101,16 +104,8 @@ serve(async (req) => {
       console.error("vegetablemarketprice API fetch error/timeout:", e);
     }
 
-    // Fallback if API completely fails (so we don't crash the UI)
-    if (prices.length === 0) {
-      prices = [
-        { crop: "Wheat", market: "Local Market", minPrice: 2200, maxPrice: 2400, modalPrice: 2300, unit: "per quintal", date: new Date().toISOString() },
-        { crop: "Rice", market: "Local Market", minPrice: 3200, maxPrice: 3500, modalPrice: 3350, unit: "per quintal", date: new Date().toISOString() },
-        { crop: "Cotton", market: "Local Market", minPrice: 6500, maxPrice: 7000, modalPrice: 6800, unit: "per quintal", date: new Date().toISOString() }
-      ];
-      source = "unavailable";
-    }
-
+    // No live data means no data. An empty list is honest; invented wheat, rice
+    // and cotton rates would change what a farmer decides to sell at.
     return new Response(JSON.stringify({ prices, source }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
