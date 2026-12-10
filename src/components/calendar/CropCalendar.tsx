@@ -81,50 +81,6 @@ export const CropCalendar = () => {
     { value: "post-harvest", label: "Post-Harvest" }
   ];
 
-  const mockEntries: CropEntry[] = [
-    {
-      id: "1",
-      cropType: "Wheat",
-      plantingDate: new Date(2024, 0, 15),
-      harvestDate: new Date(2024, 3, 20),
-      stage: "vegetative",
-      notes: "HD-2967 variety planted in Field A",
-      reminders: [
-        {
-          id: "r1",
-          date: new Date(2024, 1, 1),
-          task: "First irrigation",
-          priority: "high",
-          completed: false
-        },
-        {
-          id: "r2", 
-          date: new Date(2024, 1, 15),
-          task: "Apply nitrogen fertilizer",
-          priority: "medium",
-          completed: false
-        }
-      ]
-    },
-    {
-      id: "2",
-      cropType: "Tomato",
-      plantingDate: new Date(2024, 0, 10),
-      harvestDate: new Date(2024, 2, 25),
-      stage: "flowering",
-      notes: "Hybrid variety in greenhouse",
-      reminders: [
-        {
-          id: "r3",
-          date: new Date(2024, 1, 5),
-          task: "Pruning and staking",
-          priority: "medium",
-          completed: true
-        }
-      ]
-    }
-  ];
-
   const handleCreateEntry = () => {
     if (!newEntry.cropType || !newEntry.stage) return;
 
@@ -182,7 +138,7 @@ export const CropCalendar = () => {
     const today = new Date();
     const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
     
-    const allReminders = [...mockEntries, ...entries].flatMap(entry =>
+    const allReminders = entries.flatMap(entry =>
       entry.reminders.map(reminder => ({
         ...reminder,
         cropType: entry.cropType,
@@ -199,7 +155,7 @@ export const CropCalendar = () => {
       .sort((a, b) => a.date.getTime() - b.date.getTime());
   };
 
-  const allEntries = [...mockEntries, ...entries];
+  const allEntries = entries;
   const upcomingReminders = getUpcomingReminders();
 
   return (
