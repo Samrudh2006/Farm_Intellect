@@ -15,31 +15,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
-const DEFAULT_MOCK_CONSULTATIONS = [
-  {
-    id: "cons-1",
-    farmer_id: "mock-farmer-1",
-    expert_id: null,
-    title: "Wheat leaf discoloration",
-    description: "My wheat crop leaves are turning yellow with brown spots.",
-    category: "Disease",
-    priority: "high",
-    status: "pending",
-    created_at: new Date(Date.now() - 3600000).toISOString()
-  },
-  {
-    id: "cons-2",
-    farmer_id: "mock-farmer-2",
-    expert_id: "mock-expert-1",
-    title: "Best fertilizer for cotton",
-    description: "What NPK ratio should I use for BT cotton at flowering stage?",
-    category: "Nutrition",
-    priority: "medium",
-    status: "assigned",
-    created_at: new Date(Date.now() - 86400000).toISOString()
-  }
-];
-
 const ExpertConsultations = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useCurrentUser();
@@ -54,12 +29,8 @@ const ExpertConsultations = () => {
     setLoading(true);
     try {
       if (!hasSupabaseEnv) {
-        let stored = localStorage.getItem("mock_consultations");
-        if (!stored) {
-          localStorage.setItem("mock_consultations", JSON.stringify(DEFAULT_MOCK_CONSULTATIONS));
-          stored = JSON.stringify(DEFAULT_MOCK_CONSULTATIONS);
-        }
-        setConsultations(JSON.parse(stored));
+        setConsultations([]);
+        toast({ title: "Consultations are not connected on this deployment", variant: "destructive" });
         setLoading(false);
         return;
       }
@@ -68,11 +39,8 @@ const ExpertConsultations = () => {
       setConsultations(data || []);
     } catch (err) {
       console.warn("Failed to fetch consultations:", err);
-      if (!hasSupabaseEnv) {
-        setConsultations(DEFAULT_MOCK_CONSULTATIONS);
-      } else {
-        setConsultations([]);
-      }
+      setConsultations([]);
+      toast({ title: "Could not load consultations", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -82,17 +50,16 @@ const ExpertConsultations = () => {
 
   const handleAssign = async (id: string) => {
     if (!hasSupabaseEnv) {
-      const updated = consultations.map(c => 
-        c.id === id ? { ...c, expert_id: authUser?.id || "mock-expert-1", status: "assigned", updated_at: new Date().toISOString() } : c
-      );
-      localStorage.setItem("mock_consultations", JSON.stringify(updated));
-      setConsultations(updated);
-      toast({ title: "Consultation assigned to you (Mock)" });
+      toast({ title: "Consultations are not connected on this deployment", variant: "destructive" });
       return;
     }
 
     if (!authUser?.id) return;
-    await supabase.from("consultations").update({ expert_id: authUser.id, status: "assigned", updated_at: new Date().toISOString() }).eq("id", id);
+    const { error: assignError } = await supabase.from("consultations").update({ expert_id: authUser.id, status: "assigned", updated_at: new Date().toISOString() }).eq("id", id);
+    if (assignError) {
+      toast({ title: "Could not assign the consultation", description: assignError.message, variant: "destructive" });
+      return;
+    }
     toast({ title: "Consultation assigned to you" });
     fetchConsultations();
   };
@@ -101,29 +68,20 @@ const ExpertConsultations = () => {
     if (!resolveId || !resolution) return;
 
     if (!hasSupabaseEnv) {
-      const updated = consultations.map(c => 
-        c.id === resolveId ? { 
-          ...c, 
-          status: "resolved", 
-          resolution, 
-          resolved_at: new Date().toISOString(),
-          updated_at: new Date().toISOString() 
-        } : c
-      );
-      localStorage.setItem("mock_consultations", JSON.stringify(updated));
-      setConsultations(updated);
-      toast({ title: "Consultation resolved (Mock)!" });
-      setResolveId(null);
-      setResolution("");
+      toast({ title: "Consultations are not connected on this deployment", variant: "destructive" });
       return;
     }
 
-    await supabase.from("consultations").update({
+    const { error: resolveError } = await supabase.from("consultations").update({
       status: "resolved",
       resolution,
       resolved_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     }).eq("id", resolveId);
+    if (resolveError) {
+      toast({ title: "Could not resolve the consultation", description: resolveError.message, variant: "destructive" });
+      return;
+    }
     toast({ title: "Consultation resolved!" });
     setResolveId(null);
     setResolution("");
