@@ -44,8 +44,9 @@ import {
   saveCropPlans,
 } from "@/lib/phase1-storage";
 
-const defaultFieldOptions = ["Field A", "Field B", "Field C", "North Plot", "Canal Side Plot"];
-const defaultPlantingDate = new Date().toISOString().slice(0, 10);
+/** Local calendar day, so the form does not start on yesterday's date for users
+ *  east of UTC (toISOString would give the UTC day). */
+const todayAsInputValue = () => format(new Date(), "yyyy-MM-dd");
 
 const getCurrentSeason = (month: number) => {
   if (month >= 5 && month <= 9) return "kharif";
@@ -185,14 +186,23 @@ export const PersonalizedCropPlanner = () => {
   const { toast } = useToast();
   const plans = useSyncExternalStore(cropPlansSubscribe, getCropPlans);
   const [selectedCrop, setSelectedCrop] = useState("");
-  const [fieldName, setFieldName] = useState(defaultFieldOptions[0]);
-  const [plantingDate, setPlantingDate] = useState(defaultPlantingDate);
+  const [fieldName, setFieldName] = useState("");
+  const [plantingDate, setPlantingDate] = useState(todayAsInputValue);
   const [notes, setNotes] = useState("");
   const [currentDate, setCurrentDate] = useState<Date | null>(null);
 
   useEffect(() => {
     setCurrentDate(new Date());
   }, []);
+
+  const fieldSuggestions = useMemo(() => {
+    const seen = new Set<string>();
+    for (const plan of plans) {
+      const name = plan.fieldName?.trim();
+      if (name) seen.add(name);
+    }
+    return Array.from(seen);
+  }, [plans]);
 
   const locationHint = user.location?.split(",")[0]?.trim() || "Punjab";
   const currentSeason = getCurrentSeason(currentDate ? currentDate.getMonth() : 5);
@@ -284,7 +294,6 @@ export const PersonalizedCropPlanner = () => {
       };
     });
 
-    saveCropPlans(updatedPlans);
     saveCropPlans(updatedPlans);
   };
 
@@ -453,11 +462,13 @@ export const PersonalizedCropPlanner = () => {
                   onChange={(event) => setFieldName(event.target.value)}
                   placeholder="Enter field name"
                 />
-                <datalist id="planner-field-options">
-                  {defaultFieldOptions.map((option) => (
-                    <option key={option} value={option} />
-                  ))}
-                </datalist>
+                {fieldSuggestions.length > 0 && (
+                  <datalist id="planner-field-options">
+                    {fieldSuggestions.map((option) => (
+                      <option key={option} value={option} />
+                    ))}
+                  </datalist>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="planner-date">Planting date</Label>
