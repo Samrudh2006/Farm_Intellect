@@ -143,7 +143,7 @@ const VoiceConsole = () => {
               src.start(start);
               playhead = start + buffer.duration;
             }
-          } catch {}
+          } catch { /* already stopped or closed, nothing to clean up */ }
         }
       }
     } catch (e: any) {
