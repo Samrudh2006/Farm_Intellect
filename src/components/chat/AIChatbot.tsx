@@ -139,7 +139,7 @@ export const AIChatbot = () => {
     "Best crops for Rabi season in Punjab?",
     "How to control aphids in mustard crop?",
     "NPK dosage for wheat PBW 725?",
-    "Current MSP for paddy 2025?",
+    "Current MSP for paddy?",
     "How to improve soil organic carbon?",
   ];
 
