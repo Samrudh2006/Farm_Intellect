@@ -57,12 +57,13 @@ const SmsRegister = () => {
     setSubmitting(true);
 
     if (!hasSupabaseEnv) {
-      // Mock registration behavior
+      // No database is connected to this deployment, so nothing can be saved.
+      // Say so instead of showing a success screen for a registration that was never stored.
       setSubmitting(false);
-      setDone(true);
       toast({
-        title: "✅ Registered (Local Demo Mode)",
-        description: "Local Demo Mode: Subscription registered in simulated local registry.",
+        title: "Registration is unavailable right now",
+        description: "SMS registration is not connected on this deployment, so your number was not saved. Please try again later.",
+        variant: "destructive",
       });
       return;
     }
