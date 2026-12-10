@@ -16,6 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cropsData, getSeasonalCrops } from "@/data/cropsData";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useDashboardData } from "@/hooks/useDashboardData";
 import { 
   Wheat, 
   TrendingUp, 
@@ -41,63 +43,75 @@ import {
 const Dashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
-  // Mock user data - in real app this would come from auth context
-  const user = {
-    name: "John Farmer",
-    role: "farmer",
-  };
+  const { user } = useCurrentUser();
+  const { cropPlans, tasks, fieldEvents, loading: dataLoading, error: dataError } = useDashboardData();
+
+  const growingCrops = cropPlans.filter((plan) => plan.status === "growing");
+  const totalAreaAcres = cropPlans.reduce((sum, plan) => sum + (plan.area_acres ?? 0), 0);
+  const pendingTasks = tasks.filter((task) => task.status === "pending");
+  const notConnected = Boolean(dataError) && !dataLoading;
 
   const stats = [
     {
       title: "Active Crops",
-      value: "12",
-      change: { value: "+2 this month", trend: "up" as const },
+      value: notConnected ? "—" : String(growingCrops.length),
+      change: {
+        value: notConnected ? "Not connected" : `${cropPlans.length} crop plan${cropPlans.length === 1 ? "" : "s"} on record`,
+        trend: "neutral" as const,
+      },
       icon: Wheat,
       variant: "primary" as const,
     },
     {
       title: "Total Area",
-      value: "45.2 ha",
-      change: { value: "+5.2 ha added", trend: "up" as const },
+      value: notConnected ? "—" : `${totalAreaAcres.toFixed(1)} ac`,
+      change: {
+        value: notConnected ? "Not connected" : "From your crop plans",
+        trend: "neutral" as const,
+      },
       icon: MapPin,
       variant: "earth" as const,
     },
     {
-      title: "Active Sensors",
-      value: "24",
-      change: { value: "All operational", trend: "neutral" as const },
-      icon: Activity,
-      variant: "water" as const,
-    },
-    {
       title: "Pending Tasks",
-      value: "8",
-      change: { value: "Due this week", trend: "neutral" as const },
+      value: notConnected ? "—" : String(pendingTasks.length),
+      change: {
+        value: notConnected ? "Not connected" : pendingTasks.length ? "Due soonest first" : "Nothing pending",
+        trend: "neutral" as const,
+      },
       icon: Clock,
       variant: "harvest" as const,
     },
+    {
+      title: "Field Updates",
+      value: notConnected ? "—" : String(fieldEvents.length),
+      change: {
+        value: notConnected ? "Not connected" : "Recent field events",
+        trend: "neutral" as const,
+      },
+      icon: Activity,
+      variant: "water" as const,
+    },
   ];
 
-  const currentSeason = 'rabi'; // This would be calculated based on current date
+  const month = new Date().getMonth() + 1;
+  const currentSeason = month >= 6 && month <= 10 ? "kharif" : month >= 11 || month <= 3 ? "rabi" : "zaid";
   const seasonalCrops = getSeasonalCrops(currentSeason);
-  
-  const farmAlerts = [
-    { type: 'warning', message: 'Wheat field A needs irrigation in 2 days', time: '2 hours ago' },
-    { type: 'info', message: 'Weather forecast: Light rain expected tomorrow', time: '4 hours ago' },
-    { type: 'success', message: 'Cotton harvest completed successfully', time: '1 day ago' },
-  ];
 
-  const taskList = [
-    { id: 1, task: 'Apply fertilizer to Field B', crop: 'Wheat', priority: 'high', due: 'Today' },
-    { id: 2, task: 'Pest inspection for cotton', crop: 'Cotton', priority: 'medium', due: 'Tomorrow' },
-    { id: 3, task: 'Harvest preparation for Field C', crop: 'Mustard', priority: 'low', due: '3 days' },
-  ];
+  // Alerts are only shown when a real source produces them; nothing is invented here.
+  const farmAlerts: { type: string; message: string; time: string }[] = [];
 
-  const [marketPrices, setMarketPrices] = useState<any[]>([
-    { crop: 'Wheat', price: '₹2,200/quintal', change: '+5.2%', trend: 'up' },
-    { crop: 'Cotton', price: '₹6,800/quintal', change: '-2.1%', trend: 'down' },
-    { crop: 'Mustard', price: '₹4,500/quintal', change: '+8.5%', trend: 'up' },
-  ]);
+  const taskList = pendingTasks.slice(0, 5).map((task) => ({
+    id: task.id,
+    task: task.title,
+    crop: task.description || "Farm task",
+    priority: task.priority || "medium",
+    due: task.due_date
+      ? new Date(task.due_date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+      : "No due date",
+  }));
+
+  const [marketPrices, setMarketPrices] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchPrices = async () => {
@@ -105,14 +119,17 @@ const Dashboard = () => {
         const { data, error } = await supabase.functions.invoke("market-prices", {
           body: { state: "Punjab", district: "Ludhiana" }
         });
+        if (error) throw error;
         if (data && data.prices && data.prices.length > 0) {
-          const formatted = data.prices.slice(0, 3).map((p: any) => ({
-            crop: p.crop,
-            price: `₹${p.modalPrice}/quintal`,
-            change: '+0.0%', // The API doesn't provide historical change for now
-            trend: 'neutral'
-          }));
-          setMarketPrices(formatted);
+          setMarketPrices(
+            data.prices.slice(0, 5).map((p: any) => ({
+              crop: p.crop,
+              market: p.market,
+              price: `₹${p.modalPrice}/${p.unit || "quintal"}`,
+              change: "Live rate",
+              trend: "neutral",
+            }))
+          );
         }
       } catch (err) {
         console.error("Failed to fetch market prices:", err);
@@ -183,6 +200,13 @@ const Dashboard = () => {
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
+                      {farmAlerts.length === 0 && (
+                        <p className="text-sm text-muted-foreground">
+                          {notConnected
+                            ? "Alerts need the farm database, which is not connected on this deployment."
+                            : "No alerts right now. Weather warnings and sensor readings that need action appear here."}
+                        </p>
+                      )}
                       {farmAlerts.map((alert, index) => (
                         <div key={index} className="flex items-start gap-3 p-3 rounded-lg bg-accent/50">
                           {alert.type === 'warning' && <AlertTriangle className="h-4 w-4 text-harvest mt-0.5" />}
@@ -269,6 +293,13 @@ const Dashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {taskList.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {notConnected
+                        ? "Tasks need the farm database, which is not connected on this deployment."
+                        : "No pending tasks. Add one from the farm tasks page and it shows up here."}
+                    </p>
+                  )}
                   {taskList.map((task) => (
                     <div key={task.id} className="flex items-center justify-between p-3 border rounded-lg">
                       <div className="flex items-center gap-3">
@@ -299,11 +330,17 @@ const Dashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  {marketPrices.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      Live mandi prices could not be loaded right now. Refresh in a moment to try again.
+                    </p>
+                  )}
                   {marketPrices.map((item, index) => (
                     <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                       <div>
                         <p className="font-medium">{item.crop}</p>
                         <p className="text-lg font-bold text-primary">{item.price}</p>
+                        {item.market && <p className="text-xs text-muted-foreground">{item.market}</p>}
                       </div>
                       <div className="text-right">
                         <Badge variant={item.trend === 'up' ? 'default' : 'destructive'}>

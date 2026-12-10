@@ -1,10 +1,27 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { streamChat, AiUnavailableError } from "../_shared/ai.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+// Per-instance sliding-window limit. Each edge instance keeps its own counter,
+// so the real ceiling is (instances x limit); this stops one client from
+// hammering a single instance and burning every provider's free tier.
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_PER_WINDOW = 12;
+const recentHits = new Map<string, number[]>();
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now();
+  const hits = (recentHits.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  hits.push(now);
+  recentHits.set(key, hits);
+  if (recentHits.size > 5000) recentHits.clear();
+  return hits.length > RATE_MAX_PER_WINDOW;
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -33,14 +50,15 @@ serve(async (req) => {
       });
     }
 
-    const { messages, mode, imageBase64, imageMimeType, language = "en" } = await req.json();
-
-    const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-
-    if (!GEMINI_API_KEY && !LOVABLE_API_KEY) {
-      throw new Error("No AI API key configured");
+    const rateKey = String((claimsData.claims as { sub?: string }).sub || "anonymous");
+    if (isRateLimited(rateKey)) {
+      return new Response(
+        JSON.stringify({ error: "Too many questions in a minute. Please wait a moment and try again." }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
+
+    const { messages, mode, imageBase64, imageMimeType, language = "en" } = await req.json();
 
     const systemPrompts: Record<string, string> = {
       chat: `You are an expert Indian agricultural AI assistant called "Farm Intellect". You provide real, actionable farming advice based on Indian agricultural practices, ICAR recommendations, and current best practices.
@@ -95,209 +113,54 @@ Use Indian product names and brands (Tata Rallis, UPL, Bayer, Syngenta, etc.). R
 - Keep agricultural terminology clear for farmers in ${selectedLangName}.`;
     const systemPrompt = (systemPrompts[activeMode] || systemPrompts.chat) + languageGuardrail;
 
-    // If we have an image AND Gemini key, use Gemini Vision API
-    if (imageBase64 && GEMINI_API_KEY) {
-      const lastUserMessage = messages[messages.length - 1]?.content || "Please analyze this crop image for diseases.";
-      
-      const geminiContents = [
-        {
-          role: "user",
-          parts: [
-            { text: systemPrompt },
-          ]
-        },
-        {
-          role: "model",
-          parts: [{ text: "I am Dr. Krishi, ready to examine your crop images and provide expert diagnosis." }]
-        },
-        {
-          role: "user",
-          parts: [
-            {
-              inline_data: {
-                mime_type: imageMimeType || "image/jpeg",
-                data: imageBase64,
-              }
-            },
-            { text: lastUserMessage }
-          ]
-        }
-      ];
+    const history = (messages as { role: string; content: string }[]).map((m) => ({
+      role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+      content: m.content,
+    }));
 
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse&key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: geminiContents,
-            generationConfig: { temperature: 0.4, maxOutputTokens: 4096 },
-          }),
-        }
-      );
+    const image = imageBase64
+      ? { base64: String(imageBase64), mimeType: String(imageMimeType || "image/jpeg") }
+      : undefined;
 
-      if (!response.ok) {
-        const errText = await response.text();
-        console.error("Gemini Vision error:", response.status, errText);
-        return new Response(JSON.stringify({ error: "Vision analysis failed. Please try again." }), {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+    const handle = await streamChat(
+      [{ role: "system", content: systemPrompt }, ...history],
+      {
+        temperature: image ? 0.4 : 0.7,
+        maxTokens: 4096,
+        vision: Boolean(image),
+        image,
       }
+    );
 
-      const encoder = new TextEncoder();
-      const decoder = new TextDecoder();
-      const transformStream = new TransformStream({
-        transform(chunk, controller) {
-          const text = decoder.decode(chunk, { stream: true });
-          for (const line of text.split("\n")) {
-            if (!line.startsWith("data: ")) continue;
-            const jsonStr = line.slice(6).trim();
-            if (!jsonStr || jsonStr === "[DONE]") continue;
-            try {
-              const parsed = JSON.parse(jsonStr);
-              const content = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (content) {
-                controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`));
-              }
-            } catch (parseError) {
-              console.warn("Failed to parse streamed JSON chunk", parseError);
-            }
-          }
+    const encoder = new TextEncoder();
+    const withMeta = handle.stream.pipeThrough(
+      new TransformStream({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              `data: ${JSON.stringify({ ai_provider: handle.provider, ai_model: handle.model })}\n\n`
+            )
+          );
         },
-        flush(controller) {
-          controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-        },
-      });
+      })
+    );
 
-      return new Response(response.body!.pipeThrough(transformStream), {
-        headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-      });
-    }
-
-    // If image but no Gemini key, use Lovable AI with vision model
-    if (imageBase64 && LOVABLE_API_KEY) {
-      const lastUserMessage = messages[messages.length - 1]?.content || "Please analyze this crop image.";
-      
-      const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
-          messages: [
-            { role: "system", content: systemPrompt },
-            {
-              role: "user",
-              content: [
-                { type: "image_url", image_url: { url: `data:${imageMimeType || "image/jpeg"};base64,${imageBase64}` } },
-                { type: "text", text: lastUserMessage },
-              ],
-            },
-          ],
-          stream: true,
-        }),
-      });
-
-      if (!response.ok) {
-        const status = response.status;
-        if (status === 429) return new Response(JSON.stringify({ error: "Rate limit exceeded." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        if (status === 402) return new Response(JSON.stringify({ error: "AI credits exhausted." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        return new Response(JSON.stringify({ error: "Vision analysis failed." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-
-      return new Response(response.body, {
-        headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-      });
-    }
-
-    // Standard text chat
-    let response: Response;
-
-    if (GEMINI_API_KEY) {
-      const geminiMessages = [
-        { role: "user", parts: [{ text: systemPrompt }] },
-        { role: "model", parts: [{ text: "Understood. I am Farm Intellect, ready to help." }] },
-        ...messages.map((m: { role: string; content: string }) => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }],
-        })),
-      ];
-
-      response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:streamGenerateContent?alt=sse&key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: geminiMessages,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const errText = await response.text();
-        console.error("Gemini error:", response.status, errText);
-        if (response.status === 429) return new Response(JSON.stringify({ error: "Rate limit exceeded." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        return new Response(JSON.stringify({ error: "AI service unavailable." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-
-      const encoder = new TextEncoder();
-      const decoder = new TextDecoder();
-      const transformStream = new TransformStream({
-        transform(chunk, controller) {
-          const text = decoder.decode(chunk, { stream: true });
-          for (const line of text.split("\n")) {
-            if (!line.startsWith("data: ")) continue;
-            const jsonStr = line.slice(6).trim();
-            if (!jsonStr || jsonStr === "[DONE]") continue;
-            try {
-              const parsed = JSON.parse(jsonStr);
-              const content = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (content) {
-                controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`));
-              }
-            } catch (parseError) {
-              console.warn("Failed to parse streamed JSON chunk", parseError);
-            }
-          }
-        },
-        flush(controller) {
-          controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-        },
-      });
-
-      return new Response(response.body!.pipeThrough(transformStream), {
-        headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-      });
-    } else {
-      response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
-          messages: [{ role: "system", content: systemPrompt }, ...messages],
-          stream: true,
-        }),
-      });
-
-      if (!response.ok) {
-        if (response.status === 429) return new Response(JSON.stringify({ error: "Rate limit exceeded." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        if (response.status === 402) return new Response(JSON.stringify({ error: "AI credits exhausted." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        return new Response(JSON.stringify({ error: "AI service unavailable." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-
-      return new Response(response.body, {
-        headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-      });
-    }
+    return new Response(withMeta, {
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "text/event-stream",
+        "X-AI-Provider": handle.provider,
+        "X-AI-Model": handle.model,
+      },
+    });
   } catch (e) {
+    if (e instanceof AiUnavailableError) {
+      console.error("chat error: every AI provider failed", e.message);
+      return new Response(
+        JSON.stringify({ error: "All AI providers are busy right now. Please try again in a minute." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
     console.error("chat error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
       status: 500,

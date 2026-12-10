@@ -22,61 +22,16 @@ import { ndviClassification, ndwiClassification, cropNDVIProfiles } from "@/data
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 
-const mockFields = [
-  {
-    id: 1,
-    name: "Field A",
-    area: "12.5 hectares",
-    crop: "Winter Wheat",
-    coordinates: [
-      { lat: 40.7128, lng: -74.0060 },
-      { lat: 40.7130, lng: -74.0058 },
-      { lat: 40.7135, lng: -74.0055 },
-      { lat: 40.7133, lng: -74.0062 }
-    ],
-    sensors: [
-      { type: "soil_moisture", value: 42, status: "optimal" },
-      { type: "temperature", value: 24.5, status: "optimal" }
-    ],
-    health: 85,
-    lastUpdated: "2024-09-18T14:30:00Z"
-  },
-  {
-    id: 2,
-    name: "Field B", 
-    area: "8.2 hectares",
-    crop: "Corn",
-    coordinates: [
-      { lat: 40.7125, lng: -74.0065 },
-      { lat: 40.7127, lng: -74.0063 },
-      { lat: 40.7130, lng: -74.0068 },
-      { lat: 40.7128, lng: -74.0070 }
-    ],
-    sensors: [
-      { type: "ph", value: 6.8, status: "warning" },
-      { type: "soil_moisture", value: 28, status: "low" }
-    ],
-    health: 67,
-    lastUpdated: "2024-09-18T13:15:00Z"
-  },
-  {
-    id: 3,
-    name: "Field C",
-    area: "6.8 hectares", 
-    crop: "Soybeans",
-    coordinates: [
-      { lat: 40.7135, lng: -74.0055 },
-      { lat: 40.7137, lng: -74.0052 },
-      { lat: 40.7140, lng: -74.0058 },
-      { lat: 40.7138, lng: -74.0060 }
-    ],
-    sensors: [
-      { type: "npk", value: 185, status: "optimal" }
-    ],
-    health: 92,
-    lastUpdated: "2024-09-18T14:25:00Z"
-  }
-];
+interface Field {
+  id: number;
+  name: string;
+  area: string;
+  crop: string;
+  coordinates: { lat: number; lng: number }[];
+  sensors: { type: string; value: number; status: string }[];
+  health: number;
+  lastUpdated: string;
+}
 
 const sensorIcons = {
   soil_moisture: Droplets,
@@ -120,7 +75,8 @@ const FieldMap = () => {
   const [mapView, setMapView] = useState<"satellite" | "terrain">("satellite");
   const { user } = useCurrentUser();
   const { toast } = useToast();
-  const [fields, setFields] = useState<typeof mockFields>([]);
+  const [fields, setFields] = useState<Field[]>([]);
+  const [fieldsError, setFieldsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const getHealthColor = (health: number) => {
@@ -133,17 +89,15 @@ const FieldMap = () => {
     const fetchFields = async () => {
       setLoading(true);
       try {
-        const { fields: apiFields } = await apiFetch<{ fields: typeof mockFields }>("/api/farm/fields");
-        setFields(apiFields || mockFields);
-        if (!selectedField && (apiFields?.length || mockFields.length)) {
-          setSelectedField(1);
+        const { fields: apiFields } = await apiFetch<{ fields: Field[] }>("/api/farm/fields");
+        setFields(apiFields || []);
+        if (!selectedField && apiFields?.length) {
+          setSelectedField(apiFields[0].id);
         }
       } catch (error: any) {
-        console.warn("Using offline mock fields fallback:", error);
-        setFields(mockFields);
-        if (!selectedField) {
-          setSelectedField(1);
-        }
+        console.error("Failed to load fields:", error);
+        setFieldsError(error?.message || "Could not load your fields.");
+        setFields([]);
       } finally {
         setLoading(false);
       }
@@ -250,7 +204,7 @@ const FieldMap = () => {
 
                                 const fields = ${JSON.stringify(fields)};
                                 fields.forEach(f => {
-                                  const coords = f.coordinates.map(c => [c.lat, c.lng]);
+                                  const coords = (f.coordinates || []).map(c => [c.lat, c.lng]);
                                   const poly = L.polygon(coords, {
                                     color: f.id === ${selectedField} ? '#ff7800' : '#3388ff',
                                     weight: f.id === ${selectedField} ? 4 : 2,
@@ -289,7 +243,13 @@ const FieldMap = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {mockFields.map((field) => (
+                  {loading && <p className="text-sm text-muted-foreground">Loading fields...</p>}
+                  {!loading && fields.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {fieldsError ?? "No fields yet. Fields you add show up here with their crop, area and health."}
+                    </p>
+                  )}
+                  {fields.map((field) => (
                     <Button
                       key={field.id}
                       variant={selectedField === field.id ? "default" : "outline"}
@@ -314,12 +274,12 @@ const FieldMap = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle>
-                      {mockFields.find(f => f.id === selectedField)?.name} Details
+                      {fields.find(f => f.id === selectedField)?.name} Details
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {(() => {
-                      const field = mockFields.find(f => f.id === selectedField);
+                      const field = fields.find(f => f.id === selectedField);
                       if (!field) return null;
                       
                       return (
@@ -458,13 +418,13 @@ const FieldMap = () => {
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
                   {selectedField
-                    ? `${mockFields.find(f => f.id === selectedField)?.crop} — expected NDVI range per growth stage`
+                    ? `${fields.find(f => f.id === selectedField)?.crop} — expected NDVI range per growth stage`
                     : "Select a field above to view crop-specific NDVI thresholds"}
                 </p>
               </CardHeader>
               <CardContent>
                 {selectedField ? (() => {
-                  const field = mockFields.find(f => f.id === selectedField);
+                  const field = fields.find(f => f.id === selectedField);
                   const lastWord = field?.crop.split(" ").pop() ?? "";
                   const firstWord = field?.crop.split(" ")[0] ?? "";
                   const profile = cropNDVIProfiles.find(p =>
@@ -517,7 +477,7 @@ const FieldMap = () => {
           </div>
 
           <FieldHistoryTimeline
-            fields={mockFields.map((field) => ({
+            fields={fields.map((field) => ({
               id: field.id,
               name: field.name,
               crop: field.crop,

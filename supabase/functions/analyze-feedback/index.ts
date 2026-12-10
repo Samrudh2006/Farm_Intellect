@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { generateJson } from "../_shared/ai.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -21,32 +22,15 @@ serve(async (req) => {
       return new Response("Missing record", { status: 400 });
     }
 
-    const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-    if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY not set");
-
     const systemPrompt = `You are an AI support agent analyzing farmer feedback.
 Categorize the feedback into exactly one of these categories: "bug", "feature", "complaint", "general".
 Output MUST be a valid JSON object with the property "category" and "suggested_action".
 Feedback: "${record.content}"`;
 
-    const aiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ parts: [{ text: "Analyze the feedback." }] }],
-          generationConfig: { response_mime_type: "application/json" },
-        }),
-      }
-    );
-
-    if (!aiRes.ok) throw new Error("Gemini API Error");
-
-    const aiData = await aiRes.json();
-    const resultText = aiData.candidates?.[0]?.content?.parts?.[0]?.text;
-    const analysis = JSON.parse(resultText);
+    const { data: analysis } = await generateJson<{ category: string; suggested_action: string }>([
+      { role: "system", content: systemPrompt },
+      { role: "user", content: "Analyze the feedback." },
+    ]);
 
     let githubIssueUrl = null;
 

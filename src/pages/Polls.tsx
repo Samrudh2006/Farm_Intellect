@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -132,10 +133,7 @@ const Polls = () => {
     endDate: ''
   });
 
-  const user = {
-    name: "John Farmer",
-    role: "farmer",
-  };
+  const { user } = useCurrentUser();
 
   const categoryColors = {
     crop_selection: "bg-green-100 text-green-700",

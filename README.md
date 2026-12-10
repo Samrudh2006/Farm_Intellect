@@ -878,6 +878,38 @@ bun run ci
      ║                       🗣️ SUPPORTED LANGUAGES 🗣️                          ║
      ╚══════════════════════════════════════════════════════════════════════════╝ -->
 
+## 📈 Monitoring
+
+The API exposes a Prometheus-format metrics endpoint at `/api/metrics`
+(`http_request_duration_seconds` histogram plus Node process metrics and a
+`farm_intellect_build_info` gauge). It is closed unless `METRICS_TOKEN` is set on
+the server; scrape it with:
+
+```yaml
+scrape_configs:
+  - job_name: farm-intellect
+    scheme: https
+    metrics_path: /api/metrics
+    authorization:
+      credentials: <METRICS_TOKEN>
+    static_configs:
+      - targets: ["<your-api-host>"]
+```
+
+Status, stated plainly: the endpoint is implemented and tested, but **nothing is
+collecting from it yet**. Prometheus, Grafana and Uptime Kuma are self-hosted
+services and need a host you own (a small VPS is enough). Until one is running,
+this project has no dashboards and no uptime checks, and this README will not
+claim otherwise. When a host exists:
+
+- Prometheus scrapes `/api/metrics` with the token above.
+- Grafana reads Prometheus as a data source (request rate, p95 latency, error
+  ratio, process memory).
+- Uptime Kuma polls `https://farminggamma.vercel.app/` and the API `/health`
+  endpoint every minute and alerts on failure.
+
+All three are open source and free to self-host; none of them is a paid service.
+
 ## 🗣️ Supported Languages
 
 <div align="center">

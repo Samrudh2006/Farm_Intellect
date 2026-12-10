@@ -98,6 +98,7 @@ const Weather = () => {
   const [forecast, setForecast] = useState<ForecastDay[]>([]);
   const [alerts, setAlerts] = useState<{ title: string; description: string; severity: string }[]>([]);
   const [loading, setLoading] = useState(false);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
 
   useEffect(() => {
@@ -108,6 +109,7 @@ const Weather = () => {
 
   const fetchWeatherData = async (city: string) => {
     if (!city) return;
+    setWeatherError(null);
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("weather", { body: { city } });
@@ -186,43 +188,15 @@ const Weather = () => {
       }
       setAlerts(smartAlerts);
     } catch (err) {
-      console.warn("Weather fetch failed, loading mock weather data fallback:", err);
-      // Mock weather data fallback
-      setCurrentWeather({
-        temp: 32,
-        feelsLike: 35,
-        humidity: 65,
-        wind: 12,
-        visibility: 10,
-        pressure: 1008,
-        condition: "Clouds",
-        description: "scattered clouds",
-        icon: "03d",
-        location: `${city}, IN`,
-      });
-
-      const today = new Date();
-      const mockForecast: ForecastDay[] = Array.from({ length: 5 }).map((_, idx) => {
-        const d = new Date();
-        d.setDate(today.getDate() + idx);
-        return {
-          date: d.toISOString().split("T")[0],
-          dayName: idx === 0 ? t('calendar.today') : d.toLocaleDateString("en-IN", { weekday: "short" }),
-          tempMax: 34 - idx,
-          tempMin: 24 - idx,
-          condition: idx % 2 === 0 ? "Clouds" : "Clear",
-          description: idx % 2 === 0 ? "partly cloudy" : "sunny clear sky",
-          rain: idx === 2 ? 8 : 0,
-          wind: 10 + idx,
-          humidity: 60 + idx * 2,
-        };
-      });
-      setForecast(mockForecast);
-
-      setAlerts([
-        { title: "Optimal Spraying Conditions (Today)", description: "Low wind (12 km/h), no rain — ideal for pesticide/fertilizer application.", severity: "low" },
-        { title: "Light Rain Expected in 2 Days", description: "8mm rainfall expected. Plan irrigation accordingly.", severity: "medium" }
-      ]);
+      console.error("Weather fetch failed:", err);
+      setCurrentWeather(null);
+      setForecast([]);
+      setAlerts([]);
+      setWeatherError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Could not load live weather for this place."
+      );
     }
     setLoading(false);
   };
@@ -300,6 +274,22 @@ const Weather = () => {
             <div className="flex justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
+          )}
+
+          {weatherError && !loading && (
+            <Card className="border-destructive/40">
+              <CardContent className="py-10 text-center space-y-3">
+                <CloudRain className="h-10 w-10 mx-auto text-muted-foreground opacity-60" />
+                <p className="font-medium">Live weather is unavailable right now</p>
+                <p className="text-sm text-muted-foreground">{weatherError}</p>
+                <p className="text-sm text-muted-foreground">
+                  No forecast is shown because a made-up one could lead you to spray or irrigate at the wrong time.
+                </p>
+                <Button variant="outline" onClick={() => fetchWeatherData(location)}>
+                  <RefreshCw className="h-4 w-4 mr-2" />Try again
+                </Button>
+              </CardContent>
+            </Card>
           )}
 
           {currentWeather && (

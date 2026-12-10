@@ -184,6 +184,11 @@ export const WeatherMarketAPI = () => {
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
+            {!pricesLoading && marketPrices.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Mandi prices for this district could not be loaded right now. Nothing is shown rather than an old or estimated number.
+              </p>
+            )}
             {marketPrices.map((item, index) => (
               <div key={index} className="flex justify-between items-center p-4 bg-muted/50 rounded-lg">
                 <div>

@@ -37,10 +37,11 @@ const MerchantMarketPrices = () => {
       if (error) throw error;
       if (data && data.prices) {
         setPrices(data.prices);
-        setSource(data.source || "live");
+        // Never claim a source the function did not name.
+        setSource(data.source || "unknown");
       } else {
         setPrices([]);
-        setSource("live");
+        setSource("unavailable");
       }
     } catch (e) {
       console.warn("Could not fetch market prices:", e);
@@ -57,11 +58,11 @@ const MerchantMarketPrices = () => {
   const sourceBadge = source === "live"
     ? { label: "Live Agmarknet", variant: "default" as const }
     : source === "cache"
-    ? { label: "Cached (fresh)", variant: "secondary" as const }
-    : source === "cache-stale"
-    ? { label: "Cached (stale — Agmarknet slow)", variant: "outline" as const }
-    : source === "ai-fallback"
-    ? { label: "AI estimate (Agmarknet unavailable)", variant: "outline" as const }
+    ? { label: "Cached Agmarknet data", variant: "secondary" as const }
+    : source === "unavailable"
+    ? { label: "Agmarknet unavailable", variant: "outline" as const }
+    : source
+    ? { label: `Source: ${source}`, variant: "outline" as const }
     : null;
 
   return (
@@ -74,7 +75,13 @@ const MerchantMarketPrices = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="min-w-0">
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gradient-saffron-navy">📈 Market Price Analytics</h1>
-              <p className="text-muted-foreground text-sm sm:text-base mt-1 sm:mt-2">Live mandi prices for smart purchasing decisions</p>
+              <p className="text-muted-foreground text-sm sm:text-base mt-1 sm:mt-2">
+                {source === "live"
+                  ? "Live Agmarknet mandi prices for smart purchasing decisions"
+                  : source === "cache"
+                  ? "Last Agmarknet prices we hold for this region, for smart purchasing decisions"
+                  : "Mandi prices for smart purchasing decisions"}
+              </p>
               {sourceBadge && (
                 <span className={`inline-block mt-2 text-xs px-2 py-1 rounded-md border ${source === "cache-stale" || source === "ai-fallback" ? "bg-accent/10 text-accent border-accent/30" : "bg-primary/10 text-primary border-primary/30"}`}>
                   {sourceBadge.label}

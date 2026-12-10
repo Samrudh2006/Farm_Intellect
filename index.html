@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Security Headers -->
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://*.vercel.com https://*.lovable.app ws: wss: http://localhost:* http://127.0.0.1:*; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; media-src 'self' blob:;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://*.vercel.com https://*.lovable.app ws: wss: http://localhost:* http://127.0.0.1:*;  base-uri 'self'; form-action 'self'; object-src 'none'; media-src 'self' blob:;" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="permissions-policy" content="camera=(), microphone=(self), geolocation=(self)" />
     
@@ -36,7 +35,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ol+Chiki:wght@400;600;700&family=Noto+Sans+Meetei+Mayek:wght@400;600;700&display=swap" />
 
     <meta property="og:title" content="Farm Intellect — AI-Powered Smart Agriculture for India 🌾" />
-    <meta property="og:description" content="22-language AI crop advisory, weather, pest detection, market prices & government schemes for Indian farmers." />
+    <meta property="og:description" content="AI crop advisory that answers in 22 Indian languages, plus weather, pest detection, market prices & government schemes for Indian farmers." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Farm Intellect" />
     <meta property="og:locale" content="en_IN" />
@@ -68,9 +67,44 @@
     <!-- Discord Embed -->
     <meta name="theme-color" content="#1a7d3a" />
     <meta name="twitter:title" content="Farm Intellect — AI-Powered Smart Agriculture for India" />
-    <meta name="twitter:description" content="22-language AI crop advisory, weather, pest detection & market prices for Indian farmers." />
+    <meta name="twitter:description" content="AI crop advisory answering in 22 Indian languages, weather, pest detection & market prices for Indian farmers." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://farminggamma.vercel.app/social-preview.png" />
+    <!-- Structured data: what the product is, who runs it, and how to search it -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://farminggamma.vercel.app/#organization",
+            "name": "Farm Intellect",
+            "url": "https://farminggamma.vercel.app/",
+            "logo": "https://farminggamma.vercel.app/favicon.png",
+            "areaServed": "IN",
+            "description": "Farm Intellect is an Indian agriculture platform with AI crop advisory, weather forecasts, pest and disease detection, mandi prices and government scheme matching. The AI assistant answers in 22 Indian languages."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://farminggamma.vercel.app/#website",
+            "url": "https://farminggamma.vercel.app/",
+            "name": "Farm Intellect",
+            "inLanguage": ["en", "hi", "te", "ta", "bn", "mr", "gu", "kn", "ml", "pa", "or", "as", "ur"],
+            "publisher": { "@id": "https://farminggamma.vercel.app/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Farm Intellect",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web, Android",
+            "url": "https://farminggamma.vercel.app/",
+            "description": "AI-powered crop advisory, weather, pest detection, market prices and scheme matching for Indian farmers.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+            "publisher": { "@id": "https://farminggamma.vercel.app/#organization" }
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body>

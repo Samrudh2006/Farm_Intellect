@@ -22,73 +22,19 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 
-const mockSensors = [
-  {
-    id: 1,
-    name: "Soil Moisture Sensor A1",
-    type: "soil_moisture",
-    location: "Field A - Section 1",
-    status: "online",
-    battery: 85,
-    lastReading: "2024-09-18T14:30:00Z",
-    value: 42,
-    unit: "%",
-    optimal: { min: 35, max: 65 },
-    coordinates: { lat: 40.7128, lng: -74.0060 }
-  },
-  {
-    id: 2,
-    name: "Temperature Sensor A2", 
-    type: "temperature",
-    location: "Field A - Section 2",
-    status: "online",
-    battery: 92,
-    lastReading: "2024-09-18T14:28:00Z",
-    value: 24.5,
-    unit: "°C",
-    optimal: { min: 18, max: 28 },
-    coordinates: { lat: 40.7130, lng: -74.0058 }
-  },
-  {
-    id: 3,
-    name: "pH Sensor B1",
-    type: "ph",
-    location: "Field B - Section 1", 
-    status: "warning",
-    battery: 23,
-    lastReading: "2024-09-18T13:15:00Z",
-    value: 6.8,
-    unit: "pH",
-    optimal: { min: 6.0, max: 7.5 },
-    coordinates: { lat: 40.7125, lng: -74.0065 }
-  },
-  {
-    id: 4,
-    name: "Soil Moisture Sensor B2",
-    type: "soil_moisture", 
-    location: "Field B - Section 2",
-    status: "offline",
-    battery: 0,
-    lastReading: "2024-09-17T09:22:00Z",
-    value: 28,
-    unit: "%",
-    optimal: { min: 35, max: 65 },
-    coordinates: { lat: 40.7122, lng: -74.0070 }
-  },
-  {
-    id: 5,
-    name: "NPK Sensor C1",
-    type: "npk",
-    location: "Field C - Section 1",
-    status: "online",
-    battery: 67,
-    lastReading: "2024-09-18T14:25:00Z", 
-    value: 185,
-    unit: "ppm",
-    optimal: { min: 150, max: 300 },
-    coordinates: { lat: 40.7135, lng: -74.0055 }
-  }
-];
+interface Sensor {
+  id: number;
+  name: string;
+  type: string;
+  location: string;
+  status: string;
+  battery: number;
+  lastReading: string;
+  value: number;
+  unit: string;
+  optimal: { min: number; max: number };
+  coordinates: { lat: number; lng: number };
+}
 
 const sensorIcons = {
   soil_moisture: Droplets,
@@ -109,7 +55,8 @@ const Sensors = () => {
   const [filterStatus, setFilterStatus] = useState("all");
   const { user } = useCurrentUser();
   const { toast } = useToast();
-  const [sensors, setSensors] = useState<typeof mockSensors>([]);
+  const [sensors, setSensors] = useState<Sensor[]>([]);
+  const [sensorsError, setSensorsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const getStatusColor = (status: string) => {
@@ -150,11 +97,12 @@ const Sensors = () => {
     const fetchSensors = async () => {
       setLoading(true);
       try {
-        const { sensors: apiSensors } = await apiFetch<{ sensors: typeof mockSensors }>("/api/farm/sensors");
-        setSensors(apiSensors || mockSensors);
+        const { sensors: apiSensors } = await apiFetch<{ sensors: Sensor[] }>("/api/farm/sensors");
+        setSensors(apiSensors || []);
       } catch (error: any) {
-        console.warn("Using offline mock sensors fallback:", error);
-        setSensors(mockSensors);
+        console.error("Failed to load sensors:", error);
+        setSensorsError(error?.message || "Could not load your sensors.");
+        setSensors([]);
       } finally {
         setLoading(false);
       }
@@ -348,8 +296,8 @@ const Sensors = () => {
               <Activity className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <h3 className="text-lg font-medium">No sensors found</h3>
               <p className="text-muted-foreground">
-                {filterStatus === "all" 
-                  ? "No sensors are currently deployed"
+                {filterStatus === "all"
+                  ? (sensorsError ?? "No sensors are currently deployed")
                   : `No sensors with ${filterStatus} status`
                 }
               </p>

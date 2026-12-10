@@ -21,6 +21,7 @@ import { hasSupabaseEnv, supabase } from "@/integrations/supabase/client";
 import { indianStates, getCitiesByState } from "@/data/indianLocations";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { logSecurityEvent } from "@/lib/securityMonitoring";
+import { aadhaarError, passkeyError, phoneError } from "@/lib/authValidation";
 import farmerImg from "@/assets/roles/farmer-role.jpg";
 import merchantImg from "@/assets/roles/merchant-role.jpg";
 import expertImg from "@/assets/roles/expert-role.jpg";
@@ -42,6 +43,10 @@ const Login = () => {
   const [resendTimer, setResendTimer] = useState(0);
   const [loginAttempts, setLoginAttempts] = useState(0);
   const [isBlocked, setIsBlocked] = useState(false);
+  // Inline validation: field-level messages plus one form-level message so a
+  // failed sign-in is always visible on the page, not only in a toast.
+  const [fieldErrors, setFieldErrors] = useState<{ phone?: string; aadhaar?: string; passkey?: string; confirmPasskey?: string }>({});
+  const [formError, setFormError] = useState("");
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Forgot passkey state
@@ -157,22 +162,26 @@ const Login = () => {
 
     const cleanAadhaar = formData.aadhaar.replace(/\s/g, "");
 
-    // Validate Aadhaar format
-    if (!/^\d{12}$/.test(cleanAadhaar)) {
-      logSecurityEvent({
-        eventType: "LOGIN_INVALID_AADHAAR",
-        severity: "low",
-        description: "Invalid Aadhaar format attempted"
-      });
-      toast({ title: t("auth.invalid_phone"), description: "Please enter a valid 12-digit Aadhaar number", variant: "destructive" });
+    const nextErrors = {
+      phone: phoneError(formData.phone),
+      aadhaar: aadhaarError(formData.aadhaar),
+      passkey: passkeyError(formData.passkey),
+      confirmPasskey: !isLogin && formData.passkey !== formData.confirmPasskey ? "Passkeys do not match" : "",
+    };
+    if (nextErrors.phone || nextErrors.aadhaar || nextErrors.passkey || nextErrors.confirmPasskey) {
+      setFieldErrors(nextErrors);
+      setFormError("");
+      if (nextErrors.aadhaar) {
+        logSecurityEvent({
+          eventType: "LOGIN_INVALID_AADHAAR",
+          severity: "low",
+          description: "Invalid Aadhaar format attempted"
+        });
+      }
       return;
     }
-
-    // Validate passkey strength
-    if (!formData.passkey || formData.passkey.length < 4) {
-      toast({ title: "Invalid Passkey", description: "Passkey must be at least 4 characters", variant: "destructive" });
-      return;
-    }
+    setFieldErrors({});
+    setFormError("");
 
     if (!isLogin) {
       if (formData.passkey !== formData.confirmPasskey) {
@@ -180,6 +189,7 @@ const Login = () => {
         return;
       }
       if (!formData.name) {
+        setFormError("Enter your full name to create the account");
         toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" });
         return;
       }
@@ -205,6 +215,7 @@ const Login = () => {
           errorDescription = "Invalid email format. Please check your Aadhaar number.";
         }
         
+        setFormError(errorDescription);
         toast({ title: "Signup Failed", description: errorDescription, variant: "destructive" });
       } else {
         console.log("[v0] Signup successful, waiting for profile load...");
@@ -252,14 +263,22 @@ const Login = () => {
           details: { attemptNumber: newAttempts }
         });
         
-        toast({ 
-          title: "Login Failed", 
-          description: `Invalid credentials. ${5 - newAttempts} attempts remaining.`, 
-          variant: "destructive" 
+        const message = error.message || "";
+        const isCredentialFailure = /invalid login credentials/i.test(message);
+        const remaining = 5 - newAttempts;
+        const description = isCredentialFailure
+          ? `Aadhaar number or passkey is incorrect. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`
+          : message || "Sign-in failed. Please try again.";
+        setFormError(description);
+        toast({
+          title: "Login Failed",
+          description,
+          variant: "destructive"
         });
       } else {
         // Reset attempts on successful login
         setLoginAttempts(0);
+        setFormError("");
         console.log("[v0] Login successful, waiting for profile load...");
         toast({ title: t("auth.login_success"), description: t("auth.welcome_back") });
         logSecurityEvent({
@@ -968,10 +987,18 @@ const Login = () => {
                       className="rounded-l-none"
                       maxLength={10}
                       value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
-                      required
+                      onChange={(e) => {
+                        const phone = e.target.value.replace(/\D/g, "").slice(0, 10);
+                        setFormData({ ...formData, phone });
+                        setFieldErrors((prev) => ({ ...prev, phone: phoneError(phone) }));
+                      }}
+                      aria-invalid={!!fieldErrors.phone}
+                      aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
                     />
                   </div>
+                  {fieldErrors.phone && (
+                    <p id="phone-error" role="alert" className="text-xs text-destructive">{fieldErrors.phone}</p>
+                  )}
                 </div>
 
                 {/* Aadhaar Number */}
@@ -995,10 +1022,17 @@ const Login = () => {
                         const digits = e.target.value.replace(/\D/g, "").slice(0, 12);
                         const formatted = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
                         setFormData({ ...formData, aadhaar: formatted });
+                        setFieldErrors((prev) => ({ ...prev, aadhaar: aadhaarError(formatted) }));
                       }}
+                      onBlur={() => setFieldErrors((prev) => ({ ...prev, aadhaar: aadhaarError(formData.aadhaar) }))}
+                      aria-invalid={!!fieldErrors.aadhaar}
+                      aria-describedby={fieldErrors.aadhaar ? "aadhaar-error" : undefined}
                       required
                     />
                   </div>
+                  {fieldErrors.aadhaar && (
+                    <p id="aadhaar-error" role="alert" className="text-xs text-destructive">{fieldErrors.aadhaar}</p>
+                  )}
                 </div>
 
                 {/* Passkey */}
@@ -1017,7 +1051,12 @@ const Login = () => {
                       placeholder={isLogin ? "Enter your passkey" : "Create a passkey (min 4 chars)"}
                       className="pl-10 pr-10"
                       value={formData.passkey}
-                      onChange={(e) => setFormData({ ...formData, passkey: e.target.value })}
+                      onChange={(e) => {
+                        setFormData({ ...formData, passkey: e.target.value });
+                        setFieldErrors((prev) => ({ ...prev, passkey: passkeyError(e.target.value) }));
+                      }}
+                      aria-invalid={!!fieldErrors.passkey}
+                      aria-describedby={fieldErrors.passkey ? "passkey-error" : undefined}
                       required
                       minLength={4}
                     />
@@ -1025,6 +1064,9 @@ const Login = () => {
                       {showPasskey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
+                  {fieldErrors.passkey && (
+                    <p id="passkey-error" role="alert" className="text-xs text-destructive">{fieldErrors.passkey}</p>
+                  )}
                   {!isLogin && (
                     <p className="text-[11px] text-muted-foreground">Remember this passkey — you'll use it every time you login</p>
                   )}
@@ -1047,11 +1089,23 @@ const Login = () => {
                         placeholder="Re-enter your passkey"
                         className="pl-10"
                         value={formData.confirmPasskey}
-                        onChange={(e) => setFormData({ ...formData, confirmPasskey: e.target.value })}
+                        onChange={(e) => {
+                          const confirmPasskey = e.target.value;
+                          setFormData({ ...formData, confirmPasskey });
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            confirmPasskey: confirmPasskey && confirmPasskey !== formData.passkey ? "Passkeys do not match" : "",
+                          }));
+                        }}
+                        aria-invalid={!!fieldErrors.confirmPasskey}
+                        aria-describedby={fieldErrors.confirmPasskey ? "confirm-passkey-error" : undefined}
                         required
                         minLength={4}
                       />
                     </div>
+                    {fieldErrors.confirmPasskey && (
+                      <p id="confirm-passkey-error" role="alert" className="text-xs text-destructive">{fieldErrors.confirmPasskey}</p>
+                    )}
                   </div>
                 )}
 
@@ -1063,6 +1117,13 @@ const Login = () => {
                       <p className="font-medium">Account Temporarily Locked</p>
                       <p className="text-xs mt-1">Too many failed login attempts. Please try again in 15 minutes.</p>
                     </div>
+                  </div>
+                )}
+
+                {formError && (
+                  <div role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3">
+                    <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-destructive">{formError}</p>
                   </div>
                 )}
 

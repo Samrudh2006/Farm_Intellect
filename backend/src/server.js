@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 import { createServer } from 'http';
+import crypto from 'crypto';
 import { Server } from 'socket.io';
 import rateLimit from 'express-rate-limit';
 import { resolveAuthenticatedUser, authenticate, authorize } from './middleware/auth.js';
@@ -165,6 +166,25 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/metrics', authenticate, authorize('ADMIN'), metricsHandler);
+
+// Scrape endpoint for Prometheus. Protected by a shared token because the
+// exposed series describe traffic patterns; without METRICS_TOKEN set the
+// route stays closed instead of publishing them.
+app.get('/api/metrics', (req, res) => {
+  const expected = process.env.METRICS_TOKEN;
+  if (!expected) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  const header = req.get('authorization') || '';
+  const supplied = header.startsWith('Bearer ') ? header.slice(7) : req.get('x-metrics-token') || '';
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(expected);
+  const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+  if (!ok) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  return metricsHandler(req, res);
+});
 
 // Socket.IO JWT authentication middleware
 io.use((socket, next) => {

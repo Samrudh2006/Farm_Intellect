@@ -20,7 +20,7 @@ const COMMON_CROPS = [
 ];
 
 const schema = z.object({
-  name: z.string().trim().min(2, "Name too short").max(80),
+  name: z.string().trim().min(2, "Enter the farmer's name, at least 2 characters").max(80),
   phone: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile"),
   state: z.string().min(1, "Select state"),
   district: z.string().min(1, "Select district"),
@@ -34,6 +34,10 @@ const SmsRegister = () => {
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  // Errors per field so a rejected form says which field to fix, not just that
+  // something is wrong.
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const clearError = (key: string) => setErrors((prev) => (prev[key] ? { ...prev, [key]: "" } : prev));
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -51,9 +55,16 @@ const SmsRegister = () => {
     e.preventDefault();
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
+      const next: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "form");
+        if (!next[key]) next[key] = issue.message;
+      }
+      setErrors(next);
       toast({ title: "Please check the form", description: parsed.error.issues[0].message, variant: "destructive" });
       return;
     }
+    setErrors({});
     setSubmitting(true);
 
     if (!hasSupabaseEnv) {
@@ -134,7 +145,8 @@ const SmsRegister = () => {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="name">Farmer name</Label>
-                      <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ramesh Patil" />
+                      <Input id="name" value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); clearError("name"); }} placeholder="Ramesh Patil" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
+                      {errors.name && <p id="name-error" role="alert" className="text-xs text-destructive">{errors.name}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone">Mobile (10 digits)</Label>
@@ -142,30 +154,35 @@ const SmsRegister = () => {
                         <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">+91</span>
                         <Input id="phone" inputMode="numeric" maxLength={10} className="rounded-l-none"
                           value={form.phone}
-                          onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "") })}
-                          placeholder="98XXXXXXXX" />
+                          onChange={(e) => { setForm({ ...form, phone: e.target.value.replace(/\D/g, "") }); clearError("phone"); }}
+                          placeholder="98XXXXXXXX"
+                          aria-invalid={!!errors.phone}
+                          aria-describedby={errors.phone ? "phone-error" : undefined} />
                       </div>
+                      {errors.phone && <p id="phone-error" role="alert" className="text-xs text-destructive">{errors.phone}</p>}
                     </div>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label>State</Label>
-                      <Select value={form.state} onValueChange={(v) => setForm({ ...form, state: v, district: "" })}>
-                        <SelectTrigger><SelectValue placeholder="Select state" /></SelectTrigger>
+                      <Select value={form.state} onValueChange={(v) => { setForm({ ...form, state: v, district: "" }); clearError("state"); }}>
+                        <SelectTrigger aria-invalid={!!errors.state} aria-describedby={errors.state ? "state-error" : undefined}><SelectValue placeholder="Select state" /></SelectTrigger>
                         <SelectContent>
                           {indianStates.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                         </SelectContent>
                       </Select>
+                      {errors.state && <p id="state-error" role="alert" className="text-xs text-destructive">{errors.state}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label>District / City</Label>
-                      <Select value={form.district} onValueChange={(v) => setForm({ ...form, district: v })} disabled={!form.state}>
-                        <SelectTrigger><SelectValue placeholder={form.state ? "Select district" : "Choose state first"} /></SelectTrigger>
+                      <Select value={form.district} onValueChange={(v) => { setForm({ ...form, district: v }); clearError("district"); }} disabled={!form.state}>
+                        <SelectTrigger aria-invalid={!!errors.district} aria-describedby={errors.district ? "district-error" : undefined}><SelectValue placeholder={form.state ? "Select district" : "Choose state first"} /></SelectTrigger>
                         <SelectContent>
                           {districts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                         </SelectContent>
                       </Select>
+                      {errors.district && <p id="district-error" role="alert" className="text-xs text-destructive">{errors.district}</p>}
                     </div>
                   </div>
 
@@ -182,12 +199,13 @@ const SmsRegister = () => {
                     </div>
                     <div className="space-y-2">
                       <Label>Primary crop</Label>
-                      <Select value={form.crop} onValueChange={(v) => setForm({ ...form, crop: v })}>
-                        <SelectTrigger><SelectValue placeholder="Select crop" /></SelectTrigger>
+                      <Select value={form.crop} onValueChange={(v) => { setForm({ ...form, crop: v }); clearError("crop"); }}>
+                        <SelectTrigger aria-invalid={!!errors.crop} aria-describedby={errors.crop ? "crop-error" : undefined}><SelectValue placeholder="Select crop" /></SelectTrigger>
                         <SelectContent>
                           {COMMON_CROPS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                         </SelectContent>
                       </Select>
+                      {errors.crop && <p id="crop-error" role="alert" className="text-xs text-destructive">{errors.crop}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label>Language</Label>
@@ -202,13 +220,14 @@ const SmsRegister = () => {
                     </div>
                   </div>
 
-                  <label className="flex items-start gap-3 rounded-md border border-border bg-muted/40 p-3 text-sm">
-                    <Checkbox checked={form.consent} onCheckedChange={(v) => setForm({ ...form, consent: !!v })} className="mt-0.5" />
+                  <label className={`flex items-start gap-3 rounded-md border bg-muted/40 p-3 text-sm ${errors.consent ? "border-destructive/60" : "border-border"}`}>
+                    <Checkbox checked={form.consent} onCheckedChange={(v) => { setForm({ ...form, consent: !!v }); clearError("consent"); }} className="mt-0.5" aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "consent-error" : undefined} />
                     <span className="text-muted-foreground">
                       I agree to receive SMS from Farm Intellect (free tier and future paid plans) about weather, mandi prices, pest alerts and government schemes.
                       Reply <strong>STOP</strong> to opt out anytime. Standard SMS rates do not apply (we pay for the SMS).
                     </span>
                   </label>
+                  {errors.consent && <p id="consent-error" role="alert" className="text-xs text-destructive">{errors.consent}</p>}
 
                   <Button type="submit" disabled={submitting} className="w-full" size="lg">
                     {submitting ? "Registering…" : "Register for SMS alerts"}

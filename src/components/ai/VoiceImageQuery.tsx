@@ -20,6 +20,7 @@ import {
   WifiOff
 } from "lucide-react";
 import { streamChat, type AiMessage } from "@/lib/aiStream";
+import { dataUrlParts } from "@/lib/imageData";
 import { loadDiseaseModel, classifyBase64Image, isModelReady, type DiseaseDetectionResult } from "@/lib/diseaseModel";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -116,10 +117,15 @@ export const VoiceImageQuery = () => {
       ];
 
       let aiContent = '';
+      // The photo itself has to travel with the question, otherwise the model
+      // is guessing from the crop name alone.
+      const photo = dataUrlParts(uploadedImage);
       await streamChat({
         messages,
         mode: 'disease',
         language,
+        imageBase64: photo.base64,
+        imageMimeType: photo.mimeType,
         onDelta: (text) => { aiContent += text; },
         onDone: () => {
           const result = parseAiDiseaseResponse(aiContent);
@@ -487,7 +493,13 @@ export const VoiceImageQuery = () => {
                           {analysisSource === 'ai' && (
                             <Badge variant="outline" className="text-blue-600 border-blue-300">
                               <Wifi className="h-3 w-3 mr-1" />
-                              Sarvam AI
+                              AI
+                            </Badge>
+                          )}
+                          {analysisSource === 'knowledge' && (
+                            <Badge variant="outline" className="text-amber-600 border-amber-300">
+                              <AlertTriangle className="h-3 w-3 mr-1" />
+                              General guidance, photo not read
                             </Badge>
                           )}
                           <Badge variant={getSeverityColor(detectionResult.severity) as any}>
