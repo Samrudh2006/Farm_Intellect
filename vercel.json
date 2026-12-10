@@ -8,7 +8,6 @@
   },
   "functions": {
     "backend/**": {
-      "runtime": "nodejs20.x",
       "memory": 2048,
       "maxDuration": 30
     }
@@ -151,5 +150,7 @@
       "destination": "/index.html"
     }
   ],
-  "regions": ["iad1"]
+  "regions": [
+    "iad1"
+  ]
 }
