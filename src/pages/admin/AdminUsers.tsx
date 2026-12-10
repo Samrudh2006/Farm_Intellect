@@ -21,41 +21,6 @@ interface UserWithRole {
   role: string;
 }
 
-const DEFAULT_MOCK_USERS: UserWithRole[] = [
-  {
-    user_id: "mock-user-123412341234",
-    display_name: "Rajesh Kumar",
-    email: "rajesh@farmapp.local.io",
-    location: "Karnal, Haryana",
-    created_at: "2025-06-10T10:00:00Z",
-    role: "farmer"
-  },
-  {
-    user_id: "mock-user-222222222222",
-    display_name: "Dr. Kavita Sharma",
-    email: "kavita@farmapp.local.io",
-    location: "IARI, New Delhi",
-    created_at: "2025-05-15T14:20:00Z",
-    role: "expert"
-  },
-  {
-    user_id: "mock-user-333333333333",
-    display_name: "Anil Gupta",
-    email: "anil@farmapp.local.io",
-    location: "Mandi, Punjab",
-    created_at: "2025-04-12T09:15:00Z",
-    role: "merchant"
-  },
-  {
-    user_id: "mock-user-444444444444",
-    display_name: "System Administrator",
-    email: "admin@farmapp.local.io",
-    location: "New Delhi, Delhi",
-    created_at: "2025-01-01T00:00:00Z",
-    role: "admin"
-  }
-];
-
 const AdminUsers = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useCurrentUser();
@@ -69,12 +34,8 @@ const AdminUsers = () => {
     setLoading(true);
     try {
       if (!hasSupabaseEnv) {
-        let stored = localStorage.getItem("mock_users");
-        if (!stored) {
-          localStorage.setItem("mock_users", JSON.stringify(DEFAULT_MOCK_USERS));
-          stored = JSON.stringify(DEFAULT_MOCK_USERS);
-        }
-        setUsers(JSON.parse(stored));
+        setUsers([]);
+        toast.error("The user directory is not connected on this deployment");
         setLoading(false);
         return;
       }
@@ -103,8 +64,7 @@ const AdminUsers = () => {
     } catch (err) {
       console.error(err);
       toast.error("Failed to load users");
-      // Fallback
-      setUsers(DEFAULT_MOCK_USERS);
+      setUsers([]);
     } finally {
       setLoading(false);
     }
@@ -117,10 +77,7 @@ const AdminUsers = () => {
   const handleRoleChange = async (targetUserId: string, newRole: string) => {
     setChangingRole(targetUserId);
     if (!hasSupabaseEnv) {
-      const updated = users.map((u) => (u.user_id === targetUserId ? { ...u, role: newRole } : u));
-      localStorage.setItem("mock_users", JSON.stringify(updated));
-      setUsers(updated);
-      toast.success(`Role updated to ${newRole} (Mock)`);
+      toast.error("Role changes need the backend connection, which is not set up on this deployment");
       setChangingRole(null);
       return;
     }
