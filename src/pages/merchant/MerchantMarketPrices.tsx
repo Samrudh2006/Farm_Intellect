@@ -19,15 +19,6 @@ interface MandiPrice {
   date?: string;
 }
 
-const DEFAULT_MOCK_PRICES: MandiPrice[] = [
-  { crop: "Wheat (गेहूं)", market: "Ludhiana Mandi", modalPrice: 2275, minPrice: 2150, maxPrice: 2350, unit: "per quintal (100 kg)" },
-  { crop: "Paddy/Rice (धान)", market: "Ludhiana Mandi", modalPrice: 2183, minPrice: 2050, maxPrice: 2250, unit: "per quintal (100 kg)" },
-  { crop: "Potato (आलू)", market: "Ludhiana Mandi", modalPrice: 1250, minPrice: 1000, maxPrice: 1500, unit: "per quintal (100 kg)" },
-  { crop: "Onion (प्याज)", market: "Ludhiana Mandi", modalPrice: 2800, minPrice: 2500, maxPrice: 3200, unit: "per quintal (100 kg)" },
-  { crop: "Cotton (कपास)", market: "Ludhiana Mandi", modalPrice: 6800, minPrice: 6500, maxPrice: 7100, unit: "per quintal (100 kg)" },
-  { crop: "Mustard (सरसों)", market: "Ludhiana Mandi", modalPrice: 5450, minPrice: 5200, maxPrice: 5650, unit: "per quintal (100 kg)" }
-];
-
 const MerchantMarketPrices = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [prices, setPrices] = useState<MandiPrice[]>([]);
@@ -53,12 +44,9 @@ const MerchantMarketPrices = () => {
       }
     } catch (e) {
       console.warn("Could not fetch market prices:", e);
-      if (!hasSupabaseEnv) {
-        setPrices(DEFAULT_MOCK_PRICES);
-        setSource("cache");
-      } else {
-        setPrices([]);
-      }
+      setPrices([]);
+      setSource("");
+      toast({ title: "Could not load market prices", description: "Please try Refresh Prices again in a moment.", variant: "destructive" });
     } finally {
       setLoading(false);
     }
