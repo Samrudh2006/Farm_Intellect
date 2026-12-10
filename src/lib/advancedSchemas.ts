@@ -71,14 +71,14 @@ export function generateArticleSchema(metadata: PageMetadata & { content?: strin
       name: "Farm Intellect",
       logo: {
         "@type": "ImageObject",
-        url: "https://farm-intellect-65.lovable.app/logo.png",
+        url: "https://farminggamma.vercel.app/favicon.png",
         width: 250,
         height: 60,
       },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": typeof window !== "undefined" ? window.location.href : "https://farm-intellect-65.lovable.app",
+      "@id": typeof window !== "undefined" ? window.location.href : "https://farminggamma.vercel.app",
     },
   };
 }
@@ -142,7 +142,7 @@ export function generateOfferSchema(
     price: price.toString(),
     priceCurrency,
     availability: `https://schema.org/${availability}`,
-    url: typeof window !== "undefined" ? window.location.href : "https://farm-intellect-65.lovable.app",
+    url: typeof window !== "undefined" ? window.location.href : "https://farminggamma.vercel.app",
   };
 }
 
@@ -262,7 +262,7 @@ export function generateLocalBusinessSchema(
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name,
-    image: "https://farm-intellect-65.lovable.app/logo.png",
+    image: "https://farminggamma.vercel.app/favicon.png",
     address: {
       "@type": "PostalAddress",
       streetAddress: address.split(",")[0],

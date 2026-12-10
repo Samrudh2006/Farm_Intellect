@@ -1,5 +1,5 @@
 # Farm Intellect Platform - robots.txt
-# Last updated: 2026-05-15
+# Last updated: 2026-12-10
 
 # Search engines - allow public pages only
 User-agent: Googlebot
@@ -49,5 +49,4 @@ User-agent: AhrefsBot
 Crawl-delay: 10
 
 # Sitemap declaration
-Sitemap: https://farm-intellect-65.lovable.app/sitemap.xml
-Sitemap: https://farm-intellect-65.lovable.app/sitemap-index.xml
+Sitemap: https://farminggamma.vercel.app/sitemap.xml

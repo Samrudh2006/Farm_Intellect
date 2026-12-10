@@ -37,7 +37,7 @@ const vendorChunkGroups: Array<[string, string[]]> = [
 ];
 
 // Safe default for local/preview builds; set VITE_ROBOTS_POLICY="index, follow" for production indexing.
-const robotsPolicy = process.env.VITE_ROBOTS_POLICY || "noindex, nofollow";
+const robotsPolicy = process.env.VITE_ROBOTS_POLICY || "index, follow";
 
 const basePath = (() => {
   const value = process.env.VITE_BASE_PATH?.trim();
@@ -92,7 +92,9 @@ export default defineConfig(({ mode }) => ({
         if (!html.includes("%ROBOTS_POLICY%")) {
           throw new Error("Missing %ROBOTS_POLICY% placeholder in index.html.");
         }
-        return html.replace(/%ROBOTS_POLICY%/g, robotsPolicy);
+        return html
+          .replace(/%ROBOTS_POLICY%/g, robotsPolicy)
+          .replace(/%CANONICAL_URL%/g, process.env.VITE_SITE_URL || "https://farminggamma.vercel.app/");
       },
     },
     mode === "development" && componentTagger(),
