@@ -11,6 +11,14 @@
    All colors MUST be HSL.
 */
 
+@layer utilities {
+  /* Saffron for text sitting on a saffron tint: --accent itself is tuned for
+     white text on a solid button, which is too light to read on a 10-15% tint. */
+  .text-accent-strong {
+    color: hsl(24 95% 30%);
+  }
+}
+
 @layer base {
   :root {
     /* Warm ivory/cream background — distinct from pure white */
@@ -36,7 +44,7 @@
     --muted-foreground: 220 12% 40%;
 
     /* Saffron accent — vibrant for highlights, badges, CTAs */
-    --accent: 24 95% 48%;
+    --accent: 24 95% 40%;
     --accent-foreground: 40 30% 98%;
 
     --destructive: 0 84% 60%;

@@ -155,7 +155,7 @@ const Index = () => {
 
   const stats = [
     { icon: Users, value: 10000, suffix: "+", label: t('landing.stats.active_farmers'), color: "text-primary", bg: "bg-primary/10" },
-    { icon: TrendingUp, value: 35, suffix: "%", label: t('landing.stats.yield_increase'), color: "text-accent", bg: "bg-accent/10" },
+    { icon: TrendingUp, value: 35, suffix: "%", label: t('landing.stats.yield_increase'), color: "text-accent-strong", bg: "bg-accent/10" },
     { icon: Shield, value: 98, suffix: "%", label: t('landing.stats.detection_rate'), color: "text-navy", bg: "bg-navy/10" },
   ];
 
@@ -172,10 +172,10 @@ const Index = () => {
         className="border-b border-border bg-card/80 backdrop-blur sticky top-0 z-50"
       >
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={t('header.app_title')}>
             <AshokaChakra size={36} />
-            <h1 className="text-xl font-bold text-foreground font-heading">{t('header.app_title')}</h1>
-          </div>
+            <span className="text-xl font-bold text-foreground font-heading">{t('header.app_title')}</span>
+          </Link>
           <div className="flex items-center gap-3">
             <LanguageSelector />
             <Link to="/login">
@@ -226,7 +226,7 @@ const Index = () => {
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Badge className="mb-4 bg-accent/15 text-accent border-accent/30 text-sm px-4 py-1.5 backdrop-blur-sm" variant="outline">
+              <Badge className="mb-4 bg-accent/15 text-accent-strong border-accent/30 text-sm px-4 py-1.5 backdrop-blur-sm" variant="outline">
                 {t('landing.proudly_indian_badge')}
               </Badge>
             </motion.div>
@@ -518,7 +518,7 @@ const Index = () => {
              <p className="text-muted-foreground">
                {t('landing.footer_tagline')}
              </p>
-             <p className="text-xs text-muted-foreground/70 mt-4">
+             <p className="text-xs text-muted-foreground mt-4">
                {t('landing.footer_copyright')}
              </p>
           </motion.div>
