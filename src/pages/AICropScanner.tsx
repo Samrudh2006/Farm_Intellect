@@ -25,6 +25,7 @@ import {
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 
 interface ScanMedicine {
   name: string;
@@ -223,11 +224,7 @@ const AICropScanner = () => {
       // Name what is actually wrong. A 5xx, a 404 or a failed connection means the
       // analysis service is not answering on this deployment, not that the farmer's
       // photo was bad, and nothing was analysed.
-      const status = typeof err?.status === "number" ? err.status : undefined;
-      const unavailable = status === undefined || status === 0 || status === 404 || status >= 500;
-      const message = unavailable
-        ? "Disease detection is unavailable on this deployment: the service that analyses the photo is not answering, so nothing was analysed and your photo was not processed."
-        : err?.message || "The photo could not be analysed.";
+      const message = describeApiFailure(err, "Disease detection");
       setScanError(message);
       toast({
         title: "Scan failed",

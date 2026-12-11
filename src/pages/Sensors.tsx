@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { apiFetch } from "@/lib/api";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { useToast } from "@/hooks/use-toast";
 
 interface Sensor {
@@ -101,7 +102,7 @@ const Sensors = () => {
         setSensors(apiSensors || []);
       } catch (error: any) {
         console.error("Failed to load sensors:", error);
-        setSensorsError(error?.message || "Could not load your sensors.");
+        setSensorsError(describeApiFailure(error, "Your sensor list"));
         setSensors([]);
       } finally {
         setLoading(false);

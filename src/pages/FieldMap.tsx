@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { ndviClassification, ndwiClassification, cropNDVIProfiles } from "@/data/satelliteData";
 import { apiFetch } from "@/lib/api";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { useToast } from "@/hooks/use-toast";
 
 interface Field {
@@ -96,7 +97,7 @@ const FieldMap = () => {
         }
       } catch (error: any) {
         console.error("Failed to load fields:", error);
-        setFieldsError(error?.message || "Could not load your fields.");
+        setFieldsError(describeApiFailure(error, "Your fields list"));
         setFields([]);
       } finally {
         setLoading(false);
