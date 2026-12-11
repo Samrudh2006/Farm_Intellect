@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import CountUp from "react-countup";
+import { CountUp } from "@/components/ui/count-up";
 import { ChevronLeft } from "lucide-react";
 
 const Mission2030 = () => {

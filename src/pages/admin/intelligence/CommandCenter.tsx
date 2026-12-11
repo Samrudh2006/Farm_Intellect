@@ -2,7 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Shield, CloudLightning, Activity, Landmark, Users, TrendingUp, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import CountUp from "react-countup";
+import { CountUp } from "@/components/ui/count-up";
 
 const containerVariants = {
   hidden: { opacity: 0 },

@@ -69,7 +69,7 @@ const FutureHeadlines = () => {
   const [activeIdx, setActiveIdx] = useState(0);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white overflow-hidden relative font-sans selection:bg-primary/30">
+    <div role="main" className="min-h-screen bg-zinc-950 text-white overflow-hidden relative font-sans selection:bg-primary/30">
       
       {/* Background Glow */}
       <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none">
