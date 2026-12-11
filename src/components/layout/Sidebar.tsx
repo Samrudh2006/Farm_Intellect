@@ -104,6 +104,36 @@ export const Sidebar = ({ isOpen, onClose, userRole = "farmer" }: SidebarProps) 
   const asideRef = useRef<HTMLElement | null>(null);
   const docked = useDockedSidebar();
 
+  // Opening the drawer should move focus into it, Escape should close it, and
+  // closing should hand focus back to whatever opened it. Without this a
+  // keyboard user opens the menu and stays on the button, and the only way out
+  // is to tab through the whole page behind the overlay.
+  const openedFrom = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (docked) return;
+    if (isOpen) {
+      openedFrom.current = document.activeElement as HTMLElement | null;
+      // The inert attribute is lifted in the effect below; focus is refused
+      // while it is still set, so wait one frame.
+      requestAnimationFrame(() => asideRef.current?.focus());
+    } else if (openedFrom.current) {
+      openedFrom.current.focus?.();
+      openedFrom.current = null;
+    }
+  }, [isOpen, docked]);
+
+  useEffect(() => {
+    if (!isOpen || docked) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, docked, onClose]);
+
   // Below md the drawer is off-canvas when closed. Without this its links stay in
   // the tab order, so a keyboard user tabs through a menu they cannot see.
   useEffect(() => {
@@ -146,6 +176,7 @@ export const Sidebar = ({ isOpen, onClose, userRole = "farmer" }: SidebarProps) 
       {/* Sidebar */}
       <aside
         ref={asideRef}
+        tabIndex={-1}
         className={cn(
           "fixed left-0 top-[calc(1.5rem+4rem)] z-50 h-[calc(100vh-5.5rem)] w-64 transform border-r border-border bg-card transition-transform duration-200 ease-in-out md:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full"
