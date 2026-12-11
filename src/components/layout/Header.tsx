@@ -48,7 +48,7 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:border focus:border-border focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-chakra focus:shadow-lg"
       >
-        Skip to main content
+        {t('nav.skip_to_content')}
       </a>
       <div className="tricolor-bar h-1.5" />
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">

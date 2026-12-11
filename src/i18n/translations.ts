@@ -458,6 +458,7 @@ const en: Record<string, string> = {
  'page.__2026_samrudh__all_rights_reserved': "© 2026 Samrudh. All Rights Reserved.",
  'page.ramesh_patil': "Ramesh Patil",
  'page.i_agree_to_receive_sms_alerts_from_farm_intellect': "I agree to receive SMS alerts from Farm Intellect",
+ 'nav.skip_to_content': "Skip to main content",
 };
 
 // Helper: create full translation by merging with English fallback
@@ -924,6 +925,7 @@ const hi: Record<string, string> = full('hi', {
  'page.farm_landscape': "खेत का दृश्य",
  'page.ramesh_patil': "रमेश पाटिल",
  'page.i_agree_to_receive_sms_alerts_from_farm_intellect': "मैं Farm Intellect से SMS अलर्ट पाने के लिए सहमत हूँ",
+ 'nav.skip_to_content': "मुख्य सामग्री पर जाएँ",
 });
 
 const bn: Record<string, string> = full('bn', {
@@ -1375,6 +1377,7 @@ const bn: Record<string, string> = full('bn', {
  'page.__2026_samrudh__all_rights_reserved': "© 2026 Samrudh. সর্বস্বত্ব সংরক্ষিত।",
  'page.ramesh_patil': "রমেশ পাটিল",
  'page.i_agree_to_receive_sms_alerts_from_farm_intellect': "আমি Farm Intellect থেকে SMS সতর্কতা পেতে সম্মত",
+ 'nav.skip_to_content': "মূল বিষয়বস্তুতে যান",
 });
 
 const te: Record<string, string> = full('te', {
@@ -1822,6 +1825,7 @@ const te: Record<string, string> = full('te', {
  'page.farm_landscape': "పొలం దృశ్యం",
  'page.ramesh_patil': "రమేష్ పాటిల్",
  'page.i_agree_to_receive_sms_alerts_from_farm_intellect': "Farm Intellect నుంచి SMS హెచ్చరికలు పొందడానికి అంగీకరిస్తున్నాను",
+ 'nav.skip_to_content': "ప్రధాన విషయానికి వెళ్లండి",
 });
 
 const ta: Record<string, string> = full('ta', {

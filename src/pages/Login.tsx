@@ -588,7 +588,7 @@ const Login = () => {
   // ── Role Selection ──
   if (!selectedRole) {
     return (
-      <div role="main" id="main-content" className="min-h-screen bg-background">
+      <div role="main" id="main-content" tabIndex={-1} className="min-h-screen bg-background">
         <div className="tricolor-bar h-1.5" />
         <div className="container mx-auto px-4 py-8">
           <div className="flex justify-end gap-2 mb-6">
@@ -640,7 +640,7 @@ const Login = () => {
   // ── Forgot Passkey Screen ──
   if (forgotPasskeyMode) {
     return (
-      <div role="main" id="main-content" className="min-h-screen grid lg:grid-cols-2">
+      <div role="main" id="main-content" tabIndex={-1} className="min-h-screen grid lg:grid-cols-2">
         <div className="flex items-center justify-center p-6 bg-background">
           <div className="w-full max-w-md space-y-5">
             <div className="flex items-center justify-between mb-2">
@@ -819,7 +819,7 @@ const Login = () => {
   // ── OTP Verification Screen ──
   if (otpSent) {
     return (
-      <div role="main" id="main-content" className="min-h-screen grid lg:grid-cols-2">
+      <div role="main" id="main-content" tabIndex={-1} className="min-h-screen grid lg:grid-cols-2">
         <div className="flex items-center justify-center p-6 bg-background">
           <div className="w-full max-w-md space-y-5">
             <div className="flex items-center justify-between mb-2">
@@ -886,7 +886,7 @@ const Login = () => {
 
   // ── Main Login/Signup Form ──
   return (
-    <div role="main" id="main-content" className="min-h-screen grid lg:grid-cols-2">
+    <div role="main" id="main-content" tabIndex={-1} className="min-h-screen grid lg:grid-cols-2">
       <div className="flex items-center justify-center p-6 bg-background">
         <div className="w-full max-w-md space-y-5">
           <div className="flex items-center justify-between mb-2">

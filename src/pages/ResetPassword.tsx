@@ -61,7 +61,7 @@ const ResetPassword = () => {
 
   if (!isRecovery && !success) {
     return (
-      <div role="main" id="main-content" className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div role="main" id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-background p-4">
         <h1 className="sr-only">Reset password</h1>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
@@ -79,7 +79,7 @@ const ResetPassword = () => {
 
   if (success) {
     return (
-      <div role="main" id="main-content" className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div role="main" id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-background p-4">
         <h1 className="sr-only">Reset password</h1>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
@@ -93,7 +93,7 @@ const ResetPassword = () => {
   }
 
   return (
-    <div role="main" id="main-content" className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div role="main" id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-background p-4">
       <h1 className="sr-only">Reset password</h1>
       <div className="w-full max-w-md space-y-4">
         <div className="text-center">
