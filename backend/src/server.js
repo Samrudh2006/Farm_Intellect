@@ -265,7 +265,14 @@ app.use('*', (req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
-if (process.env.NODE_ENV !== 'test') {
+// A serverless host invokes the exported app per request and freezes the sandbox
+// afterwards, so there is nothing to listen on and no process to keep a cron
+// timer alive: binding a port there only leaves a stray listener and a timer that
+// never fires. Listen only where a long-lived process actually exists.
+const isServerlessRuntime =
+  process.env.VERCEL === '1' || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+if (process.env.NODE_ENV !== 'test' && !isServerlessRuntime) {
   scheduleIngestionJobs();
   server.listen(PORT, () => {
     logger.info(`Server running on port ${PORT}`);
