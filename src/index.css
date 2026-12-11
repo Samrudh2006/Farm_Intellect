@@ -15,11 +15,16 @@
   /* Saffron for text sitting on a saffron tint: --accent itself is tuned for
      white text on a solid button, which is too light to read on a 10-15% tint. */
   .text-accent-strong {
-    color: hsl(24 95% 30%);
+    color: hsl(var(--chakra));
   }
 }
 
 @layer base {
+  /* Headings carry the chakra navy; body copy stays near-black for contrast. */
+  h1, h2, h3, h4, h5, h6 {
+    color: hsl(var(--chakra));
+  }
+
   :root {
     /* Warm ivory/cream background — distinct from pure white */
     --background: 35 30% 97%;
@@ -31,9 +36,9 @@
     --popover: 38 25% 99%;
     --popover-foreground: 220 30% 10%;
 
-    /* India Green — rich deep green for buttons/actions */
-    --primary: 145 63% 30%;
-    --primary-foreground: 40 30% 98%;
+    /* India Green #138808 — primary actions only */
+    --primary: 115 89% 28%;
+    --primary-foreground: 0 0% 100%;
 
     /* Warm saffron-tinted secondary */
     --secondary: 28 50% 94%;
@@ -43,9 +48,13 @@
     --muted: 35 18% 93%;
     --muted-foreground: 220 12% 40%;
 
-    /* Saffron accent — vibrant for highlights, badges, CTAs */
-    --accent: 24 95% 40%;
-    --accent-foreground: 40 30% 98%;
+    /* Saffron #FF9933 — fills and rules, never body text */
+    --accent: 30 100% 60%;
+    --accent-foreground: 220 29% 10%;
+
+    /* Ashoka Chakra navy #000080 — headings and links */
+    --chakra: 240 100% 25%;
+    --chakra-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 40 30% 98%;
@@ -53,10 +62,10 @@
     /* Warm green-tinted border */
     --border: 35 15% 87%;
     --input: 35 15% 87%;
-    --ring: 145 63% 30%;
+    --ring: 240 100% 25%;
 
     /* Tricolor palette tokens — vivid flag colors */
-    --saffron: 24 95% 48%;
+    --saffron: 30 100% 60%;
     --saffron-foreground: 40 30% 98%;
     --saffron-light: 28 80% 92%;
 
@@ -270,7 +279,10 @@
   }
 
   .tricolor-bar {
-    background: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%);
+    /* Three flag bands, 3px, bounded top and bottom by a hairline so the white
+       third reads as a band instead of vanishing into the cream page. */
+    height: 3px;
+    background: linear-gradient(90deg, hsl(var(--saffron)) 0 33.33%, hsl(var(--tricolor-white)) 33.33% 66.66%, hsl(var(--primary)) 66.66% 100%);
     border-top: 1px solid hsl(var(--border));
     border-bottom: 1px solid hsl(var(--border));
   }

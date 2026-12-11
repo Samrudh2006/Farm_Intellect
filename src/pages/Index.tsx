@@ -58,7 +58,7 @@ const Index = () => {
   const features = [
     { 
       iconBg: "bg-muted",
-      iconColor: "text-primary",
+      iconColor: "text-chakra",
       icon: Sprout,
       title: t('landing.feature.ai.title'),
       description: t('landing.feature.ai.description'),
@@ -68,7 +68,7 @@ const Index = () => {
     },
     { 
       iconBg: "bg-muted",
-      iconColor: "text-primary",
+      iconColor: "text-chakra",
       icon: CloudSun,
       title: t('landing.feature.weather.title'),
       description: t('landing.feature.weather.description'),
@@ -78,7 +78,7 @@ const Index = () => {
     },
     { 
       iconBg: "bg-muted",
-      iconColor: "text-primary",
+      iconColor: "text-chakra",
       icon: TrendingUp,
       title: t('landing.feature.yield.title'),
       description: t('landing.feature.yield.description'),
@@ -88,7 +88,7 @@ const Index = () => {
     },
     { 
       iconBg: "bg-muted",
-      iconColor: "text-primary",
+      iconColor: "text-chakra",
       icon: Bug,
       title: t('landing.feature.pest.title'),
       description: t('landing.feature.pest.description'),
@@ -98,7 +98,7 @@ const Index = () => {
     },
     { 
       iconBg: "bg-muted",
-      iconColor: "text-primary",
+      iconColor: "text-chakra",
       icon: Droplets,
       title: t('landing.feature.irrigation.title'),
       description: t('landing.feature.irrigation.description'),
@@ -108,7 +108,7 @@ const Index = () => {
     },
     { 
       iconBg: "bg-muted",
-      iconColor: "text-primary",
+      iconColor: "text-chakra",
       icon: LineChart,
       title: t('landing.feature.market.title'),
       description: t('landing.feature.market.description'),
@@ -118,7 +118,7 @@ const Index = () => {
     },
     { 
       iconBg: "bg-muted",
-      iconColor: "text-primary",
+      iconColor: "text-chakra",
       icon: Leaf,
       title: t('landing.feature.organic.title'),
       description: t('landing.feature.organic.description'),
@@ -128,7 +128,7 @@ const Index = () => {
     },
     { 
       iconBg: "bg-muted",
-      iconColor: "text-primary",
+      iconColor: "text-chakra",
       icon: ScanLine,
       title: t('landing.feature.scanner.title'),
       description: t('landing.feature.scanner.description'),
@@ -157,8 +157,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden font-sans">
-      {/* Tricolor top bar */}
-
       {/* Header */}
       <motion.header
         initial={{ y: -60, opacity: 0 }}
@@ -169,12 +167,12 @@ const Index = () => {
         <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-y-2">
           <Link to="/" className="flex min-h-[44px] items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={t('header.app_title')}>
             <AshokaChakra size={36} />
-            <span className="text-base sm:text-lg font-bold text-foreground font-heading whitespace-nowrap">{t('header.app_title')}</span>
+            <span className="text-base sm:text-lg font-bold text-chakra font-heading whitespace-nowrap">{t('header.app_title')}</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSelector />
             <Link to="/login" className="hidden sm:inline-flex">
-              <Button variant="ghost" className="min-h-[44px] text-foreground hover:text-primary">{t('auth.signin')}</Button>
+              <Button variant="ghost" className="min-h-[44px] text-foreground hover:text-chakra">{t('auth.signin')}</Button>
             </Link>
             <Link to="/login">
               <Button className="min-h-[44px] bg-primary text-primary-foreground hover:bg-primary/90 text-sm sm:text-base px-3 sm:px-4">
@@ -184,6 +182,9 @@ const Index = () => {
           </div>
         </div>
       </motion.header>
+
+      {/* Tricolour rule under the header */}
+      <div className="tricolor-bar w-full" aria-hidden="true" />
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pb-8 md:pb-16">
@@ -235,14 +236,14 @@ const Index = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-chakra leading-tight font-heading drop-shadow-sm"
             >
               {t('hero.title')}
               <motion.span
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.8, duration: 0.5 }}
-                className="block text-foreground mt-2 md:mt-1"
+                className="block text-chakra mt-2 md:mt-1"
               >
                 {t('hero.subtitle')}
               </motion.span>
@@ -272,7 +273,7 @@ const Index = () => {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto border-primary text-primary hover:bg-primary hover:text-primary-foreground text-base px-6 md:px-5 bg-card font-semibold"
+                className="w-full sm:w-auto border-chakra text-chakra hover:bg-chakra hover:text-chakra-foreground text-base px-6 md:px-5 bg-card font-semibold"
                 onClick={() => setDemoOpen(true)}
               >
                 <Play className="mr-2 h-5 w-5" />
@@ -306,11 +307,11 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left md:justify-between md:items-start">
             <div className="max-w-2xl">
-              <Badge className="mb-2 text-sm">
+              <Badge className="mb-2 text-sm bg-accent text-accent-foreground hover:bg-accent">
                 <Smartphone className="inline h-3.5 w-3.5 mr-1.5 -mt-0.5" aria-hidden="true" />
                 {t('landing.sms_banner.badge')}
               </Badge>
-              <h2 className="text-3xl lg:text-4xl font-bold text-foreground">{t('landing.sms_banner.title')}</h2>
+              <h2 className="text-3xl lg:text-4xl font-bold">{t('landing.sms_banner.title')}</h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t('landing.sms_banner.description')}
               </p>
@@ -333,7 +334,7 @@ const Index = () => {
             viewport={{ once: true, margin: "-100px" }}
             className="text-center mb-16"
           >
-            <motion.h2 variants={fadeUp} custom={1} className="text-3xl lg:text-4xl font-bold mb-4 text-foreground font-heading">
+            <motion.h2 variants={fadeUp} custom={1} className="text-3xl lg:text-4xl font-bold mb-4 text-chakra font-heading">
               {t('features.title')} <span>{t('features.highlight')}</span>
             </motion.h2>
             <motion.p variants={fadeUp} custom={2} className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -354,8 +355,8 @@ const Index = () => {
               >
                 <Card className={`${feature.borderColor} border text-center p-6 cursor-pointer h-full group hover:shadow-md transition-shadow duration-300`}>
                   <CardContent className="space-y-4 pt-6 flex flex-col items-center h-full">
-                    <feature.icon className="h-10 w-10 text-primary" strokeWidth={1.5} aria-hidden="true" />
-                    <h3 className="text-lg font-semibold text-foreground leading-snug min-h-[3.5rem] flex items-center justify-center">{feature.title}</h3>
+                    <feature.icon className="h-10 w-10 text-chakra" strokeWidth={1.5} aria-hidden="true" />
+                    <h3 className="text-lg font-semibold leading-snug min-h-[3.5rem] flex items-center justify-center">{feature.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed flex-1">{feature.description}</p>
                     <Button 
                       variant="outline" 
@@ -381,7 +382,7 @@ const Index = () => {
             <DialogHeader>
               <div className="flex items-center gap-4 mb-4">
                 <div className="flex items-center justify-center w-14 h-14 flex-shrink-0">
-                  <FeatureIcon index={selectedFeature} className="h-10 w-10 text-primary" />
+                  <FeatureIcon index={selectedFeature} className="h-10 w-10 text-chakra" />
                 </div>
                 <div className="text-left">
                   <DialogTitle>{features[selectedFeature].title}</DialogTitle>
@@ -390,15 +391,15 @@ const Index = () => {
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div>
-                <h4 className="font-semibold text-base mb-2 text-foreground">{t('landing.overview')}</h4>
+                <h4 className="font-semibold text-base mb-2">{t('landing.overview')}</h4>
                 <p className="text-muted-foreground leading-relaxed">{features[selectedFeature].detailedDesc}</p>
               </div>
               <div>
-                <h4 className="font-semibold text-base mb-3 text-foreground">{t('landing.key_benefits')}</h4>
+                <h4 className="font-semibold text-base mb-3">{t('landing.key_benefits')}</h4>
                 <div className="grid grid-cols-2 gap-2">
                   {features[selectedFeature].benefits.map((benefit, i) => (
                     <div key={i} className="flex items-start gap-2">
-                      <CheckCircle className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                      <CheckCircle className="h-4 w-4 text-chakra mt-1 flex-shrink-0" />
                       <span className="text-sm text-muted-foreground">{benefit}</span>
                     </div>
                   ))}
@@ -426,7 +427,7 @@ const Index = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              <motion.h2 variants={fadeUp} custom={0} className="text-3xl lg:text-4xl font-bold text-foreground font-heading">
+              <motion.h2 variants={fadeUp} custom={0} className="text-3xl lg:text-4xl font-bold text-chakra font-heading">
                 {t('landing.join_thousands')} <span>{t('landing.smart_farmers')}</span>
               </motion.h2>
               <motion.p variants={fadeUp} custom={1} className="text-lg text-muted-foreground">
@@ -450,7 +451,7 @@ const Index = () => {
                     viewport={{ once: true }}
                     className="flex items-center gap-3"
                   >
-                    <CheckCircle className="h-5 w-5 text-primary flex-shrink-0" />
+                    <CheckCircle className="h-5 w-5 text-chakra flex-shrink-0" />
                     <span className="text-sm text-foreground">{benefit}</span>
                   </motion.div>
                 ))}
@@ -472,12 +473,12 @@ const Index = () => {
                     <ScrollReveal key={stat.id} delay={index * 0.15} direction="right">
                       <div className="flex items-start gap-4">
                         <ParallaxFloat>
-                          <stat.icon className="h-7 w-7 text-primary" aria-hidden="true" />
+                          <stat.icon className="h-7 w-7 text-chakra" aria-hidden="true" />
                         </ParallaxFloat>
                         <div>
                           <CountUp
                             target={stat.value}
-                            className="text-4xl font-bold text-foreground"
+                            className="text-4xl font-bold text-chakra"
                           />
                           <div className="text-sm font-medium text-foreground">{stat.label}</div>
                           <div className="text-sm text-muted-foreground">{stat.note}</div>
@@ -496,6 +497,9 @@ const Index = () => {
       </section>
 
       {/* Footer */}
+      {/* Tricolour rule above the footer */}
+      <div className="tricolor-bar w-full" aria-hidden="true" />
+
       <footer className="bg-card border-t border-border py-16 lg:py-28">
         <div className="container mx-auto px-4 text-center">
           <motion.div
@@ -505,7 +509,7 @@ const Index = () => {
           >
             <div className="flex items-center justify-center gap-3 mb-4">
               <AshokaChakra size={28} animate={false} />
-               <span className="text-lg font-bold text-foreground font-heading">{t('header.app_title')}</span>
+               <span className="text-lg font-bold text-chakra font-heading">{t('header.app_title')}</span>
              </div>
              <p className="text-sm text-muted-foreground">
                {t('landing.footer_tagline')}
@@ -528,7 +532,7 @@ const Index = () => {
         <DialogContent className="max-w-2xl w-[95vw] p-6 bg-card border-border">
           <div className="flex flex-col items-center gap-6">
             <div className="text-center space-y-2">
-               <h2 className="text-2xl font-bold text-foreground">{t('landing.demo_title')}</h2>
+               <h2 className="text-2xl font-bold">{t('landing.demo_title')}</h2>
                <p className="text-muted-foreground">{t('landing.demo_subtitle')}</p>
             </div>
             <audio
