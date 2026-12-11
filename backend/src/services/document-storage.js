@@ -32,6 +32,21 @@ export const parseObjectReference = (value) => {
 export const buildDocumentObjectKey = (userId, fileName) => `documents/${userId}/${fileName}`;
 
 let bucketPromise = null;
+let bucketRejectionReason = hasObjectStorage
+  ? null
+  : 'no Supabase service-role client configured';
+
+// Health and boot both report the mode the app is actually in. A silent fall
+// back to the temp path would leave the old bug live with nobody the wiser.
+export const getDocumentStorageStatus = async () => {
+  if (!hasObjectStorage) {
+    return { mode: 'temp', reason: bucketRejectionReason };
+  }
+  const ready = await ensureBucket();
+  return ready
+    ? { mode: 'object', bucket: BUCKET }
+    : { mode: 'temp', reason: bucketRejectionReason || 'bucket unavailable' };
+};
 
 // The bucket is private: files are streamed back through the API after the same
 // ownership check the temp-path download used, so nothing is readable by anyone
@@ -45,6 +60,7 @@ const ensureBucket = () => {
       .then(async ({ error }) => {
         if (!error) return true;
         if (!/already exists|duplicate/i.test(error.message || '')) {
+          bucketRejectionReason = `bucket unavailable: ${error.message}`;
           logger.error('Document bucket unavailable:', error.message);
           return false;
         }
@@ -53,16 +69,19 @@ const ensureBucket = () => {
         // make every file readable by anyone who guessed its path.
         const { data, error: readError } = await supabaseAdminClient.storage.getBucket(BUCKET);
         if (readError) {
+          bucketRejectionReason = `bucket check failed: ${readError.message}`;
           logger.error('Document bucket check failed:', readError.message);
           return false;
         }
         if (data && data.public) {
+          bucketRejectionReason = 'existing bucket is public';
           logger.error('Document bucket is public; refusing to store documents in it');
           return false;
         }
         return true;
       })
       .catch((error) => {
+        bucketRejectionReason = `bucket check threw: ${error?.message || error}`;
         logger.error('Document bucket check failed:', error?.message || error);
         return false;
       });

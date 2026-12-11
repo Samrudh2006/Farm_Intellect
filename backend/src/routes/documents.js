@@ -16,6 +16,7 @@ import {
   moveDocumentObject,
   parseObjectReference,
   toObjectReference,
+  isObjectReference,
 } from '../services/document-storage.js';
 
 const router = express.Router();
@@ -123,6 +124,11 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
       if (stored) {
         storedFilePath = toObjectReference(stored.bucket, stored.key);
         safeUnlink(req.file.path);
+      } else {
+        logger.warn('Document stored on the instance temp path: object storage is unavailable', {
+          userId: req.user.id,
+          fileName: req.file.filename,
+        });
       }
     }
 
@@ -146,7 +152,8 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
         originalName: document.originalName,
         size: document.size,
         isVerified: document.isVerified,
-        createdAt: document.createdAt
+        createdAt: document.createdAt,
+        storage: isObjectReference(document.filePath) ? 'object' : 'temp'
       }
     });
   } catch (error) {

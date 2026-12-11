@@ -30,6 +30,7 @@ import { scheduleIngestionJobs } from './jobs/ingestion.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { metricsHandler, metricsMiddleware } from './middleware/metrics.js';
 import { logger } from './utils/logger.js';
+import { getDocumentStorageStatus } from './services/document-storage.js';
 import { isDatabaseConfigured, databaseUrlSource } from './config/database.js';
 
 dotenv.config();
@@ -46,7 +47,11 @@ const parseOrigins = (value) =>
     .map((origin) => origin.trim().replace(/\/$/, ''))
     .filter(Boolean);
 
-const configuredOrigins = process.env.NODE_ENV === 'production' ? parseOrigins(process.env.FRONTEND_URL) : ['http://localhost:5173'];
+const MIRROR_ORIGINS = ['https://samrudh2006.github.io'];
+const configuredOrigins =
+  process.env.NODE_ENV === 'production'
+    ? Array.from(new Set([...parseOrigins(process.env.FRONTEND_URL), ...MIRROR_ORIGINS]))
+    : ['http://localhost:5173'];
 
 const io = new Server(server, {
   cors: {
@@ -190,8 +195,23 @@ app.use('/api/datasets', datasetRoutes);
 // The Vercel entry point mounts this app under /api, so an unprefixed /health
 // is answered by the SPA rewrite there and always looks healthy. The status
 // banner probes this prefixed route, which can only be the API.
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime(), timestamp: new Date().toISOString() });
+app.get('/api/health', async (req, res) => {
+  // documentStorage is the field that says whether uploads are durable. A booted
+  // process with temp storage still loses files on the next instance.
+  let storage = { mode: 'temp', reason: 'storage status unavailable' };
+  try {
+    storage = await getDocumentStorageStatus();
+  } catch (error) {
+    storage = { mode: 'temp', reason: error?.message || String(error) };
+  }
+  res.json({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+    documentStorage: storage.mode,
+    ...(storage.bucket ? { documentStorageBucket: storage.bucket } : {}),
+    ...(storage.reason ? { documentStorageReason: storage.reason } : {}),
+  });
 });
 
 app.get('/health', (req, res) => {
@@ -274,6 +294,19 @@ app.use('*', (req, res) => {
 // never fires. Listen only where a long-lived process actually exists.
 const isServerlessRuntime =
   process.env.VERCEL === '1' || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+if (process.env.NODE_ENV !== 'test') {
+  // One line per instance naming the mode the app actually runs in, so a
+  // fallback to the temp path is visible in the logs instead of surfacing as a
+  // user reporting a document that will not open.
+  getDocumentStorageStatus()
+    .then((storage) =>
+      storage.mode === 'object'
+        ? logger.info(`Document storage: object (bucket "${storage.bucket}")`)
+        : logger.error(`Document storage: temp - ${storage.reason || 'bucket unavailable'}`)
+    )
+    .catch((error) => logger.error('Document storage mode check failed:', error?.message || error));
+}
 
 if (process.env.NODE_ENV !== 'test' && !isServerlessRuntime) {
   scheduleIngestionJobs();
