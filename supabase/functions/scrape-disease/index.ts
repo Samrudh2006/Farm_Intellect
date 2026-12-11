@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { generateJson } from "../_shared/ai.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -20,11 +21,6 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Missing rawText" }), { status: 400, headers: corsHeaders });
     }
 
-    const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-    if (!GEMINI_API_KEY) {
-      throw new Error("GEMINI_API_KEY is not set");
-    }
-
     const systemPrompt = `You are an expert agricultural botanist and plant pathologist.
 Extract disease information from the user's text and output it as JSON strictly adhering to this schema:
 {
@@ -36,32 +32,10 @@ Extract disease information from the user's text and output it as JSON strictly 
   "prevention": ["Prevention 1"]
 }`;
 
-    const aiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ parts: [{ text: rawText }] }],
-          generationConfig: { response_mime_type: "application/json" },
-        }),
-      }
-    );
-
-    if (!aiRes.ok) {
-      const errorText = await aiRes.text();
-      throw new Error(`Gemini API Error: ${errorText}`);
-    }
-
-    const aiData = await aiRes.json();
-    const resultText = aiData.candidates?.[0]?.content?.parts?.[0]?.text;
-    
-    if (!resultText) {
-      throw new Error("No text returned from Gemini");
-    }
-
-    const parsedDisease = JSON.parse(resultText);
+    const { data: parsedDisease } = await generateJson<Record<string, unknown>>([
+      { role: "system", content: systemPrompt },
+      { role: "user", content: rawText },
+    ]);
 
     // Insert into DB
     const { data, error } = await supabase.from("crop_diseases").insert({

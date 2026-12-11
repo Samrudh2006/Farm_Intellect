@@ -2,15 +2,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "devCommand": "npm run dev",
-  "installCommand": "npm install && npm install --prefix backend",
-  "env": {
-    "NODE_ENV": "production"
-  },
+  "installCommand": "npm install --include=dev --no-audit --no-fund && npm install --prefix backend --include=dev --no-audit --no-fund",
   "functions": {
-    "backend/**": {
-      "runtime": "nodejs20.x",
-      "memory": 3008,
-      "maxDuration": 30
+    "api/index.js": {
+      "memory": 2048,
+      "maxDuration": 30,
+      "includeFiles": "backend/**"
     }
   },
   "headers": [
@@ -43,7 +40,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://*.vercel.com https://*.lovable.app https://api.github.com ws: wss: http://localhost:* http://127.0.0.1:*; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; media-src 'self' blob: https:; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://api.github.com https://farm-intellect.onrender.com ws: wss:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; media-src 'self' blob: https:; upgrade-insecure-requests"
         }
       ]
     },
@@ -144,12 +141,20 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/backend/src/server.js"
+      "destination": "/api/index.js"
     },
     {
       "source": "/(.*)",
       "destination": "/index.html"
     }
   ],
-  "regions": ["iad1"]
+  "regions": [
+    "iad1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/ingestion",
+      "schedule": "0 2 * * *"
+    }
+  ]
 }

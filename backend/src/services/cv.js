@@ -9,9 +9,10 @@ import fs from 'fs';
 import path from 'path';
 import { createSarvamChatCompletion } from './sarvam.js';
 import { logger } from '../utils/logger.js';
+import { uploadRoot } from '../utils/upload-paths.js';
 
 
-const AI_UPLOADS_ROOT = path.resolve(process.cwd(), 'uploads', 'ai-images');
+const AI_UPLOADS_ROOT = uploadRoot('ai-images');
 
 function isPathInside(baseDir, targetPath) {
   const resolvedBase = path.resolve(baseDir);

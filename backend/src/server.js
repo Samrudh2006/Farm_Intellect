@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 import { createServer } from 'http';
+import crypto from 'crypto';
 import { Server } from 'socket.io';
 import rateLimit from 'express-rate-limit';
 import { resolveAuthenticatedUser, authenticate, authorize } from './middleware/auth.js';
@@ -23,20 +24,38 @@ import farmRoutes from './routes/farm.js';
 import marketRoutes from './routes/market.js';
 import pollRoutes from './routes/polls.js';
 import datasetRoutes from './routes/datasets.js';
+import cronRoutes from './routes/cron.js';
 import { scheduleIngestionJobs } from './jobs/ingestion.js';
 
 import { errorHandler } from './middleware/errorHandler.js';
 import { metricsHandler, metricsMiddleware } from './middleware/metrics.js';
 import { logger } from './utils/logger.js';
+import { getDocumentStorageStatus } from './services/document-storage.js';
+import { isDatabaseConfigured, databaseUrlSource } from './config/database.js';
 
 dotenv.config();
 
 const app = express();
 app.disable('x-powered-by');
 const server = createServer(app);
+// FRONTEND_URL is a comma-separated list of allowed origins (the Vercel site and
+// the GitHub Pages mirror). Passing the raw string to cors() matched nothing,
+// because cors compares whole origins, not substrings.
+const parseOrigins = (value) =>
+  String(value || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+const MIRROR_ORIGINS = ['https://samrudh2006.github.io'];
+const configuredOrigins =
+  process.env.NODE_ENV === 'production'
+    ? Array.from(new Set([...parseOrigins(process.env.FRONTEND_URL), ...MIRROR_ORIGINS]))
+    : ['http://localhost:5173'];
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.NODE_ENV === 'production' ? process.env.FRONTEND_URL : "http://localhost:5173",
+    origin: configuredOrigins.length ? configuredOrigins : false,
     methods: ["GET", "POST"]
   }
 });
@@ -69,7 +88,7 @@ const chatLimiter = rateLimit({
 });
 
 const allowedOrigin = process.env.NODE_ENV === 'production'
-  ? process.env.FRONTEND_URL
+  ? (configuredOrigins.length ? configuredOrigins : false)
   : 'http://localhost:5173';
 
 // Middleware
@@ -134,6 +153,19 @@ if (FORCE_HTTPS) {
 }
 
 app.use(cors({ origin: allowedOrigin, credentials: true }));
+
+app.use('/cron', cronRoutes);
+
+// A missing database URL must not look like a broken deployment: answer with the
+// reason, and keep the health and metrics endpoints reachable.
+const DATABASE_FREE_PATHS = new Set(['/health', '/api/health', '/metrics', '/api/metrics']);
+app.use((req, res, next) => {
+  if (isDatabaseConfigured || DATABASE_FREE_PATHS.has(req.path)) return next();
+  return res.status(503).json({
+    error: 'Database is not configured',
+    detail: `Set DATABASE_URL_${process.env.APP_ENV || process.env.NODE_ENV || 'production'} (or DATABASE_URL) in the deployment environment.`,
+  });
+});
 app.use(limiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -160,11 +192,52 @@ app.use('/api/polls', pollRoutes);
 app.use('/api/datasets', datasetRoutes);
 
 // Health check
+// The Vercel entry point mounts this app under /api, so an unprefixed /health
+// is answered by the SPA rewrite there and always looks healthy. The status
+// banner probes this prefixed route, which can only be the API.
+app.get('/api/health', async (req, res) => {
+  // documentStorage is the field that says whether uploads are durable. A booted
+  // process with temp storage still loses files on the next instance.
+  let storage = { mode: 'temp', reason: 'storage status unavailable' };
+  try {
+    storage = await getDocumentStorageStatus();
+  } catch (error) {
+    storage = { mode: 'temp', reason: error?.message || String(error) };
+  }
+  res.json({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+    documentStorage: storage.mode,
+    ...(storage.bucket ? { documentStorageBucket: storage.bucket } : {}),
+    ...(storage.reason ? { documentStorageReason: storage.reason } : {}),
+  });
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', maintenance: MAINTENANCE_MODE, timestamp: new Date().toISOString() });
 });
 
 app.get('/metrics', authenticate, authorize('ADMIN'), metricsHandler);
+
+// Scrape endpoint for Prometheus. Protected by a shared token because the
+// exposed series describe traffic patterns; without METRICS_TOKEN set the
+// route stays closed instead of publishing them.
+app.get('/api/metrics', (req, res) => {
+  const expected = process.env.METRICS_TOKEN;
+  if (!expected) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  const header = req.get('authorization') || '';
+  const supplied = header.startsWith('Bearer ') ? header.slice(7) : req.get('x-metrics-token') || '';
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(expected);
+  const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+  if (!ok) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  return metricsHandler(req, res);
+});
 
 // Socket.IO JWT authentication middleware
 io.use((socket, next) => {
@@ -215,7 +288,27 @@ app.use('*', (req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
 
+// A serverless host invokes the exported app per request and freezes the sandbox
+// afterwards, so there is nothing to listen on and no process to keep a cron
+// timer alive: binding a port there only leaves a stray listener and a timer that
+// never fires. Listen only where a long-lived process actually exists.
+const isServerlessRuntime =
+  process.env.VERCEL === '1' || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 if (process.env.NODE_ENV !== 'test') {
+  // One line per instance naming the mode the app actually runs in, so a
+  // fallback to the temp path is visible in the logs instead of surfacing as a
+  // user reporting a document that will not open.
+  getDocumentStorageStatus()
+    .then((storage) =>
+      storage.mode === 'object'
+        ? logger.info(`Document storage: object (bucket "${storage.bucket}")`)
+        : logger.error(`Document storage: temp - ${storage.reason || 'bucket unavailable'}`)
+    )
+    .catch((error) => logger.error('Document storage mode check failed:', error?.message || error));
+}
+
+if (process.env.NODE_ENV !== 'test' && !isServerlessRuntime) {
   scheduleIngestionJobs();
   server.listen(PORT, () => {
     logger.info(`Server running on port ${PORT}`);

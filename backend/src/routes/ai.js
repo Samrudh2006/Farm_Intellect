@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { uploadDir, uploadRoot } from '../utils/upload-paths.js';
 import path from 'path';
 import fs from 'fs';
 import { authenticate } from '../middleware/auth.js';
@@ -13,7 +14,7 @@ import { runInference } from '../services/inferenceClient.js';
 
 const router = express.Router();
 
-const AI_UPLOADS_ROOT = path.resolve(process.cwd(), 'uploads', 'ai-images');
+const AI_UPLOADS_ROOT = uploadRoot('ai-images');
 const ALLOWED_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const AI_DAILY_QUOTA = parseInt(process.env.AI_DAILY_QUOTA || '200', 10);
 const aiUsageWindow = new Map();
@@ -83,11 +84,7 @@ const MODEL_VERSIONS = {
 // Configure multer for AI image uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadPath = path.join(process.cwd(), 'uploads', 'ai-images');
-    if (!fs.existsSync(uploadPath)) {
-      fs.mkdirSync(uploadPath, { recursive: true });
-    }
-    cb(null, uploadPath);
+    cb(null, uploadDir('ai-images'));
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);

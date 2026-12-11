@@ -19,6 +19,17 @@ export const metricsMiddleware = (req, res, next) => {
   next();
 };
 
+const buildInfo = new client.Gauge({
+  name: 'farm_intellect_build_info',
+  help: 'Build information for Farm Intellect (value is always 1)',
+  labelNames: ['service', 'environment'],
+  registers: [register],
+});
+buildInfo.set(
+  { service: 'api', environment: process.env.NODE_ENV || 'development' },
+  1
+);
+
 export const metricsHandler = async (_req, res) => {
   res.set('Content-Type', register.contentType);
   res.end(await register.metrics());
