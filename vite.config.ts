@@ -37,7 +37,7 @@ const vendorChunkGroups: Array<[string, string[]]> = [
 ];
 
 // Safe default for local/preview builds; set VITE_ROBOTS_POLICY="index, follow" for production indexing.
-const robotsPolicy = process.env.VITE_ROBOTS_POLICY || "noindex, nofollow";
+const robotsPolicy = process.env.VITE_ROBOTS_POLICY || "index, follow";
 
 const basePath = (() => {
   const value = process.env.VITE_BASE_PATH?.trim();
@@ -54,6 +54,13 @@ const basePath = (() => {
 export default defineConfig(({ mode }) => ({
   base: basePath,
   define: {
+    // Cache-busting id for the service worker: a new build registers a new
+    // worker URL, which installs a new cache set and deletes the old ones.
+    __BUILD_ID__: JSON.stringify(
+      process.env.VITE_BUILD_ID ||
+        (process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 8) : '') ||
+        String(Date.now()),
+    ),
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(SUPABASE_URL),
     'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(SUPABASE_ANON_KEY),
   },
@@ -92,7 +99,9 @@ export default defineConfig(({ mode }) => ({
         if (!html.includes("%ROBOTS_POLICY%")) {
           throw new Error("Missing %ROBOTS_POLICY% placeholder in index.html.");
         }
-        return html.replace(/%ROBOTS_POLICY%/g, robotsPolicy);
+        return html
+          .replace(/%ROBOTS_POLICY%/g, robotsPolicy)
+          .replace(/%CANONICAL_URL%/g, process.env.VITE_SITE_URL || "https://samrudh2006.github.io/Farm_Intellect/");
       },
     },
     mode === "development" && componentTagger(),
