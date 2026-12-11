@@ -26,17 +26,32 @@ export const InstallPrompt = () => {
   }, [isOnline]);
 
   useEffect(() => {
-    const heading = document.querySelector('[data-landing-hero-heading]');
-    if (!heading || typeof IntersectionObserver === 'undefined') {
-      setHeroCleared(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => setHeroCleared(!entry.isIntersecting),
-      { threshold: 0 }
-    );
-    observer.observe(heading);
-    return () => observer.disconnect();
+    // The heading does not exist yet when this component mounts, so a one-shot
+    // query would find nothing and let the card cover the copy it is meant to
+    // stay off. Poll briefly instead: while a heading exists the card waits
+    // until it has scrolled past, and on pages with no hero at all the card
+    // appears after a short grace period as before.
+    let missingTicks = 0;
+    const check = () => {
+      const heading = document.querySelector('[data-landing-hero-heading]');
+      if (!heading) {
+        missingTicks += 1;
+        if (missingTicks > 4) setHeroCleared(true);
+        return;
+      }
+      missingTicks = 0;
+      setHeroCleared(heading.getBoundingClientRect().bottom < 0);
+    };
+
+    check();
+    const timer = window.setInterval(check, 500);
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
   }, []);
 
   const handleInstall = async () => {
