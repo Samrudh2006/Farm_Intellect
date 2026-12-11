@@ -25,7 +25,7 @@ const stats = [
 
 const CommandCenter = () => {
   return (
-    <div className="min-h-screen bg-zinc-950 text-white overflow-hidden relative selection:bg-primary/30">
+    <div role="main" className="min-h-screen bg-zinc-950 text-white overflow-hidden relative selection:bg-primary/30">
       {/* Cinematic Background Map / Glow */}
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(22,163,74,0.15),transparent_70%)]" />
