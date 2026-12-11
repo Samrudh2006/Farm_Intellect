@@ -87,6 +87,13 @@ const run = () => {
     fs.writeFileSync(path.join(dir, 'index.html'), renderShell(template, route));
     console.log(`prerender-meta: ${route.path} -> ${path.relative(distDir, path.join(dir, 'index.html'))}`);
   }
+
+  // GitHub Pages serves 404.html for any path it has no file for. Shipping the
+  // app shell there lets a cold deep link (for example /farmer/dashboard) boot
+  // the SPA instead of GitHub's own 404.
+  const fallback = path.join(distDir, '404.html');
+  fs.writeFileSync(fallback, template);
+  console.log('prerender-meta: 404.html -> SPA fallback for deep links');
 };
 
 if (process.argv[1] && process.argv[1].endsWith('prerender-meta.mjs')) {
