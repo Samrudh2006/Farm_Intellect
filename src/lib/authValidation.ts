@@ -30,3 +30,11 @@ export function passkeyError(value: string): string {
   if (value.length < 4) return "Passkey must be at least 4 characters";
   return "";
 }
+
+/** Real email addresses, for the sign-up and sign-in that replaced the Aadhaar field. */
+export function emailError(value: string): string {
+  const v = value.trim();
+  if (!v) return "Enter your email address";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "Enter a valid email address";
+  return "";
+}

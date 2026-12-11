@@ -24,6 +24,8 @@ interface AuthContextType {
   profile: UserProfile | null;
   loading: boolean;
   signUpWithAadhaar: (aadhaar: string, passkey: string, metadata: { first_name: string; role: 'farmer' | 'merchant' | 'expert' | 'admin'; phone_number?: string; state?: string; district?: string; village?: string }) => Promise<{ error: Error | null }>;
+  signUpWithEmail: (email: string, password: string, metadata: { first_name: string; role: 'farmer' | 'merchant' | 'expert' | 'admin'; phone_number?: string; state?: string; district?: string; village?: string }) => Promise<{ error: Error | null }>;
+  signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
   signInWithAadhaar: (aadhaar: string, passkey: string) => Promise<{ error: Error | null }>;
   signInWithPhoneOTP: (phone: string, role: string, name?: string) => Promise<{ otp: string; error: Error | null }>;
   verifyPhoneOTP: (phone: string, otp: string) => Promise<{ error: Error | null }>;
@@ -198,6 +200,60 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error: null };
   };
 
+  /**
+   * Sign-up with a real email address.
+   *
+   * The Aadhaar path invented an address (aadhaar_<digits>@farmapp.local.io) and
+   * relied on email confirmation being off, which no real inbox can satisfy. This
+   * path uses the address the person actually typed, so the confirmation link
+   * reaches them and the account can be used.
+   */
+  const signUpWithEmail = async (
+    email: string,
+    password: string,
+    metadata: { first_name: string; role: 'farmer' | 'merchant' | 'expert' | 'admin'; phone_number?: string; state?: string; district?: string; village?: string }
+  ) => {
+    if (!hasSupabaseEnv) {
+      return { error: new Error("Sign-in is not available: the authentication service is not connected on this deployment.") };
+    }
+
+    const { error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: {
+          ...metadata,
+          display_name: metadata.first_name,
+          name: metadata.first_name,
+          role: metadata.role,
+          phone_number: metadata.phone_number,
+          state: metadata.state,
+        },
+        emailRedirectTo: window.location.origin,
+      },
+    });
+
+    if (error) {
+      const enhancedError = new Error(error.message);
+      if (error.message?.includes("rate_limit")) {
+        enhancedError.message = "Too many signup attempts. Please wait a few minutes and try again.";
+      }
+      return { error: enhancedError };
+    }
+    return { error: null };
+  };
+
+  const signInWithEmail = async (email: string, password: string) => {
+    if (!hasSupabaseEnv) {
+      return { error: new Error("Sign-in is not available: the authentication service is not connected on this deployment.") };
+    }
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    return { error: error ? (error as Error) : null };
+  };
+
   const signInWithAadhaar = async (aadhaar: string, passkey: string) => {
     const cleanAadhaar = aadhaar.replace(/\s/g, "");
 
@@ -303,6 +359,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       profile,
       loading,
       signUpWithAadhaar,
+      signUpWithEmail,
+      signInWithEmail,
       signInWithAadhaar,
       signInWithPhoneOTP,
       verifyPhoneOTP,

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Sun, Moon, Shield, Phone, MessageCircle, Eye, EyeOff, KeyRound, ChevronDown, Fingerprint, ScanFace, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Sun, Moon, Shield, Mail, Phone, MessageCircle, Eye, EyeOff, KeyRound, ChevronDown, Fingerprint, ScanFace, AlertTriangle } from "lucide-react";
 import {
   isBiometricSupported,
   registerBiometric,
@@ -21,7 +21,7 @@ import { hasSupabaseEnv, supabase } from "@/integrations/supabase/client";
 import { indianStates, getCitiesByState } from "@/data/indianLocations";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { logSecurityEvent } from "@/lib/securityMonitoring";
-import { aadhaarError, passkeyError, phoneError } from "@/lib/authValidation";
+import { emailError, passkeyError, phoneError } from "@/lib/authValidation";
 import farmerImg from "@/assets/roles/farmer-role.jpg";
 import merchantImg from "@/assets/roles/merchant-role.jpg";
 import expertImg from "@/assets/roles/expert-role.jpg";
@@ -31,7 +31,7 @@ const Login = () => {
   const { t } = useLanguage();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { user, profile, signUpWithAadhaar, signInWithAadhaar, signInWithPhoneOTP, verifyPhoneOTP } = useAuth();
+  const { user, profile, signUpWithEmail, signInWithEmail, signInWithPhoneOTP, verifyPhoneOTP } = useAuth();
 
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [isLogin, setIsLogin] = useState(true);
@@ -45,7 +45,7 @@ const Login = () => {
   const [isBlocked, setIsBlocked] = useState(false);
   // Inline validation: field-level messages plus one form-level message so a
   // failed sign-in is always visible on the page, not only in a toast.
-  const [fieldErrors, setFieldErrors] = useState<{ phone?: string; aadhaar?: string; passkey?: string; confirmPasskey?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ phone?: string; email?: string; aadhaar?: string; passkey?: string; confirmPasskey?: string }>({});
   const [formError, setFormError] = useState("");
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -75,6 +75,7 @@ const Login = () => {
   }, []);
 
   const [formData, setFormData] = useState({
+    email: "",
     aadhaar: "",
     passkey: "",
     confirmPasskey: "",
@@ -112,11 +113,11 @@ const Login = () => {
     setOtpSent(false);
     setForgotPasskeyMode(false);
     setForgotStep("phone");
-    setFormData({ aadhaar: "", passkey: "", confirmPasskey: "", phone: "", name: "", location: "" });
+    setFormData({ email: "", aadhaar: "", passkey: "", confirmPasskey: "", phone: "", name: "", location: "" });
     setOtp(["", "", "", "", "", ""]);
   };
 
-  // ── Aadhaar + Passkey submit ──
+  // ── Email + Passkey submit ──
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -160,22 +161,22 @@ const Login = () => {
     //   return;
     // }
 
-    const cleanAadhaar = formData.aadhaar.replace(/\s/g, "");
+    const cleanEmail = formData.email.trim();
 
     const nextErrors = {
       phone: phoneError(formData.phone),
-      aadhaar: aadhaarError(formData.aadhaar),
+      email: emailError(formData.email),
       passkey: passkeyError(formData.passkey),
       confirmPasskey: !isLogin && formData.passkey !== formData.confirmPasskey ? "Passkeys do not match" : "",
     };
-    if (nextErrors.phone || nextErrors.aadhaar || nextErrors.passkey || nextErrors.confirmPasskey) {
+    if (nextErrors.phone || nextErrors.email || nextErrors.passkey || nextErrors.confirmPasskey) {
       setFieldErrors(nextErrors);
       setFormError("");
-      if (nextErrors.aadhaar) {
+      if (nextErrors.email) {
         logSecurityEvent({
-          eventType: "LOGIN_INVALID_AADHAAR",
+          eventType: "LOGIN_INVALID_EMAIL",
           severity: "low",
-          description: "Invalid Aadhaar format attempted"
+          description: "Invalid email format attempted"
         });
       }
       return;
@@ -195,7 +196,7 @@ const Login = () => {
       }
 
       setLoading(true);
-      const { error } = await signUpWithAadhaar(cleanAadhaar, formData.passkey, {
+      const { error } = await signUpWithEmail(cleanEmail, formData.passkey, {
         first_name: formData.name,
         role: (selectedRole || "farmer") as 'farmer' | 'merchant' | 'expert' | 'admin',
         phone_number: formData.phone ? `+91${formData.phone}` : undefined,
@@ -210,9 +211,9 @@ const Login = () => {
         if (error.message?.includes("rate_limit")) {
           errorDescription = "Too many signup attempts. Please wait a few minutes before trying again.";
         } else if (error.message?.includes("already registered")) {
-          errorDescription = "This Aadhaar is already registered. Please sign in instead.";
+          errorDescription = "This email is already registered. Please sign in instead.";
         } else if (error.message?.includes("invalid")) {
-          errorDescription = "Invalid email format. Please check your Aadhaar number.";
+          errorDescription = "That email address was rejected. Check it and try again.";
         }
         
         setFormError(errorDescription);
@@ -225,9 +226,9 @@ const Login = () => {
           for (const kind of bioRegisterOnSignup) {
             try {
               await registerBiometric(kind, {
-                aadhaar: cleanAadhaar,
+                aadhaar: cleanEmail,
                 passkey: formData.passkey,
-                label: formData.name || cleanAadhaar,
+                label: formData.name || cleanEmail,
               });
               if (kind === "fingerprint") setBioFingerprintRegistered(true);
               else setBioFaceRegistered(true);
@@ -248,7 +249,7 @@ const Login = () => {
       setLoading(false);
     } else {
       setLoading(true);
-      const { error } = await signInWithAadhaar(cleanAadhaar, formData.passkey);
+      const { error } = await signInWithEmail(cleanEmail, formData.passkey);
       
       if (error) {
         // Track failed login attempt
@@ -267,7 +268,7 @@ const Login = () => {
         const isCredentialFailure = /invalid login credentials/i.test(message);
         const remaining = 5 - newAttempts;
         const description = isCredentialFailure
-          ? `Aadhaar number or passkey is incorrect. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`
+          ? `Email or passkey is incorrect. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`
           : message || "Sign-in failed. Please try again.";
         setFormError(description);
         toast({
@@ -301,7 +302,8 @@ const Login = () => {
     try {
       setLoading(true);
       const creds = await authenticateBiometric(kind);
-      const { error } = await signInWithAadhaar(creds.aadhaar, creds.passkey);
+      // The stored identifier is the account's email (the Aadhaar field is gone).
+      const { error } = await signInWithEmail(creds.aadhaar, creds.passkey);
       if (error) {
         toast({ title: "Login Failed", description: "Stored credentials no longer valid. Please re-register.", variant: "destructive" });
       } else {
@@ -315,23 +317,23 @@ const Login = () => {
   };
 
   const handleBiometricRegisterNow = async (kind: BiometricKind) => {
-    const cleanAadhaar = formData.aadhaar.replace(/\s/g, "");
-    if (cleanAadhaar.length !== 12 || !formData.passkey) {
-      toast({ title: "Fill credentials first", description: "Enter your Aadhaar and Passkey above, then tap to register.", variant: "destructive" });
+    const cleanEmail = formData.email.trim();
+    if (!cleanEmail || !formData.passkey) {
+      toast({ title: "Fill credentials first", description: "Enter your email and passkey above, then tap to register.", variant: "destructive" });
       return;
     }
     try {
       setLoading(true);
       // Verify credentials are valid before storing them locally
-      const { error } = await signInWithAadhaar(cleanAadhaar, formData.passkey);
+      const { error } = await signInWithEmail(cleanEmail, formData.passkey);
       if (error) {
-        toast({ title: "Invalid credentials", description: "Cannot register biometric — Aadhaar/Passkey did not work.", variant: "destructive" });
+        toast({ title: "Invalid credentials", description: "Cannot register biometric — email/passkey did not work.", variant: "destructive" });
         return;
       }
       await registerBiometric(kind, {
-        aadhaar: cleanAadhaar,
+        aadhaar: cleanEmail,
         passkey: formData.passkey,
-        label: formData.name || cleanAadhaar,
+        label: formData.name || cleanEmail,
       });
       if (kind === "fingerprint") setBioFingerprintRegistered(true);
       else setBioFaceRegistered(true);
@@ -347,11 +349,11 @@ const Login = () => {
   };
 
   // Used during SIGNUP form — registers biometric locally without requiring an existing account.
-  // Credentials are bound to the Aadhaar/Passkey the user is about to sign up with.
+  // Credentials are bound to the email/passkey the user is about to sign up with.
   const handleSignupBiometricRegister = async (kind: BiometricKind) => {
-    const cleanAadhaar = formData.aadhaar.replace(/\s/g, "");
-    if (cleanAadhaar.length !== 12) {
-      toast({ title: "Enter Aadhaar first", description: "Fill the 12-digit Aadhaar above before registering.", variant: "destructive" });
+    const cleanEmail = formData.email.trim();
+    if (!cleanEmail) {
+      toast({ title: "Enter email first", description: "Fill in your email address above before registering.", variant: "destructive" });
       return;
     }
     if (!formData.passkey || formData.passkey.length < 4) {
@@ -365,9 +367,9 @@ const Login = () => {
     try {
       setLoading(true);
       await registerBiometric(kind, {
-        aadhaar: cleanAadhaar,
+        aadhaar: cleanEmail,
         passkey: formData.passkey,
-        label: formData.name || cleanAadhaar,
+        label: formData.name || cleanEmail,
       });
       if (kind === "fingerprint") setBioFingerprintRegistered(true);
       else setBioFaceRegistered(true);
@@ -1001,37 +1003,40 @@ const Login = () => {
                   )}
                 </div>
 
-                {/* Aadhaar Number */}
+                {/* Email address */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="aadhaar" className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-orange-500" />
-                    Aadhaar Number
+                  <Label htmlFor="email" className="flex items-center gap-2">
+                    <Mail className="h-4 w-4 text-orange-500" />
+                    Email address
                   </Label>
                   <div className="relative">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <Shield className="h-4 w-4 text-orange-500" />
+                      <Mail className="h-4 w-4 text-orange-500" />
                     </div>
                     <Input
-                      id="aadhaar"
-                      type="text"
-                      placeholder="XXXX XXXX XXXX"
+                      id="email"
+                      type="email"
+                      placeholder="you@example.com"
                       className="pl-10"
-                      maxLength={14}
-                      value={formData.aadhaar}
+                      autoComplete="email"
+                      value={formData.email}
                       onChange={(e) => {
-                        const digits = e.target.value.replace(/\D/g, "").slice(0, 12);
-                        const formatted = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-                        setFormData({ ...formData, aadhaar: formatted });
-                        setFieldErrors((prev) => ({ ...prev, aadhaar: aadhaarError(formatted) }));
+                        setFormData({ ...formData, email: e.target.value });
+                        setFieldErrors((prev) => ({ ...prev, email: "" }));
                       }}
-                      onBlur={() => setFieldErrors((prev) => ({ ...prev, aadhaar: aadhaarError(formData.aadhaar) }))}
-                      aria-invalid={!!fieldErrors.aadhaar}
-                      aria-describedby={fieldErrors.aadhaar ? "aadhaar-error" : undefined}
+                      onBlur={() => setFieldErrors((prev) => ({ ...prev, email: emailError(formData.email) }))}
+                      aria-invalid={!!fieldErrors.email}
+                      aria-describedby={fieldErrors.email ? "email-error" : undefined}
                       required
                     />
                   </div>
-                  {fieldErrors.aadhaar && (
-                    <p id="aadhaar-error" role="alert" className="text-xs text-destructive">{fieldErrors.aadhaar}</p>
+                  {fieldErrors.email && (
+                    <p id="email-error" role="alert" className="text-xs text-destructive">{fieldErrors.email}</p>
+                  )}
+                  {!isLogin && (
+                    <p className="text-xs text-muted-foreground">
+                      We send a confirmation link here. Confirm it, then sign in.
+                    </p>
                   )}
                 </div>
 
