@@ -47,3 +47,16 @@ describe('translationCoverage', () => {
     }
   });
 });
+
+describe("language coverage helpers", () => {
+  it("lists only the languages the picker offers, with English", async () => {
+    const { completeLanguageNames, languageCoverage } = await import("./translations");
+    const names = completeLanguageNames();
+    expect(names.length).toBeGreaterThan(1);
+    expect(names[0]).toMatch(/English/i);
+    const cov = languageCoverage();
+    expect(cov.offeredCount).toBe(names.length);
+    expect(cov.total).toBeGreaterThanOrEqual(cov.offeredCount);
+    expect(cov.inProgress).toBe(cov.total - cov.offeredCount);
+  });
+});

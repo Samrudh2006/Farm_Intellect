@@ -1,4 +1,4 @@
-import type { Language } from './languages';
+import { languageOptions, type Language } from './languages';
 
 // All translation keys with English as the reference
 const en: Record<string, string> = {
