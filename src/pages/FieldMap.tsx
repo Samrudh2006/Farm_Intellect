@@ -372,28 +372,28 @@ const FieldMap = () => {
               </CardHeader>
               <CardContent className="space-y-1">
                 {ndviClassification.map((range, i) => (
-                  <div key={i} className="flex items-center gap-3 py-1">
+                  <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1 min-w-0">
                     <div
                       className={`h-3 w-3 flex-shrink-0 rounded-sm ${vegetationColorClasses[range.color] ?? "bg-muted"}`}
                     />
                     <span className="text-xs font-mono w-24 shrink-0">
                       {range.min.toFixed(2)} – {range.max.toFixed(2)}
                     </span>
-                    <span className="text-xs font-medium w-36 shrink-0">{range.category}</span>
-                    <span className="text-xs text-muted-foreground truncate">{range.cropCondition}</span>
+                    <span className="text-xs font-medium w-28 shrink-0 sm:w-36">{range.category}</span>
+                    <span className="text-xs text-muted-foreground min-w-0 flex-1 break-words">{range.cropCondition}</span>
                   </div>
                 ))}
                 <div className="mt-3 pt-3 border-t">
                   <p className="text-xs font-medium text-muted-foreground mb-2">{t('fieldmap.ndwiLevels')}</p>
                   {ndwiClassification.map((range, i) => (
-                    <div key={i} className="flex items-center gap-3 py-0.5">
+                    <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-0.5 min-w-0">
                       <div
                         className={`h-3 w-3 flex-shrink-0 rounded-sm ${vegetationColorClasses[range.color] ?? "bg-muted"}`}
                       />
                       <span className="text-xs font-mono w-24 shrink-0">
                         {range.min.toFixed(2)} – {range.max.toFixed(2)}
                       </span>
-                      <span className="text-xs text-muted-foreground truncate">{range.cropCondition}</span>
+                      <span className="text-xs text-muted-foreground min-w-0 flex-1 break-words">{range.cropCondition}</span>
                     </div>
                   ))}
                 </div>
