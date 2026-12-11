@@ -441,6 +441,11 @@ const en: Record<string, string> = {
  'page.priority': "Priority",
  'page.describe_your_issue': "Describe your issue",
  'page.submit_to_expert_queue': "Submit to Expert Queue",
+ 'page.sync_ready': "Sync ready",
+ 'page.general': "General",
+ 'page.medium': "medium",
+ 'page.farmer': "Farmer",
+ 'page.from_your_data': "from your data",
 };
 
 // Helper: create full translation by merging with English fallback
@@ -891,6 +896,11 @@ const hi: Record<string, string> = full('hi', {
  'page.priority': "प्राथमिकता",
  'page.describe_your_issue': "अपनी समस्या बताएँ",
  'page.submit_to_expert_queue': "विशेषज्ञ कतार में भेजें",
+ 'page.sync_ready': "सिंक तैयार है",
+ 'page.general': "सामान्य",
+ 'page.medium': "मध्यम",
+ 'page.farmer': "किसान",
+ 'page.from_your_data': "आपके डेटा से",
 });
 
 const bn: Record<string, string> = full('bn', {
@@ -1517,6 +1527,11 @@ const te: Record<string, string> = full('te', {
  'page.priority': "ప్రాధాన్యత",
  'page.describe_your_issue': "మీ సమస్యను వివరించండి",
  'page.submit_to_expert_queue': "నిపుణుల క్యూకు పంపండి",
+ 'page.sync_ready': "సింక్ సిద్ధంగా ఉంది",
+ 'page.general': "సాధారణం",
+ 'page.medium': "మధ్యస్థం",
+ 'page.farmer': "రైతు",
+ 'page.from_your_data': "మీ డేటా నుంచి",
 });
 
 const ta: Record<string, string> = full('ta', {

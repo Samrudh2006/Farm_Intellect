@@ -426,5 +426,10 @@
   "page.question_title": "Question Title",
   "page.priority": "Priority",
   "page.describe_your_issue": "Describe your issue",
-  "page.submit_to_expert_queue": "Submit to Expert Queue"
+  "page.submit_to_expert_queue": "Submit to Expert Queue",
+  "page.sync_ready": "Sync ready",
+  "page.general": "General",
+  "page.medium": "medium",
+  "page.farmer": "Farmer",
+  "page.from_your_data": "from your data"
 }

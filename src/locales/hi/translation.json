@@ -426,5 +426,10 @@
   "page.question_title": "प्रश्न का शीर्षक",
   "page.priority": "प्राथमिकता",
   "page.describe_your_issue": "अपनी समस्या बताएँ",
-  "page.submit_to_expert_queue": "विशेषज्ञ कतार में भेजें"
+  "page.submit_to_expert_queue": "विशेषज्ञ कतार में भेजें",
+  "page.sync_ready": "सिंक तैयार है",
+  "page.general": "सामान्य",
+  "page.medium": "मध्यम",
+  "page.farmer": "किसान",
+  "page.from_your_data": "आपके डेटा से"
 }

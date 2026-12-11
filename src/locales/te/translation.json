@@ -426,5 +426,10 @@
   "page.question_title": "ప్రశ్న శీర్షిక",
   "page.priority": "ప్రాధాన్యత",
   "page.describe_your_issue": "మీ సమస్యను వివరించండి",
-  "page.submit_to_expert_queue": "నిపుణుల క్యూకు పంపండి"
+  "page.submit_to_expert_queue": "నిపుణుల క్యూకు పంపండి",
+  "page.sync_ready": "సింక్ సిద్ధంగా ఉంది",
+  "page.general": "సాధారణం",
+  "page.medium": "మధ్యస్థం",
+  "page.farmer": "రైతు",
+  "page.from_your_data": "మీ డేటా నుంచి"
 }
