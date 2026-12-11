@@ -47,7 +47,7 @@ const run = async () => {
       name: plan.notes || `${plan.crop_name}${plan.season ? ` (${plan.season})` : ''}`,
       area: plan.area_acres === null ? null : String(plan.area_acres),
       crop: plan.crop_name,
-      health: 75,
+      health: -1,
       lastUpdated: plan.updated_at ?? new Date(),
     });
   }
@@ -71,7 +71,7 @@ const run = async () => {
       name: ev.field_name,
       area: null,
       crop: null,
-      health: 75,
+      health: -1,
       lastUpdated: ev.last_event ?? new Date(),
     });
   }
