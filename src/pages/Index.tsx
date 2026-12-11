@@ -197,12 +197,13 @@ const Index = () => {
             width={1920}
             height={1080}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/90" />
+          {/* The photo is the point of this section, so the veil only takes the edge off it. Contrast is carried by the panel behind the text, not by washing out the whole frame. */}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/35 via-background/10 to-background/55" />
           <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-accent/10" />
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
+          <div className="max-w-4xl mx-auto text-center space-y-6 rounded-3xl bg-background/80 px-4 py-8 shadow-sm backdrop-blur-sm sm:px-10 sm:py-10">
             {/* Animated Ashoka Chakra */}
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
@@ -251,7 +252,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
-              className="text-xl text-muted-foreground max-w-2xl mx-auto backdrop-blur-sm bg-background/30 rounded-xl px-4 py-2"
+              className="text-xl text-foreground/90 max-w-2xl mx-auto"
             >
               {t('hero.description')}
             </motion.p>
