@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { AlertTriangle, BellRing, Bug, CalendarClock, Droplets, LineChart, RotateCcw, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +23,8 @@ interface GeneratedAlert {
   priority: "low" | "medium" | "high";
   category: "pest" | "weather" | "market" | "irrigation" | "booking";
   action: string;
+  /** Where the action button takes the farmer. Each alert names its own page. */
+  route: string;
 }
 
 const categoryMeta = {
@@ -33,6 +36,7 @@ const categoryMeta = {
 };
 
 export const AlertEnginePanel = () => {
+  const navigate = useNavigate();
   const [refreshTick, setRefreshTick] = useState(0);
 
   void refreshTick;
@@ -55,6 +59,7 @@ export const AlertEnginePanel = () => {
           priority: dueReminder.priority === "high" ? "high" : "medium",
           category: "irrigation",
           action: "Open crop planner",
+          route: "/farmer/calendar",
         });
       }
     });
@@ -68,6 +73,7 @@ export const AlertEnginePanel = () => {
         priority: "high",
         category: stressedField.type === "weather" ? "weather" : "pest",
         action: "Review field timeline",
+        route: "/farmer/field-map",
       });
     }
 
@@ -87,6 +93,7 @@ export const AlertEnginePanel = () => {
         priority: "medium",
         category: "market",
         action: "Review mandi strategy",
+        route: "/farmer/merchants",
       });
     }
 
@@ -99,6 +106,7 @@ export const AlertEnginePanel = () => {
         priority: "medium",
         category: "booking",
         action: "View booking workflow",
+        route: "/farmer/dashboard",
       });
     }
 
@@ -143,7 +151,7 @@ export const AlertEnginePanel = () => {
                   <p className="text-sm text-muted-foreground">{alert.message}</p>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline">{alert.action}</Button>
+                  <Button size="sm" variant="outline" onClick={() => navigate(alert.route)}>{alert.action}</Button>
                   <Button size="sm" variant="ghost" onClick={() => { dismissAlert(alert.id); setRefreshTick((value) => value + 1); }}>
                     Dismiss
                   </Button>
