@@ -115,6 +115,10 @@ export const GeoPersonalizationPanel = () => {
               <TrendingUp className="h-4 w-4 text-primary" />
               Nearby mandi snapshot
             </h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Modal prices as recorded in the stored market data, with the month each one was
+              recorded. They are not today's rates - check the live mandi price before selling.
+            </p>
             <div className="mt-3 space-y-3">
               {selectedMarketPrices.length > 0 ? selectedMarketPrices.map(({ commodity, price }) => (
                 <div key={`${commodity}-${price.market}`} className="flex items-center justify-between rounded-lg border p-3 text-sm">
@@ -124,7 +128,9 @@ export const GeoPersonalizationPanel = () => {
                   </div>
                   <div className="text-right">
                     <p className="font-semibold">₹{price.modalPrice}</p>
-                    <p className="text-muted-foreground">Modal / quintal</p>
+                    <p className="text-muted-foreground">
+                      Modal / quintal{price.date ? ` · recorded ${price.date}` : ""}
+                    </p>
                   </div>
                 </div>
               )) : <p className="text-sm text-muted-foreground">Select a mandi to see localized price cards.</p>}
