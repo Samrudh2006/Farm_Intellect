@@ -3796,7 +3796,7 @@ export const translationCoverage: Record<Language, number> = coverage as Record<
 // checked, not when its key count looks complete. Key presence says nothing
 // about whether a screen still renders English, so this list is set by hand
 // after a rendered check of the landing page and the app screens.
-export const COMPLETE_LANGUAGES: Language[] = ["te"];
+export const COMPLETE_LANGUAGES: Language[] = ["te", "hi"];
 
 
 export const translations: Record<Language, Record<string, string>> = {
