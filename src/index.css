@@ -7,17 +7,9 @@
 
 /* 🇮🇳 India Tricolor Design System
    Saffron (top) • White (middle) • India Green (bottom) • Navy Blue (Ashoka Chakra)
-   Font: system UI for Latin, Noto Sans for the Indic scripts
+   Font: Poppins (Latin) + Noto Sans Devanagari (Hindi/Devanagari)
    All colors MUST be HSL.
 */
-
-@layer utilities {
-  /* Saffron for text sitting on a saffron tint: --accent itself is tuned for
-     white text on a solid button, which is too light to read on a 10-15% tint. */
-  .text-accent-strong {
-    color: hsl(var(--chakra));
-  }
-}
 
 @layer base {
   :root {
@@ -31,9 +23,9 @@
     --popover: 38 25% 99%;
     --popover-foreground: 220 30% 10%;
 
-    /* India Green #138808 — primary actions only */
-    --primary: 115 89% 28%;
-    --primary-foreground: 0 0% 100%;
+    /* India Green — rich deep green for buttons/actions */
+    --primary: 145 63% 30%;
+    --primary-foreground: 40 30% 98%;
 
     /* Warm saffron-tinted secondary */
     --secondary: 28 50% 94%;
@@ -43,13 +35,9 @@
     --muted: 35 18% 93%;
     --muted-foreground: 220 12% 40%;
 
-    /* Saffron #FF9933 — fills and rules, never body text */
-    --accent: 30 100% 60%;
-    --accent-foreground: 220 29% 10%;
-
-    /* Ashoka Chakra navy #000080 — headings and links */
-    --chakra: 240 100% 25%;
-    --chakra-foreground: 0 0% 100%;
+    /* Saffron accent — vibrant for highlights, badges, CTAs */
+    --accent: 24 95% 48%;
+    --accent-foreground: 40 30% 98%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 40 30% 98%;
@@ -57,10 +45,10 @@
     /* Warm green-tinted border */
     --border: 35 15% 87%;
     --input: 35 15% 87%;
-    --ring: 240 100% 25%;
+    --ring: 145 63% 30%;
 
     /* Tricolor palette tokens — vivid flag colors */
-    --saffron: 30 100% 60%;
+    --saffron: 24 95% 48%;
     --saffron-foreground: 40 30% 98%;
     --saffron-light: 28 80% 92%;
 
@@ -194,7 +182,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+    font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
     background-image: var(--gradient-tricolor-bg);
     background-attachment: fixed;
     min-height: 100vh;
@@ -274,26 +262,27 @@
   }
 
   .tricolor-bar {
-    /* Three flag bands, 6px of colour edge to edge: no border, so what shows is
-       the band itself and not a hairline with a sliver of colour in it. */
+    /* Height kept explicit: App renders this band with no sizing class, and the
+       old sheet gave it none, so without this it collapses and disappears. The
+       reference render at d65f097 measures 6 rows of colour, edge to edge. */
     height: 6px;
-    background: linear-gradient(90deg, hsl(var(--saffron)) 0 33.33%, hsl(var(--tricolor-white)) 33.33% 66.66%, hsl(var(--primary)) 66.66% 100%);
+    background: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%);
   }
   .tricolor-bar-vertical {
-    background: linear-gradient(180deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%);
+    background: linear-gradient(180deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%);
+  }
+  .tricolor-bar-top {
+    border-top: 3px solid transparent;
+    border-image: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%) 1;
   }
   .gradient-tricolor {
-    background: linear-gradient(135deg, hsl(var(--saffron)), hsl(var(--chakra)), hsl(var(--primary)));
+    background: linear-gradient(135deg, hsl(24 95% 48%), hsl(220 72% 25%), hsl(145 63% 30%));
   }
-  /* Display headings are ink, never navy. This class used to paint them with a
-     saffron-to-green gradient built from the pre-flag palette, which dropped to
-     2.0:1 at the saffron end. Kept as a name so existing headings resolve, now
-     solid ink at 16.9:1 on the page background. Small headings and links take
-     chakra navy instead. */
   .text-gradient-tricolor {
-    color: hsl(var(--foreground));
-    -webkit-text-fill-color: currentColor;
-    background: none;
+    background: linear-gradient(135deg, hsl(24 95% 48%), hsl(145 63% 30%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
   .text-gradient-saffron-navy {
     background: linear-gradient(135deg, hsl(24 95% 48%), hsl(220 72% 25%));
@@ -318,7 +307,7 @@
 
   /* Tricolor shimmer hover on buttons / badges */
   .tricolor-shimmer {
-    background: linear-gradient(90deg, hsl(24 95% 48%), hsl(var(--border)), hsl(145 63% 30%), hsl(24 95% 48%));
+    background: linear-gradient(90deg, hsl(24 95% 48%), hsl(var(--tricolor-white)), hsl(145 63% 30%), hsl(24 95% 48%));
     background-size: 300% 100%;
   }
   .tricolor-shimmer:hover {
@@ -336,13 +325,13 @@
   /* Tricolor left border accent */
   .tricolor-left-border {
     border-left: 4px solid transparent;
-    border-image: linear-gradient(180deg, hsl(24 95% 48%), hsl(var(--border)), hsl(145 63% 30%)) 1;
+    border-image: linear-gradient(180deg, hsl(24 95% 48%), hsl(var(--tricolor-white)), hsl(145 63% 30%)) 1;
   }
 
   /* Tricolor bottom border */
   .tricolor-bottom {
     border-bottom: 3px solid transparent;
-    border-image: linear-gradient(90deg, hsl(24 95% 48%) 33%, hsl(var(--border)) 33%, hsl(var(--border)) 66%, hsl(145 63% 30%) 66%) 1;
+    border-image: linear-gradient(90deg, hsl(24 95% 48%) 33%, hsl(var(--tricolor-white)) 33%, hsl(var(--tricolor-white)) 66%, hsl(145 63% 30%) 66%) 1;
   }
 
   /* Magnetic hover for cards */

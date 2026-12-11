@@ -16,9 +16,7 @@ import {
 } from "lucide-react";
 import { getLandingStats, type LandingStatId } from "@/lib/landingStats";
 
-import heroFarmingImg from "@/assets/hero-farming.webp";
-import heroFarmingMobile from "@/assets/hero-farming-mobile.webp";
-import heroSunrise from "@/assets/hero-sunrise.webp";
+import heroFarmingImg from "@/assets/hero-farming.png";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -183,36 +181,50 @@ const Index = () => {
         </div>
       </motion.header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pb-8 md:pb-16">
-        {/* Photograph, full bleed, at its own aspect ratio: the hero follows the image */}
-        <div className="relative w-full">
-          <div className="relative w-full bg-muted">
-            <img
-              src={heroSunrise}
-              alt={t('landing.hero_image_alt')}
-              className="w-full h-auto"
-              width={1600}
-              height={900}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-            />
-          </div>
-        <div className="container mx-auto px-4 relative z-10 pt-10 md:absolute md:top-[5%] md:right-[6%] md:w-[46%] md:px-0 md:pt-0 md:text-left">
-          <div className="max-w-4xl mx-auto md:mx-0 space-y-3 md:space-y-3">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <div className="mb-1 md:mb-1 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground md:text-foreground">
-                <span className="inline-flex items-center gap-2">
-                  <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true" className="shrink-0 rounded-[2px] ring-1 ring-black/10">
-                    <rect width="16" height="3.67" y="0" fill="#FF9933" />
-                    <rect width="16" height="3.67" y="3.67" fill="#FFFFFF" />
-                    <rect width="16" height="3.67" y="7.33" fill="#138808" />
-                    <circle cx="8" cy="5.5" r="1.2" fill="none" stroke="#000080" strokeWidth="0.5" />
-                  </svg>
-                  {t('landing.proudly_indian_badge')}
-                </span>
+      {/* Hero Section with Background Image */}
+      <section className="relative py-20 lg:py-32 overflow-hidden min-h-[85vh] flex items-center">
+        {/* Background Image */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <motion.img
+                        src={heroFarmingImg}
+            alt={t('landing.hero_image_alt')}
+            className="w-full h-[130%] object-cover absolute top-[-15%]"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            width={1920}
+            height={1080}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/90" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-accent/10" />
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            {/* Animated Ashoka Chakra */}
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ duration: 1, type: "spring", stiffness: 100 }}
+              className="flex justify-center mb-6"
+            >
+              <div className="relative">
+                <AshokaChakra size={80} className="drop-shadow-lg" />
+                <div className="absolute -inset-4 rounded-full border-2 border-dashed border-navy/30 animate-[chakra-spin_20s_linear_infinite_reverse]" />
+                <div className="absolute -inset-8 rounded-full border border-accent/20 animate-[chakra-spin_30s_linear_infinite]" />
               </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+              <Badge className="mb-4 inline-flex items-center gap-2 bg-accent/15 text-accent-foreground border-accent/30 text-sm px-4 py-1.5 backdrop-blur-sm" variant="outline">
+                <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true" className="shrink-0 rounded-[2px] ring-1 ring-black/10">
+                  <rect width="16" height="3.67" y="0" fill="#FF9933" />
+                  <rect width="16" height="3.67" y="3.67" fill="#FFFFFF" />
+                  <rect width="16" height="3.67" y="7.33" fill="#138808" />
+                  <circle cx="8" cy="5.5" r="1.2" fill="none" stroke="#000080" strokeWidth="0.5" />
+                </svg>
+                {t('landing.proudly_indian_badge')}
+              </Badge>
             </motion.div>
 
             <motion.h1
@@ -220,14 +232,14 @@ const Index = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
+              className="text-4xl lg:text-7xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
             >
               {t('hero.title')}
               <motion.span
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.8, duration: 0.5 }}
-                className="block text-foreground mt-2 md:mt-1"
+                className="block text-gradient-tricolor mt-2"
               >
                 {t('hero.subtitle')}
               </motion.span>
@@ -237,7 +249,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
-              className="text-base md:text-lg text-muted-foreground md:text-foreground max-w-2xl mx-auto md:mx-0"
+              className="text-xl text-muted-foreground max-w-2xl mx-auto backdrop-blur-sm bg-background/30 rounded-xl px-4 py-2"
             >
               {t('hero.description')}
             </motion.p>
@@ -246,10 +258,10 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.2 }}
-              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center md:justify-start pt-2 md:pt-2"
+              className="flex flex-col sm:flex-row gap-4 justify-center pt-6"
             >
               <Link to="/login">
-                <Button size="lg" className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 text-base px-6 md:px-5 group font-semibold">
+                <Button size="lg" className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg glow-saffron text-base px-8 group font-semibold">
                   {t('hero.cta')}
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
@@ -257,34 +269,17 @@ const Index = () => {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto border-chakra text-chakra hover:bg-chakra hover:text-chakra-foreground text-base px-6 md:px-5 bg-card font-semibold"
+                className="w-full sm:w-auto border-primary text-primary hover:bg-primary hover:text-primary-foreground text-base px-8 backdrop-blur-sm bg-background/50 font-semibold"
                 onClick={() => setDemoOpen(true)}
               >
                 <Play className="mr-2 h-5 w-5" />
                 {t('hero.demo')}
               </Button>
             </motion.div>
-
           </div>
         </div>
-        </div>
-        <div className="container mx-auto px-4 pb-2">
-            {/* What the app actually holds, counted from its own datasets */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.4 }}
-              className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 pt-4 text-sm text-muted-foreground"
-            >
-              {stats.map((stat) => (
-                <span key={stat.id}>
-                  <span className="font-semibold text-foreground">{stat.value}</span>{" "}
-                  {stat.label.charAt(0).toLowerCase() + stat.label.slice(1)}
-                </span>
-              ))}
-            </motion.div>
-        </div>
       </section>
+
 
       {/* SMS-for-feature-phones banner */}
       <section className="py-16 lg:py-28 bg-muted/40 border-y border-border">

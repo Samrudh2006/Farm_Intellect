@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans', 'sans-serif'],
-        heading: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans', 'sans-serif'],
+        sans: ['Poppins', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+        heading: ['Poppins', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -42,10 +42,6 @@ export default {
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
-        },
-        chakra: {
-          DEFAULT: "hsl(var(--chakra))",
-          foreground: "hsl(var(--chakra-foreground))",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
