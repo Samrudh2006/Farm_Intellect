@@ -79,8 +79,8 @@ const run = async () => {
   let written = 0;
   for (const f of fields.values()) {
     await prisma.$executeRaw`
-      INSERT INTO farm_backend.fields (id, "ownerId", name, area, crop, health, "lastUpdated", "createdAt", "updatedAt")
-      VALUES (${f.id}, ${f.ownerId}, ${f.name}, ${f.area}, ${f.crop}, ${f.health}, ${f.lastUpdated}, now(), now())
+      INSERT INTO farm_backend.fields (id, "ownerId", name, area, crop, health, "lastUpdated", coordinates, "createdAt", "updatedAt")
+      VALUES (${f.id}, ${f.ownerId}, ${f.name}, ${f.area}, ${f.crop}, ${f.health}, ${f.lastUpdated}, '[]'::jsonb, now(), now())
       ON CONFLICT (id) DO UPDATE SET
         "ownerId" = EXCLUDED."ownerId",
         name = EXCLUDED.name,
