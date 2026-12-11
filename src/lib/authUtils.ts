@@ -85,8 +85,7 @@ export const updatePassword = async (newPassword: string): Promise<{ success: bo
     }
 
     if (!hasSupabaseEnv) {
-      console.debug("[Mock Auth] Password updated locally");
-      return { success: true };
+      return { success: false, error: "Password changes are not available: authentication is not connected on this deployment." };
     }
 
     const { error } = await supabase.auth.updateUser({
@@ -113,8 +112,7 @@ export const requestPasswordReset = async (email: string): Promise<{ success: bo
     }
 
     if (!hasSupabaseEnv) {
-      console.debug("[Mock Auth] Password reset requested for", email);
-      return { success: true };
+      return { success: false, error: "Password reset is not available: authentication is not connected on this deployment." };
     }
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -150,8 +148,7 @@ export const updateUserMetadata = async (
     }
 
     if (!hasSupabaseEnv) {
-      console.debug("[Mock Auth] User metadata updated locally:", sanitizedMetadata);
-      return { success: true };
+      return { success: false, error: "Profile changes are not saved: authentication is not connected on this deployment." };
     }
 
     // Update via profile API
@@ -262,7 +259,6 @@ export const recordLoginAttempt = async (
 ): Promise<void> => {
   try {
     if (!hasSupabaseEnv) {
-      console.debug("[Mock Auth] Recorded login attempt:", { email, success, ipAddress });
       return;
     }
     const { data: { user } } = await supabase.auth.getUser();

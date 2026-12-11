@@ -261,7 +261,23 @@
     animation: chakra-spin 12s linear infinite;
   }
 
+  /* Motion the page keeps running forever: the mark's rotation, the band's
+     shimmer and the two glows. Anyone who has asked their system to reduce
+     motion gets them still, and nothing else changes. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-chakra-spin,
+    .tricolor-shimmer,
+    .saffron-glow,
+    .green-glow {
+      animation: none;
+    }
+  }
+
   .tricolor-bar {
+    /* Height kept explicit: App renders this band with no sizing class, and the
+       old sheet gave it none, so without this it collapses and disappears. The
+       reference render at d65f097 measures 6 rows of colour, edge to edge. */
+    height: 6px;
     background: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%);
   }
   .tricolor-bar-vertical {

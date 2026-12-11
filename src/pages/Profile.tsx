@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { AshokaChakra } from "@/components/ui/ashoka-chakra";
 import { User, Mail, Phone, MapPin, Save, CheckCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -54,12 +53,11 @@ const Profile = () => {
         userRole={user.role}
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="text-center mb-8">
-            <AshokaChakra size={48} className="mx-auto mb-4" />
             <h1 className="text-3xl font-bold text-gradient-tricolor">
-              {t("auth.fullname")}
+              {t("profile.title")}
             </h1>
             <p className="text-muted-foreground mt-1">
               Manage your personal information
@@ -70,7 +68,7 @@ const Profile = () => {
           <Card className="tricolor-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5 text-primary" />
+                <User className="h-5 w-5 text-chakra" />
                 Personal Information
               </CardTitle>
             </CardHeader>

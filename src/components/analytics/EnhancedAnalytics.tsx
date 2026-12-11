@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,14 +18,13 @@ const StatCard = ({ title, value, icon: Icon, subtitle, loading: isLoading }: an
           {isLoading ? <Skeleton className="h-8 w-16 mt-1" /> : <p className="text-2xl font-bold text-foreground">{value}</p>}
           {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
         </div>
-        <div className="p-2 rounded-full bg-primary/10"><Icon className="h-6 w-6 text-primary" /></div>
+        <div className="p-2 rounded-full bg-primary/10"><Icon className="h-6 w-6 text-chakra" /></div>
       </div>
     </CardContent>
   </Card>
 );
 
 export const EnhancedAnalytics = () => {
-  const [timeRange, setTimeRange] = useState("30d");
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({ totalUsers: 0, farmers: 0, merchants: 0, experts: 0, admins: 0, totalActivity: 0, totalCropPlans: 0, totalTasks: 0 });
   const [activityByType, setActivityByType] = useState<{ type: string; count: number }[]>([]);
@@ -92,16 +90,11 @@ export const EnhancedAnalytics = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div>
         <h1 className="text-3xl font-bold text-gradient-tricolor">📊 Platform Analytics</h1>
-        <Select value={timeRange} onValueChange={setTimeRange}>
-          <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="7d">Last 7 days</SelectItem>
-            <SelectItem value="30d">Last 30 days</SelectItem>
-            <SelectItem value="90d">Last 3 months</SelectItem>
-          </SelectContent>
-        </Select>
+        <p className="text-sm text-muted-foreground">
+          Counts below are read from the database and cover everything recorded, not a date range.
+        </p>
       </div>
 
       {/* Real DB Stats */}
@@ -158,8 +151,8 @@ export const EnhancedAnalytics = () => {
       <Card className="tricolor-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" /> Mandi vs MSP 2024-25 (₹/quintal)
-            <Badge variant="outline" className="ml-auto text-xs">Updated {formatUpdatedAt(mandiPricesMetadata.lastUpdated)}</Badge>
+            <TrendingUp className="h-5 w-5" /> Mandi vs MSP (₹/quintal)
+            <Badge variant="outline" className="ml-auto text-xs">Recorded {formatUpdatedAt(mandiPricesMetadata.lastUpdated)}</Badge>
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -173,6 +166,11 @@ export const EnhancedAnalytics = () => {
               <Bar dataKey="modal" fill="hsl(220, 72%, 25%)" name="Mandi Modal" />
             </BarChart>
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            These are the support prices and mandi rates recorded on{" "}
+            {formatUpdatedAt(mandiPricesMetadata.lastUpdated)}, not this season's. MSP is announced
+            every year, so check the current figure before you sell.
+          </p>
           {volatileCommodities.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="text-sm text-muted-foreground">High volatility:</span>
@@ -184,17 +182,23 @@ export const EnhancedAnalytics = () => {
 
       {/* MSP Reference */}
       <Card className="tricolor-card">
-        <CardHeader><CardTitle>MSP 2024-25 Reference</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>MSP as recorded for 2024-25</CardTitle>
+        </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {mspCrops.map(c => (
               <div key={c.commodity} className="p-3 border border-border rounded-lg text-center">
                 <p className="text-sm font-medium text-foreground">{c.commodity.split(" ")[0]}</p>
-                <p className="text-lg font-bold text-primary">₹{c.msp.toLocaleString()}</p>
+                <p className="text-lg font-bold text-chakra">₹{c.msp.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">per quintal</p>
               </div>
             ))}
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Read from the dataset recorded on {formatUpdatedAt(mandiPricesMetadata.lastUpdated)}.
+            Each season has its own MSP.
+          </p>
         </CardContent>
       </Card>
     </div>

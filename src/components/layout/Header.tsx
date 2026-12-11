@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import appLogo from "@/assets/krishi-app-logo.png";
+import { AshokaChakra } from "@/components/ui/ashoka-chakra";
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,6 +44,12 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:border focus:border-border focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-chakra focus:shadow-lg"
+      >
+        {t('nav.skip_to_content')}
+      </a>
       <div className="tricolor-bar h-1.5" />
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
@@ -55,9 +62,10 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <div className="flex items-center gap-3">
-              <img src={appLogo} alt="Farm Intellect" className="h-9 w-9 object-contain" />
-              <h1 className="text-xl font-bold text-foreground">{t('header.app_title')}</h1>
+            <div className="flex md:hidden min-w-0 items-center gap-2 sm:gap-3">
+              <img src={appLogo} alt="Farm Intellect" className="hidden h-9 w-9 shrink-0 object-contain sm:block" />
+              <AshokaChakra size={22} animate={false} className="shrink-0" />
+              <p className="text-lg font-bold leading-tight text-chakra sm:text-xl">{t('header.app_title')}</p>
             </div>
           </div>
 
@@ -81,7 +89,7 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
             </Button>
 
             <div className="hidden md:flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
-              {!isOnline ? <WifiOff className="h-3.5 w-3.5 text-destructive" /> : <RefreshCw className="h-3.5 w-3.5 text-primary" />}
+              {!isOnline ? <WifiOff className="h-3.5 w-3.5 text-destructive" /> : <RefreshCw className="h-3.5 w-3.5 text-chakra" />}
               <span>{isOnline ? "Sync ready" : "Offline mode"}</span>
               {queuedCount > 0 && (
                 <Badge variant="secondary" className="ml-1 text-[10px]">
@@ -90,7 +98,13 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
               )}
             </div>
 
-            <Button variant="ghost" size="icon" className="relative" onClick={() => navigate(`/${user?.role || "farmer"}/notifications`)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative"
+              aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : "Notifications"}
+              onClick={() => navigate(`/${user?.role || "farmer"}/notifications`)}
+            >
               <Bell className="h-5 w-5" />
               {notificationCount > 0 && (
                 <Badge
@@ -107,7 +121,7 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
                   <Button variant="ghost" className="flex items-center gap-2">
                     <User className="h-5 w-5" />
                     <span className="hidden sm:inline">{user.name}</span>
-                    <Badge variant="secondary" className="hidden sm:inline bg-primary/10 text-primary border-primary/20">
+                    <Badge variant="secondary" className="hidden sm:inline bg-primary/10 text-chakra border-primary/20">
                       {user.role}
                     </Badge>
                   </Button>

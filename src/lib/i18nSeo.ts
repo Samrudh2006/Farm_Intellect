@@ -179,6 +179,6 @@ export const getLanguageSpecificMetadata = (
  * Create language-specific sitemap URL
  */
 export const generateLanguageSitemapUrl = (lang: LanguageCode): string => {
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://farm-intellect-65.lovable.app';
+  const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://samrudh2006.github.io/Farm_Intellect';
   return `${baseUrl}/sitemap-${lang}.xml`;
 };

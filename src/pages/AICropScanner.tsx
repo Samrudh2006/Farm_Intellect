@@ -16,8 +16,7 @@ import {
   CheckCircle,
   Clock,
   TrendingUp,
-  Zap,
-  Target,
+  Wheat,
   Activity,
   FileImage,
   X
@@ -25,6 +24,9 @@ import {
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { cropDiseases, cropDiseasesMetadata, getAllCropsWithDiseases, getCriticalDiseases } from "@/data/cropDiseases";
+import { recordedOn } from "@/lib/landingStats";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 
 interface ScanMedicine {
   name: string;
@@ -44,24 +46,17 @@ interface ScanResult {
   confidence: number;
   severity: string;
   category: string;
-  yieldLoss: string;
-  spreadRate: string;
+  yieldLoss?: string;
   description: string;
   affectedParts: string[];
   treatment: {
-    immediate: string;
-    followup: string;
-    prevention: string;
+    immediate?: string;
+    followup?: string;
+    prevention?: string;
   };
   medicines: ScanMedicine[];
   organic: string[];
   prevention: string[];
-  conditions: {
-    temperature: string;
-    humidity: string;
-    season: string[];
-    soil: string;
-  };
   relatedPests: RelatedPest[];
 }
 
@@ -70,56 +65,20 @@ const AICropScanner = () => {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [scanResults, setScanResults] = useState<ScanResult | null>(null);
   const [cropType, setCropType] = useState("");
   const { toast } = useToast();
   const { user } = useCurrentUser();
 
-  const aiStats = {
-    totalScans: 1247,
-    diseasesDetected: 89,
-    accuracy: 94.2,
-    preventionTips: 156
+  // Counts of the disease reference this scanner matches against. They are
+  // computed from the stored dataset, not scan statistics: this app does not
+  // record a scan history or a measured accuracy.
+  const referenceStats = {
+    entries: cropDiseases.length,
+    crops: getAllCropsWithDiseases().length,
+    critical: getCriticalDiseases().length,
   };
-
-  const recentScans = [
-    {
-      id: "SC001",
-      farmer: "Rajesh Kumar", 
-      crop: "Wheat",
-      disease: "Leaf Rust",
-      confidence: 92,
-      status: "treated",
-      timestamp: "2 hours ago"
-    },
-    {
-      id: "SC002", 
-      farmer: "Priya Singh",
-      crop: "Rice", 
-      disease: "Blast Disease",
-      confidence: 87,
-      status: "pending",
-      timestamp: "4 hours ago"
-    },
-    {
-      id: "SC003",
-      farmer: "Mohan Patel",
-      crop: "Cotton",
-      disease: "Bollworm",
-      confidence: 95,
-      status: "treated", 
-      timestamp: "1 day ago"
-    }
-  ];
-
-  const localMlCandidates = useMemo(() => {
-    if (!scanResults) return [];
-    return scanResults.relatedPests.map((candidate) => ({
-      name: candidate.name,
-      severity: "medium",
-      confidence: 68,
-    }));
-  }, [scanResults]);
 
   const handleImageSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -150,6 +109,7 @@ const AICropScanner = () => {
     }
 
     setScanning(true);
+    setScanError(null);
     try {
       const formData = new FormData();
       formData.append("image", selectedImage);
@@ -181,14 +141,13 @@ const AICropScanner = () => {
         confidence: detection.confidence,
         severity: detection.severity,
         category: detection.category,
-        yieldLoss: detection.yieldLossEstimate || "5-15%",
-        spreadRate: detection.urgency === "immediate" ? "rapid" : detection.urgency === "within_week" ? "moderate" : "slow",
+        yieldLoss: detection.yieldLossEstimate,
         description: detection.description,
         affectedParts: detection.symptomsDetected || [],
         treatment: {
-          immediate: chemicalTreatments[0] || organicTreatments[0] || "Apply recommended treatment",
-          followup: chemicalTreatments[1] || culturalTreatments[0] || "Monitor and re-evaluate after 7-10 days",
-          prevention: (detection.prevention || [])[0] || culturalTreatments[0] || "Maintain field hygiene",
+          immediate: chemicalTreatments[0] || organicTreatments[0],
+          followup: chemicalTreatments[1] || culturalTreatments[0],
+          prevention: (detection.prevention || [])[0] || culturalTreatments[0],
         },
         medicines: chemicalTreatments.slice(0, 3).map((item) => {
           const parts = item.split("@");
@@ -200,12 +159,6 @@ const AICropScanner = () => {
         }),
         organic: organicTreatments.slice(0, 2),
         prevention: detection.prevention || [],
-        conditions: {
-          temperature: "25-35°C",
-          humidity: "60-80%",
-          season: ["Kharif", "Rabi"],
-          soil: "Well-drained",
-        },
         relatedPests: (detection.alternativeDiagnoses || []).map((alt) => ({
           name: alt.disease,
           damage: `Alternate diagnosis (${alt.confidence}% confidence)`,
@@ -218,9 +171,14 @@ const AICropScanner = () => {
         description: `${scanResult.disease} detected with ${scanResult.confidence}% confidence`,
       });
     } catch (err: any) {
+      // Name what is actually wrong. A 5xx, a 404 or a failed connection means the
+      // analysis service is not answering on this deployment, not that the farmer's
+      // photo was bad, and nothing was analysed.
+      const message = describeApiFailure(err, "Disease detection");
+      setScanError(message);
       toast({
         title: "Scan failed",
-        description: err?.message || "Unable to analyze the crop image.",
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -242,7 +200,6 @@ const AICropScanner = () => {
       <Header 
         user={{ name: user.name, role: "farmer" }}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={5}
       />
       
       <Sidebar 
@@ -251,13 +208,13 @@ const AICropScanner = () => {
         userRole="farmer"
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-3xl font-bold text-foreground flex items-center gap-2">
-                <Brain className="h-8 w-8 text-primary" />
+                <Brain className="h-8 w-8 text-chakra" />
                 AI Crop Disease Scanner
               </h2>
               <p className="text-muted-foreground">
@@ -269,56 +226,43 @@ const AICropScanner = () => {
             </Badge>
           </div>
 
-          {/* AI Stats */}
-          <div className="grid gap-4 md:grid-cols-4">
+          {/* What the scanner matches against */}
+          <div className="grid gap-4 md:grid-cols-3">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Scans</CardTitle>
+                <CardTitle className="text-sm font-medium">Disease entries</CardTitle>
                 <Scan className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{aiStats.totalScans}</div>
+                <div className="text-2xl font-bold">{referenceStats.entries}</div>
                 <p className="text-xs text-muted-foreground">
-                  <span className="text-green-600">+12%</span> this month
+                  In the stored reference, recorded {recordedOn(cropDiseasesMetadata.lastUpdated)}
                 </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Diseases Detected</CardTitle>
+                <CardTitle className="text-sm font-medium">Crops covered</CardTitle>
+                <Wheat className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{referenceStats.crops}</div>
+                <p className="text-xs text-muted-foreground">
+                  Crops with at least one entry
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Critical severity</CardTitle>
                 <AlertTriangle className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{aiStats.diseasesDetected}</div>
+                <div className="text-2xl font-bold">{referenceStats.critical}</div>
                 <p className="text-xs text-muted-foreground">
-                  <span className="text-orange-600">+8%</span> this month
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">AI Accuracy</CardTitle>
-                <Target className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{aiStats.accuracy}%</div>
-                <p className="text-xs text-muted-foreground">
-                  <span className="text-green-600">+1.2%</span> improvement
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Prevention Tips</CardTitle>
-                <Zap className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{aiStats.preventionTips}</div>
-                <p className="text-xs text-muted-foreground">
-                  <span className="text-blue-600">+25</span> new this week
+                  Entries marked critical in the reference
                 </p>
               </CardContent>
             </Card>
@@ -364,6 +308,10 @@ const AICropScanner = () => {
                           Select Image
                         </Button>
                       </div>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Photograph one leaf, filling the frame, in daylight. A whole field, a plant in a pot or a
+                        picture of anything else will not be identified.
+                      </p>
                     </div>
                   </div>
 
@@ -387,6 +335,15 @@ const AICropScanner = () => {
                     </div>
                   )}
 
+                  {scanError && (
+                    <div
+                      role="alert"
+                      className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+                    >
+                      {scanError}
+                    </div>
+                  )}
+
                   <Button 
                     onClick={handleScan}
                     disabled={!selectedImage || !cropType || scanning}
@@ -406,22 +363,6 @@ const AICropScanner = () => {
                     )}
                   </Button>
 
-                  {localMlCandidates.length > 0 && (
-                    <div className="rounded-lg border border-dashed p-4">
-                      <h4 className="font-medium">Top local model candidates</h4>
-                      <div className="mt-3 space-y-2">
-                        {localMlCandidates.map((candidate) => (
-                          <div key={candidate.name} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm">
-                            <div>
-                              <p className="font-medium">{candidate.name}</p>
-                              <p className="text-muted-foreground">Severity: {candidate.severity}</p>
-                            </div>
-                            <Badge variant="outline">{candidate.confidence}%</Badge>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                 </CardContent>
               </Card>
 
@@ -440,7 +381,8 @@ const AICropScanner = () => {
                         <h3 className="font-semibold text-lg">{scanResults.disease}</h3>
                         {scanResults.hindiName && <p className="text-sm text-muted-foreground">{scanResults.hindiName} • <em>{scanResults.scientificName}</em></p>}
                         <p className="text-sm text-muted-foreground">
-                          Confidence: {scanResults.confidence}% • Severity: {scanResults.severity} • Yield Loss: {scanResults.yieldLoss}
+                          Confidence: {scanResults.confidence}% • Severity: {scanResults.severity}
+                          {scanResults.yieldLoss ? ` • Yield loss: ${scanResults.yieldLoss}` : ""}
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1">
@@ -470,9 +412,12 @@ const AICropScanner = () => {
                     <div>
                       <h4 className="font-medium mb-2">Recommended Treatment</h4>
                       <div className="space-y-2 text-sm">
-                        <p><strong>Immediate:</strong> {scanResults.treatment.immediate}</p>
-                        <p><strong>Follow-up:</strong> {scanResults.treatment.followup}</p>
-                        <p><strong>Cultural:</strong> {scanResults.treatment.prevention}</p>
+                        {scanResults.treatment.immediate && <p><strong>Immediate:</strong> {scanResults.treatment.immediate}</p>}
+                        {scanResults.treatment.followup && <p><strong>Follow-up:</strong> {scanResults.treatment.followup}</p>}
+                        {scanResults.treatment.prevention && <p><strong>Cultural:</strong> {scanResults.treatment.prevention}</p>}
+                        {!scanResults.treatment.immediate && !scanResults.treatment.followup && !scanResults.treatment.prevention && (
+                          <p className="text-muted-foreground">The model returned no treatment for this result. Check the reference entry below.</p>
+                        )}
                       </div>
                     </div>
 
@@ -520,37 +465,22 @@ const AICropScanner = () => {
               )}
             </div>
 
-            {/* Recent Scans */}
+            {/* Scan history */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Clock className="h-5 w-5" />
-                  Recent Scans
+                  Scan history
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                {recentScans.map((scan) => (
-                  <div key={scan.id} className="p-3 border rounded-lg space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium text-sm">{scan.farmer}</p>
-                        <p className="text-xs text-muted-foreground">{scan.crop}</p>
-                      </div>
-                      <Badge 
-                        variant={scan.status === 'treated' ? 'default' : 'secondary'}
-                        className="text-xs"
-                      >
-                        {scan.status}
-                      </Badge>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-orange-600">{scan.disease}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {scan.confidence}% confidence • {scan.timestamp}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+              <CardContent className="space-y-3 text-sm text-muted-foreground">
+                <p>
+                  Scans are not saved. Each result is shown once and then discarded, so there is no
+                  history to list here and no scan totals to report.
+                </p>
+                <p>
+                  Keep the treatment details you need before you leave this page.
+                </p>
               </CardContent>
             </Card>
           </div>

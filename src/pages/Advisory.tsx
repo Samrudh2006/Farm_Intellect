@@ -22,64 +22,25 @@ import { cropRecommendationsMetadata } from "@/data/cropRecommendations";
 import { pestDataMetadata } from "@/data/pestData";
 import { soilHealthMetadata } from "@/data/soilHealth";
 
-const mockAdvisory = [
-  {
-    id: 1,
-    title: "Optimal Irrigation Schedule",
-    type: "irrigation",
-    priority: "high",
-    crop: "Winter Wheat",
-    field: "Field A",
-    description: "Based on soil moisture sensors and weather forecast, increase irrigation frequency for the next 5 days.",
-    recommendation: "Apply 25mm of water every 2 days. Monitor soil moisture levels at 20cm depth.",
-    confidence: 94,
-    createdDate: "2024-09-17",
-    status: "pending",
-    aiGenerated: true
-  },
-  {
-    id: 2,
-    title: "Nitrogen Fertilizer Application",
-    type: "fertilizer", 
-    priority: "medium",
-    crop: "Corn",
-    field: "Field B",
-    description: "Corn is entering rapid growth phase. Additional nitrogen will optimize yield potential.",
-    recommendation: "Apply 45kg N/hectare using urea fertilizer. Best applied before next rainfall.",
-    confidence: 87,
-    createdDate: "2024-09-16",
-    status: "pending",
-    aiGenerated: true
-  },
-  {
-    id: 3,
-    title: "Pest Monitoring Alert",
-    type: "pest",
-    priority: "high",
-    crop: "Soybeans",
-    field: "Field C", 
-    description: "Weather conditions favorable for aphid development. Implement preventive scouting.",
-    recommendation: "Scout fields daily for 7 days. Look for aphid colonies on leaf undersides. Consider beneficial insects.",
-    confidence: 78,
-    createdDate: "2024-09-15",
-    status: "in-progress",
-    aiGenerated: true
-  },
-  {
-    id: 4,
-    title: "Harvest Timing Optimization",
-    type: "harvest",
-    priority: "medium",
-    crop: "Soybeans",
-    field: "Field C",
-    description: "Based on moisture content and weather forecast, optimal harvest window identified.",
-    recommendation: "Harvest when moisture content reaches 13-15%. Expected optimal window: Sept 28 - Oct 5.",
-    confidence: 91,
-    createdDate: "2024-09-14",
-    status: "completed",
-    aiGenerated: false
-  }
-];
+type AdvisoryItem = {
+  id: number;
+  title: string;
+  type: string;
+  priority: string;
+  crop: string;
+  field: string;
+  status: string;
+  description: string;
+  recommendation: string;
+  createdDate: string;
+  aiGenerated?: boolean;
+  confidence?: number;
+};
+
+// Advisory cards come from the farmer's own crop plan and from experts. Until
+// that data exists there is nothing to show; sample advisories about winter
+// wheat in Punjab are not this farmer's farm.
+const advisoryItems: AdvisoryItem[] = [];
 
 const typeIcons = {
   irrigation: Droplets,
@@ -93,7 +54,7 @@ const typeColors = {
   irrigation: "text-water",
   fertilizer: "text-harvest", 
   pest: "text-destructive",
-  harvest: "text-primary",
+  harvest: "text-chakra",
   planting: "text-earth",
 };
 
@@ -114,9 +75,9 @@ const Advisory = () => {
   const [filter, setFilter] = useState("all");
   const { user } = useCurrentUser();
 
-  const filteredAdvisory = filter === "all" 
-    ? mockAdvisory 
-    : mockAdvisory.filter(item => item.status === filter);
+  const filteredAdvisory = filter === "all"
+    ? advisoryItems
+    : advisoryItems.filter(item => item.status === filter);
 
   const advisorySources = [
     { label: "Crop recommendations", meta: cropRecommendationsMetadata },
@@ -131,7 +92,6 @@ const Advisory = () => {
       <Header 
         user={{ name: user.name, role: "farmer" }}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -140,18 +100,18 @@ const Advisory = () => {
         userRole="farmer"
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           {/* Page Header */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-3xl font-bold text-foreground">Advisory Center</h2>
+              <h1 className="text-3xl font-bold text-foreground">Advisory Center</h1>
               <p className="text-muted-foreground">
                 AI-powered recommendations, irrigation guidance, and bookable expert support for your crops
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Brain className="h-5 w-5 text-primary" />
+              <Brain className="h-5 w-5 text-chakra" />
               <span className="text-sm text-muted-foreground">AI-Powered Insights</span>
             </div>
           </div>
@@ -181,7 +141,7 @@ const Advisory = () => {
           <Card className="border-primary/20 bg-primary/5">
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-primary" />
+                <Clock className="h-4 w-4 text-chakra" />
                 <CardTitle className="text-base">Advisory data freshness</CardTitle>
               </div>
               <Badge variant="outline" className="text-xs">Verified sources</Badge>
@@ -199,6 +159,14 @@ const Advisory = () => {
 
           {/* Advisory Cards */}
           <div className="space-y-4">
+            {filteredAdvisory.length === 0 && (
+              <Card>
+                <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                  No advisories yet. This page fills in from your own crop plan and from expert consultations,
+                  and shows nothing until there is something real to show.
+                </CardContent>
+              </Card>
+            )}
             {filteredAdvisory.map((advisory) => {
               const TypeIcon = typeIcons[advisory.type as keyof typeof typeIcons];
               

@@ -1,12 +1,12 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import CountUp from "react-countup";
+import { CountUp } from "@/components/ui/count-up";
 import { ChevronLeft } from "lucide-react";
 
 const Mission2030 = () => {
   return (
-    <div className="min-h-screen bg-black text-white overflow-hidden relative font-sans">
+    <div role="main" className="min-h-screen bg-black text-white overflow-hidden relative font-sans">
       {/* Background Map & Overlays */}
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-black/40 z-10" />

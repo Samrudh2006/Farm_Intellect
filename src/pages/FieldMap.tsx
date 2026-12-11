@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,63 +21,21 @@ import {
 } from "lucide-react";
 import { ndviClassification, ndwiClassification, cropNDVIProfiles } from "@/data/satelliteData";
 import { apiFetch } from "@/lib/api";
+import { AddFieldDialog } from "@/components/farm/AddFieldDialog";
+import { AddSensorDialog } from "@/components/farm/AddSensorDialog";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { useToast } from "@/hooks/use-toast";
 
-const mockFields = [
-  {
-    id: 1,
-    name: "Field A",
-    area: "12.5 hectares",
-    crop: "Winter Wheat",
-    coordinates: [
-      { lat: 40.7128, lng: -74.0060 },
-      { lat: 40.7130, lng: -74.0058 },
-      { lat: 40.7135, lng: -74.0055 },
-      { lat: 40.7133, lng: -74.0062 }
-    ],
-    sensors: [
-      { type: "soil_moisture", value: 42, status: "optimal" },
-      { type: "temperature", value: 24.5, status: "optimal" }
-    ],
-    health: 85,
-    lastUpdated: "2024-09-18T14:30:00Z"
-  },
-  {
-    id: 2,
-    name: "Field B", 
-    area: "8.2 hectares",
-    crop: "Corn",
-    coordinates: [
-      { lat: 40.7125, lng: -74.0065 },
-      { lat: 40.7127, lng: -74.0063 },
-      { lat: 40.7130, lng: -74.0068 },
-      { lat: 40.7128, lng: -74.0070 }
-    ],
-    sensors: [
-      { type: "ph", value: 6.8, status: "warning" },
-      { type: "soil_moisture", value: 28, status: "low" }
-    ],
-    health: 67,
-    lastUpdated: "2024-09-18T13:15:00Z"
-  },
-  {
-    id: 3,
-    name: "Field C",
-    area: "6.8 hectares", 
-    crop: "Soybeans",
-    coordinates: [
-      { lat: 40.7135, lng: -74.0055 },
-      { lat: 40.7137, lng: -74.0052 },
-      { lat: 40.7140, lng: -74.0058 },
-      { lat: 40.7138, lng: -74.0060 }
-    ],
-    sensors: [
-      { type: "npk", value: 185, status: "optimal" }
-    ],
-    health: 92,
-    lastUpdated: "2024-09-18T14:25:00Z"
-  }
-];
+interface Field {
+  id: number;
+  name: string;
+  area: string;
+  crop: string;
+  coordinates: { lat: number; lng: number }[];
+  sensors: { type: string; value: number; status: string }[];
+  health: number;
+  lastUpdated: string;
+}
 
 const sensorIcons = {
   soil_moisture: Droplets,
@@ -88,7 +47,7 @@ const sensorIcons = {
 const sensorColors = {
   soil_moisture: "text-water",
   temperature: "text-harvest", 
-  ph: "text-primary",
+  ph: "text-chakra",
   npk: "text-earth",
 };
 
@@ -115,16 +74,23 @@ const vegetationColorClasses: Record<string, string> = {
 };
 
 const FieldMap = () => {
+  const { t } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedField, setSelectedField] = useState<number | null>(null);
   const [mapView, setMapView] = useState<"satellite" | "terrain">("satellite");
   const { user } = useCurrentUser();
   const { toast } = useToast();
-  const [fields, setFields] = useState<typeof mockFields>([]);
+  const [fields, setFields] = useState<Field[]>([]);
+  const [fieldsError, setFieldsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [addFieldOpen, setAddFieldOpen] = useState(false);
+  const [addSensorOpen, setAddSensorOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
 
   const getHealthColor = (health: number) => {
-    if (health >= 80) return "text-primary";
+    if (health < 0) return "text-muted-foreground";
+    if (health >= 80) return "text-chakra";
     if (health >= 60) return "text-harvest";
     return "text-destructive";
   };
@@ -133,30 +99,27 @@ const FieldMap = () => {
     const fetchFields = async () => {
       setLoading(true);
       try {
-        const { fields: apiFields } = await apiFetch<{ fields: typeof mockFields }>("/api/farm/fields");
-        setFields(apiFields || mockFields);
-        if (!selectedField && (apiFields?.length || mockFields.length)) {
-          setSelectedField(1);
+        const { fields: apiFields } = await apiFetch<{ fields: Field[] }>("/api/farm/fields");
+        setFields(apiFields || []);
+        if (!selectedField && apiFields?.length) {
+          setSelectedField(apiFields[0].id);
         }
       } catch (error: any) {
-        console.warn("Using offline mock fields fallback:", error);
-        setFields(mockFields);
-        if (!selectedField) {
-          setSelectedField(1);
-        }
+        console.error("Failed to load fields:", error);
+        setFieldsError(describeApiFailure(error, "Your fields list"));
+        setFields([]);
       } finally {
         setLoading(false);
       }
     };
     fetchFields();
-  }, [toast, selectedField]);
+  }, [toast, selectedField, reloadKey]);
 
   return (
     <div className="min-h-screen bg-background">
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -165,24 +128,24 @@ const FieldMap = () => {
         userRole="farmer"
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           {/* Page Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-3xl font-bold text-foreground">Field Map</h2>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-3xl font-bold text-foreground">{t('fieldmap.title')}</h1>
               <p className="text-muted-foreground">
-                Interactive field mapping and sensor data visualization
+                {t('fieldmap.subtitle')}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button 
                 variant={mapView === "satellite" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setMapView("satellite")}
               >
                 <Satellite className="h-4 w-4 mr-1" />
-                Satellite
+                {t('fieldmap.satellite')}
               </Button>
               <Button 
                 variant={mapView === "terrain" ? "default" : "outline"}
@@ -190,9 +153,9 @@ const FieldMap = () => {
                 onClick={() => setMapView("terrain")}
               >
                 <Layers className="h-4 w-4 mr-1" />
-                Terrain
+                {t('fieldmap.terrain')}
               </Button>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" aria-label={t('fieldmap.mapSettings')}>
                 <Settings className="h-4 w-4" />
               </Button>
             </div>
@@ -205,8 +168,8 @@ const FieldMap = () => {
               <Card className="h-[600px] overflow-hidden flex flex-col">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2">
-                    <Map className="h-5 w-5 text-primary" />
-                    Interactive Field Map
+                    <Map className="h-5 w-5 text-chakra" />
+                    {t('fieldmap.interactiveMap')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-1 p-0 relative min-h-[480px]">
@@ -217,59 +180,41 @@ const FieldMap = () => {
 
                     return (
                       <div className="w-full h-full min-h-[480px] relative z-10">
-                        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+                        <link rel="stylesheet" href={`${import.meta.env.BASE_URL}vendor/leaflet/leaflet.css`} />
                         <iframe
+                          key={`map-${selectedField}-${mapView}-${fields.length}`}
                           srcDoc={`
                             <!DOCTYPE html>
                             <html>
                             <head>
-                              <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-                              <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                              <link rel="stylesheet" href="${import.meta.env.BASE_URL}vendor/leaflet/leaflet.css" />
+                              <script src="${import.meta.env.BASE_URL}vendor/leaflet/leaflet.js"></script>
+                              <script src="${import.meta.env.BASE_URL}vendor/field-map-init.js"></script>
                               <style>
                                 html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
                               </style>
                             </head>
                             <body>
                               <div id="map"></div>
-                              <script>
-                                const map = L.map('map').setView([${centerLat}, ${centerLng}], 17);
-                                
-                                const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                                  attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-                                });
-                                
-                                const terrain = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{y}/{x}.html' === '' ? '' : 'https://{s}.tile.openstreetmap.org/{z}/{y}/{x}.png', {
-                                  attribution: '&copy; OpenStreetMap contributors'
-                                });
-
-                                if ('${mapView}' === 'satellite') {
-                                  satellite.addTo(map);
-                                } else {
-                                  terrain.addTo(map);
-                                }
-
-                                const fields = ${JSON.stringify(fields)};
-                                fields.forEach(f => {
-                                  const coords = f.coordinates.map(c => [c.lat, c.lng]);
-                                  const poly = L.polygon(coords, {
-                                    color: f.id === ${selectedField} ? '#ff7800' : '#3388ff',
-                                    weight: f.id === ${selectedField} ? 4 : 2,
-                                    fillColor: f.id === ${selectedField} ? '#ff7800' : '#3388ff',
-                                    fillOpacity: 0.35
-                                  }).addTo(map);
-                                  
-                                  poly.bindPopup('<b>' + f.name + '</b><br>Crop: ' + f.crop + '<br>Area: ' + f.area);
-                                  
-                                  if (f.id === ${selectedField}) {
-                                    poly.openPopup();
-                                  }
-                                });
-                              </script>
                             </body>
                             </html>
                           `}
+                          onLoad={(event) => {
+                            const frameWindow = event.currentTarget.contentWindow as
+                              | (Window & { __renderFieldMap?: (config: unknown) => void })
+                              | null;
+                            if (!frameWindow || typeof frameWindow.__renderFieldMap !== "function") return;
+                            frameWindow.__renderFieldMap({
+                              centerLat,
+                              centerLng,
+                              zoom: 17,
+                              view: mapView,
+                              selectedId: selectedField,
+                              fields,
+                            });
+                          }}
                           className="w-full h-full border-0 absolute inset-0"
-                          title="Interactive Field Map Layer"
+                          title={t('fieldmap.iframeTitle')}
                         />
                       </div>
                     );
@@ -284,12 +229,18 @@ const FieldMap = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Navigation className="h-5 w-5 text-primary" />
+                    <Navigation className="h-5 w-5 text-chakra" />
                     Field Selection
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {mockFields.map((field) => (
+                  {loading && <p className="text-sm text-muted-foreground">{t('fieldmap.loadingFields')}</p>}
+                  {!loading && fields.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {fieldsError ?? t('fieldmap.noFields')}
+                    </p>
+                  )}
+                  {fields.map((field) => (
                     <Button
                       key={field.id}
                       variant={selectedField === field.id ? "default" : "outline"}
@@ -302,7 +253,7 @@ const FieldMap = () => {
                       </div>
                     </Button>
                   ))}
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="w-full" onClick={() => setAddFieldOpen(true)}>
                     <Plus className="h-4 w-4 mr-2" />
                     Add New Field
                   </Button>
@@ -314,36 +265,36 @@ const FieldMap = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle>
-                      {mockFields.find(f => f.id === selectedField)?.name} Details
+                      {t('fieldmap.detailsSuffix', { name: fields.find(f => f.id === selectedField)?.name ?? '' })}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {(() => {
-                      const field = mockFields.find(f => f.id === selectedField);
+                      const field = fields.find(f => f.id === selectedField);
                       if (!field) return null;
                       
                       return (
                         <>
                           <div className="space-y-2">
                             <div className="flex justify-between">
-                              <span className="text-sm text-muted-foreground">Crop</span>
+                              <span className="text-sm text-muted-foreground">{t('fieldmap.crop')}</span>
                               <span className="font-medium">{field.crop}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-sm text-muted-foreground">Area</span>
+                              <span className="text-sm text-muted-foreground">{t('fieldmap.area')}</span>
                               <span className="font-medium">{field.area}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-sm text-muted-foreground">Health Score</span>
+                              <span className="text-sm text-muted-foreground">{t('fieldmap.healthScore')}</span>
                               <span className={`font-medium ${getHealthColor(field.health)}`}>
-                                {field.health}%
+                                {field.health < 0 ? "Not measured" : `${field.health}%`}
                               </span>
                             </div>
                           </div>
 
                           <div className="space-y-3">
-                            <h4 className="font-medium">Active Sensors</h4>
-                            {field.sensors.map((sensor, index) => {
+                            <h4 className="font-medium">{t('fieldmap.activeSensors')}</h4>
+                            {(field.sensors ?? []).map((sensor, index) => {
                               const SensorIcon = sensorIcons[sensor.type as keyof typeof sensorIcons];
                               return (
                                 <div key={index} className="flex items-center justify-between p-2 rounded-lg border">
@@ -365,14 +316,14 @@ const FieldMap = () => {
                           </div>
 
                           <div className="text-xs text-muted-foreground">
-                            Last updated: {new Date(field.lastUpdated).toLocaleString()}
+                            {t('fieldmap.lastUpdated')} {new Date(field.lastUpdated).toLocaleString()}
                           </div>
 
                           <div className="flex gap-2 pt-2">
                             <Button size="sm" className="flex-1">
-                              View Details
+                              {t('fieldmap.viewDetails')}
                             </Button>
-                            <Button size="sm" variant="outline">
+                            <Button size="sm" variant="outline" aria-label={t('fieldmap.fieldSettings')}>
                               <Settings className="h-4 w-4" />
                             </Button>
                           </div>
@@ -386,20 +337,20 @@ const FieldMap = () => {
               {/* Quick Actions */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Quick Actions</CardTitle>
+                  <CardTitle>{t('fieldmap.quickActions')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button variant="outline" className="w-full justify-start" onClick={() => setAddSensorOpen(true)}>
                     <Plus className="h-4 w-4 mr-2" />
-                    Add Sensor
+                    {t('fieldmap.addSensor')}
                   </Button>
                   <Button variant="outline" className="w-full justify-start">
                     <Layers className="h-4 w-4 mr-2" />
-                    Field Boundaries
+                    {t('fieldmap.fieldBoundaries')}
                   </Button>
                   <Button variant="outline" className="w-full justify-start">
                     <Navigation className="h-4 w-4 mr-2" />
-                    GPS Tracking
+                    {t('fieldmap.gpsTracking')}
                   </Button>
                 </CardContent>
               </Card>
@@ -412,37 +363,37 @@ const FieldMap = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Satellite className="h-5 w-5 text-primary" />
-                  NDVI Classification Reference
+                  <Satellite className="h-5 w-5 text-chakra" />
+                  {t('fieldmap.ndviReference')}
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Normalized Difference Vegetation Index — ISRO/Bhuvan · Sentinel-2 · MODIS standards
+                  {t('fieldmap.ndviReferenceDesc')}
                 </p>
               </CardHeader>
               <CardContent className="space-y-1">
                 {ndviClassification.map((range, i) => (
-                  <div key={i} className="flex items-center gap-3 py-1">
+                  <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1 min-w-0">
                     <div
                       className={`h-3 w-3 flex-shrink-0 rounded-sm ${vegetationColorClasses[range.color] ?? "bg-muted"}`}
                     />
                     <span className="text-xs font-mono w-24 shrink-0">
                       {range.min.toFixed(2)} – {range.max.toFixed(2)}
                     </span>
-                    <span className="text-xs font-medium w-36 shrink-0">{range.category}</span>
-                    <span className="text-xs text-muted-foreground truncate">{range.cropCondition}</span>
+                    <span className="text-xs font-medium w-28 shrink-0 sm:w-36">{range.category}</span>
+                    <span className="text-xs text-muted-foreground min-w-0 flex-1 break-words">{range.cropCondition}</span>
                   </div>
                 ))}
                 <div className="mt-3 pt-3 border-t">
-                  <p className="text-xs font-medium text-muted-foreground mb-2">NDWI Water Stress Levels:</p>
+                  <p className="text-xs font-medium text-muted-foreground mb-2">{t('fieldmap.ndwiLevels')}</p>
                   {ndwiClassification.map((range, i) => (
-                    <div key={i} className="flex items-center gap-3 py-0.5">
+                    <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-0.5 min-w-0">
                       <div
                         className={`h-3 w-3 flex-shrink-0 rounded-sm ${vegetationColorClasses[range.color] ?? "bg-muted"}`}
                       />
                       <span className="text-xs font-mono w-24 shrink-0">
                         {range.min.toFixed(2)} – {range.max.toFixed(2)}
                       </span>
-                      <span className="text-xs text-muted-foreground truncate">{range.cropCondition}</span>
+                      <span className="text-xs text-muted-foreground min-w-0 flex-1 break-words">{range.cropCondition}</span>
                     </div>
                   ))}
                 </div>
@@ -453,18 +404,18 @@ const FieldMap = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Activity className="h-5 w-5 text-primary" />
-                  Crop NDVI Stage Profile
+                  <Activity className="h-5 w-5 text-chakra" />
+                  {t('fieldmap.ndviProfile')}
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
                   {selectedField
-                    ? `${mockFields.find(f => f.id === selectedField)?.crop} — expected NDVI range per growth stage`
+                    ? `${fields.find(f => f.id === selectedField)?.crop} — expected NDVI range per growth stage`
                     : "Select a field above to view crop-specific NDVI thresholds"}
                 </p>
               </CardHeader>
               <CardContent>
                 {selectedField ? (() => {
-                  const field = mockFields.find(f => f.id === selectedField);
+                  const field = fields.find(f => f.id === selectedField);
                   const lastWord = field?.crop.split(" ").pop() ?? "";
                   const firstWord = field?.crop.split(" ")[0] ?? "";
                   const profile = cropNDVIProfiles.find(p =>
@@ -482,10 +433,10 @@ const FieldMap = () => {
                       <table className="w-full text-xs">
                         <thead>
                           <tr className="border-b">
-                            <th className="text-left py-1.5 font-semibold">Stage</th>
+                            <th className="text-left py-1.5 font-semibold">{t('fieldmap.stage')}</th>
                             <th className="text-left py-1.5 font-semibold">DAS</th>
                             <th className="text-center py-1.5 font-semibold">Min</th>
-                            <th className="text-center py-1.5 font-semibold text-green-700">Optimal</th>
+                            <th className="text-center py-1.5 font-semibold text-green-700">{t('fieldmap.optimal')}</th>
                             <th className="text-center py-1.5 font-semibold">Max</th>
                           </tr>
                         </thead>
@@ -509,7 +460,7 @@ const FieldMap = () => {
                 })() : (
                   <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
                     <Satellite className="h-10 w-10 mb-3 opacity-30" />
-                    <p className="text-sm">Select a field to view NDVI profile</p>
+                    <p className="text-sm">{t('fieldmap.selectFieldForNdvi')}</p>
                   </div>
                 )}
               </CardContent>
@@ -517,7 +468,7 @@ const FieldMap = () => {
           </div>
 
           <FieldHistoryTimeline
-            fields={mockFields.map((field) => ({
+            fields={fields.map((field) => ({
               id: field.id,
               name: field.name,
               crop: field.crop,
@@ -528,6 +479,13 @@ const FieldMap = () => {
           />
         </div>
       </main>
+      <AddFieldDialog open={addFieldOpen} onOpenChange={setAddFieldOpen} onCreated={reload} />
+      <AddSensorDialog
+        open={addSensorOpen}
+        onOpenChange={setAddSensorOpen}
+        fields={fields.map((field) => ({ id: String(field.id), name: field.name }))}
+        onCreated={reload}
+      />
     </div>
   );
 };

@@ -12,7 +12,7 @@ const AdminChat = () => {
     <div className="min-h-screen bg-background">
       <Header user={{ name: user.name, role: "admin" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="admin" />
-      <main className="md:ml-64 pt-16 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-2xl font-bold mb-4">🤖 Farm Intellect Assistant</h1>
           <EnhancedAIChatbot />

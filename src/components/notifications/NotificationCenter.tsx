@@ -31,7 +31,12 @@ interface Prefs {
 
 const DEFAULT_PREFS: Prefs = { crop_enabled: true, weather_enabled: true, market_enabled: true, push_enabled: true };
 
-export const NotificationCenter = () => {
+interface NotificationCenterProps {
+  /** Heading level for the panel title. Pages that already render an h1 pass "h2". */
+  headingLevel?: "h1" | "h2";
+}
+
+export const NotificationCenter = ({ headingLevel = "h2" }: NotificationCenterProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const { permission, requestPermission } = usePushNotifications();
@@ -103,13 +108,13 @@ export const NotificationCenter = () => {
   const getNotificationIcon = (type: string) => {
     const icons: Record<string, JSX.Element> = {
       info: <Info className="h-5 w-5 text-navy" />,
-      warning: <AlertTriangle className="h-5 w-5 text-accent" />,
+      warning: <AlertTriangle className="h-5 w-5 text-chakra" />,
       error: <AlertTriangle className="h-5 w-5 text-destructive" />,
-      success: <CheckCircle className="h-5 w-5 text-primary" />,
+      success: <CheckCircle className="h-5 w-5 text-chakra" />,
       reminder: <Calendar className="h-5 w-5 text-navy" />,
       weather: <CloudSun className="h-5 w-5 text-navy" />,
-      market: <TrendingUp className="h-5 w-5 text-primary" />,
-      crop: <Sprout className="h-5 w-5 text-primary" />,
+      market: <TrendingUp className="h-5 w-5 text-chakra" />,
+      crop: <Sprout className="h-5 w-5 text-chakra" />,
     };
     return icons[type] || icons.info;
   };
@@ -151,9 +156,13 @@ export const NotificationCenter = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Bell className="h-7 w-7 sm:h-8 sm:w-8 text-primary shrink-0" />
+          <Bell className="h-7 w-7 sm:h-8 sm:w-8 text-chakra shrink-0" />
           <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient-tricolor truncate">Notifications</h2>
+            {headingLevel === "h1" ? (
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient-tricolor truncate">Notifications</h1>
+            ) : (
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient-tricolor truncate">Notifications</h2>
+            )}
             <p className="text-xs sm:text-sm text-muted-foreground">Stay updated with important alerts and reminders</p>
           </div>
         </div>
@@ -170,7 +179,7 @@ export const NotificationCenter = () => {
               <BellRing className="h-4 w-4 mr-2" /> Enable Push
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" disabled className="text-primary">
+            <Button variant="ghost" size="sm" disabled className="text-chakra">
               <CheckCircle className="h-4 w-4 mr-2" /> Push On
             </Button>
           )}
@@ -195,7 +204,7 @@ export const NotificationCenter = () => {
           ].map(({ key, label, icon: Icon }) => (
             <div key={key} className="flex items-center justify-between gap-3 rounded-lg border p-3">
               <div className="flex items-center gap-2 min-w-0">
-                <Icon className="h-4 w-4 text-primary shrink-0" />
+                <Icon className="h-4 w-4 text-chakra shrink-0" />
                 <Label htmlFor={key} className="text-sm truncate">{label}</Label>
               </div>
               <Switch id={key} checked={prefs[key]} onCheckedChange={(v) => updatePref({ [key]: v } as Partial<Prefs>)} />

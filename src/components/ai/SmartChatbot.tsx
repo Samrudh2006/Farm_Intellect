@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { searchKCCQueries, getQueriesByCategory } from "@/data/kisanCallCenter";
-import { searchDiseases, getDiseasesByCrop } from "@/data/cropDiseases";
+import { cropDiseases, searchDiseases, getDiseasesByCrop } from "@/data/cropDiseases";
 import { streamChat, type AiMessage } from "@/lib/aiStream";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -28,9 +28,10 @@ interface Message {
   content: string;
   timestamp: Date;
   metadata?: {
-    confidence?: number;
     suggestions?: string[];
     imageAnalysis?: boolean;
+    /** Where the answer came from, shown under the reply. */
+    source?: string;
   };
 }
 
@@ -43,7 +44,7 @@ export const SmartChatbot = () => {
       type: 'bot',
       content: "Hello! I'm your AI agricultural assistant. You can ask me anything about crop diseases, fertilizers, farming techniques, or upload images for crop analysis. How can I help you today?",
       timestamp: new Date(),
-      metadata: { confidence: 100 }
+      metadata: {}
     }
   ]);
   const [input, setInput] = useState("");
@@ -64,8 +65,8 @@ export const SmartChatbot = () => {
       return {
         content: `**${best.question}**\n\n${best.answer}\n\n${best.crop ? `_(Crop: ${best.crop})_` : ""}`,
         metadata: {
-          confidence: best.priority === "high" ? 95 : 85,
-          suggestions: suggestions.length ? suggestions : ["Ask about diseases", "Government schemes", "Market prices"]
+          suggestions: suggestions.length ? suggestions : ["Ask about diseases", "Government schemes", "Market prices"],
+          source: "From the Kisan Call Centre and ICAR answers recorded in November 2024"
         }
       };
     }
@@ -82,8 +83,8 @@ export const SmartChatbot = () => {
         return {
           content: `**${d.diseaseName}** (${d.hindiName}) — ${d.category} disease on **${d.crop}**\n\n**Severity:** ${d.severity.toUpperCase()} | **Yield Loss:** ${d.yieldLoss}\n\n**Symptoms:** ${d.symptoms.slice(0, 3).join("; ")}\n\n**Chemical Treatment:** ${chemical}\n**Organic Option:** ${organic}\n\n**Prevention:** ${d.prevention.slice(0, 2).join("; ")}\n\n_Spread rate: ${d.spreadRate}. Conditions: ${d.conditions.temperature}, humidity ${d.conditions.humidity}_`,
           metadata: {
-            confidence: Math.round(d.confidence * 100),
-            suggestions: [`${d.crop} diseases list`, "Upload image for scan", "Connect with expert"]
+            suggestions: [`${d.crop} diseases list`, "Upload image for scan", "Connect with expert"],
+            source: "From the crop disease reference recorded in November 2024"
           }
         };
       }
@@ -96,13 +97,16 @@ export const SmartChatbot = () => {
           const list = diseases.map(d => `• **${d.diseaseName}** (${d.severity}) — ${d.yieldLoss} yield loss`).join("\n");
           return {
             content: `**${foundCrop.charAt(0).toUpperCase() + foundCrop.slice(1)} Diseases** (${diseases.length} known):\n\n${list}\n\nWhich disease would you like details about?`,
-            metadata: { confidence: 92, suggestions: diseases.slice(0, 3).map(d => d.diseaseName) }
+            metadata: {
+              suggestions: diseases.slice(0, 3).map(d => d.diseaseName),
+              source: "From the crop disease reference recorded in November 2024"
+            }
           };
         }
       }
       return {
         content: "Please describe the symptoms you're seeing (spots, yellowing, wilting, etc.) or mention the crop name for disease identification. You can also upload an image for AI scanning.",
-        metadata: { confidence: 70, suggestions: ["Rice diseases", "Wheat diseases", "Upload image"] }
+        metadata: { suggestions: ["Rice diseases", "Wheat diseases", "Upload image"] }
       };
     }
 
@@ -116,7 +120,6 @@ export const SmartChatbot = () => {
         return {
           content: `I can help with **${cropMap[matchedCrop]}** farming! Common questions:\n\n${topics}\n\nAsk any of the above or ask about diseases, fertilizer, irrigation, or harvest timing.`,
           metadata: {
-            confidence: 88,
             suggestions: cropQueries.map(kcc => kcc.question.substring(0, 45) + "...")
           }
         };
@@ -129,7 +132,7 @@ export const SmartChatbot = () => {
       const tips = schemes.map(s => `• ${s.question}`).join("\n");
       return {
         content: `**Government Schemes for Farmers:**\n\n${tips}\n\nAsk me about any specific scheme for detailed information.`,
-        metadata: { confidence: 90, suggestions: schemes.map(s => s.question.substring(0, 45) + "...") }
+        metadata: { suggestions: schemes.map(s => s.question.substring(0, 45) + "...") }
       };
     }
     if (q.includes("organic") || q.includes("jeevamrit") || q.includes("natural farming")) {
@@ -137,7 +140,7 @@ export const SmartChatbot = () => {
       const best = organic[0];
       return {
         content: best ? `**${best.question}**\n\n${best.answer}` : "Ask about organic farming methods, jeevamrit preparation, or organic certification.",
-        metadata: { confidence: 87, suggestions: ["Organic certification", "Jeevamrit recipe", "PKVY scheme"] }
+        metadata: { suggestions: ["Organic certification", "Jeevamrit recipe", "PKVY scheme"] }
       };
     }
     if (q.includes("market") || q.includes("sell") || q.includes("msp") || q.includes("price") || q.includes("mandi") || q.includes("enam")) {
@@ -145,7 +148,7 @@ export const SmartChatbot = () => {
       const best = market[0];
       return {
         content: best ? `**${best.question}**\n\n${best.answer}` : "Ask about MSP prices, eNAM registration, or how to get best prices for your produce.",
-        metadata: { confidence: 90, suggestions: ["MSP 2024-25 rates", "eNAM registration", "AGMARKNET prices"] }
+        metadata: { suggestions: ["MSP 2024-25 rates", "eNAM registration", "AGMARKNET prices"] }
       };
     }
     if (q.includes("loan") || q.includes("kcc") || q.includes("credit") || q.includes("bank") || q.includes("finance")) {
@@ -153,7 +156,7 @@ export const SmartChatbot = () => {
       const best = finance[0];
       return {
         content: best ? `**${best.question}**\n\n${best.answer}` : "Ask about Kisan Credit Card, bank loans, or interest subvention schemes.",
-        metadata: { confidence: 90, suggestions: ["KCC interest rate", "KCC loan limit", "PM-KISAN link"] }
+        metadata: { suggestions: ["KCC interest rate", "KCC loan limit", "PM-KISAN link"] }
       };
     }
     if (q.includes("weather") || q.includes("rain") || q.includes("hailstorm") || q.includes("flood") || q.includes("drought") || q.includes("heat")) {
@@ -161,7 +164,7 @@ export const SmartChatbot = () => {
       const best = weather[0];
       return {
         content: best ? `**${best.question}**\n\n${best.answer}` : "Ask about rainfall advisory, drought management, or heat wave crop protection.",
-        metadata: { confidence: 85, suggestions: ["Hailstorm recovery", "Flood crop protection", "Heat wave advisory"] }
+        metadata: { suggestions: ["Hailstorm recovery", "Flood crop protection", "Heat wave advisory"] }
       };
     }
     if (q.includes("soil") || q.includes("ph") || q.includes("alkaline") || q.includes("saline") || q.includes("mitti")) {
@@ -169,7 +172,7 @@ export const SmartChatbot = () => {
       const best = soil[0];
       return {
         content: best ? `**${best.question}**\n\n${best.answer}` : "Ask about soil testing, soil health card, or how to improve soil quality.",
-        metadata: { confidence: 88, suggestions: ["Soil sample collection", "Soil Health Card", "Alkaline soil treatment"] }
+        metadata: { suggestions: ["Soil sample collection", "Soil Health Card", "Alkaline soil treatment"] }
       };
     }
     if (q.includes("water") || q.includes("irrigation") || q.includes("drip") || q.includes("sprinkler") || q.includes("harvest water")) {
@@ -177,15 +180,14 @@ export const SmartChatbot = () => {
       const best = water[0];
       return {
         content: best ? `**${best.question}**\n\n${best.answer}` : "Ask about irrigation methods, rainwater harvesting, or drip irrigation subsidies.",
-        metadata: { confidence: 87, suggestions: ["Rainwater harvesting", "Drip irrigation subsidy", "Farm pond construction"] }
+        metadata: { suggestions: ["Rainwater harvesting", "Drip irrigation subsidy", "Farm pond construction"] }
       };
     }
 
     // 5. Default helpful response
     return {
-      content: "I'm your AI farm advisor powered by real ICAR & KCC data. Ask me about:\n\n🌱 **Crop diseases & treatments** (38+ diseases in database)\n🧪 **Fertilizer & soil management**\n💧 **Irrigation & water conservation**\n🏛️ **Government schemes** (PM-KISAN, PMFBY, KCC)\n📊 **Mandi prices & MSP rates**\n🌿 **Organic & natural farming**\n📸 **Upload image** for AI disease scan\n\nCall KCC helpline: **1800-180-1551** (Toll Free)",
+      content: `I'm your farm assistant, working from a local KCC and ICAR reference. Ask me about:\n\n🌱 **Crop diseases & treatments** (${cropDiseases.length} diseases in the local reference)\n🧪 **Fertilizer & soil management**\n💧 **Irrigation & water conservation**\n🏛️ **Government schemes** (PM-KISAN, PMFBY, KCC)\n📊 **Mandi prices & MSP rates**\n🌿 **Organic & natural farming**\n📸 **Upload image** for AI disease scan\n\nCall KCC helpline: **1800-180-1551** (Toll Free)`,
       metadata: {
-        confidence: 75,
         suggestions: ["Crop disease identification", "Government schemes", "MSP prices 2024-25"]
       }
     };
@@ -229,6 +231,7 @@ export const SmartChatbot = () => {
     const botMessageId = (Date.now() + 1).toString();
     let aiContent = '';
     let aiSucceeded = false;
+    let answeredBy: string | undefined;
 
     // Add placeholder bot message for streaming
     setMessages(prev => [...prev, {
@@ -236,7 +239,7 @@ export const SmartChatbot = () => {
       type: 'bot',
       content: '',
       timestamp: new Date(),
-      metadata: { confidence: 0, suggestions: [] }
+      metadata: { suggestions: [] }
     }]);
 
     try {
@@ -244,14 +247,34 @@ export const SmartChatbot = () => {
         messages: aiMessages,
         mode,
         language,
+        onMeta: (meta) => {
+          answeredBy = meta.provider
+            ? `Answered by ${meta.provider}${meta.model ? ` (${meta.model})` : ""}`
+            : answeredBy;
+        },
         onDelta: (text) => {
           aiContent += text;
           aiSucceeded = true;
           setMessages(prev => prev.map(m =>
-            m.id === botMessageId ? { ...m, content: aiContent, metadata: { confidence: 95, suggestions: [] } } : m
+            m.id === botMessageId
+              ? { ...m, content: aiContent, metadata: { suggestions: [], source: answeredBy } }
+              : m
           ));
         },
         onDone: () => {
+          if (aiSucceeded) {
+            setMessages(prev => prev.map(m =>
+              m.id === botMessageId
+                ? {
+                    ...m,
+                    metadata: {
+                      suggestions: [],
+                      source: answeredBy ?? "Answered by the AI model; the provider was not reported",
+                    },
+                  }
+                : m
+            ));
+          }
           if (!aiSucceeded && localResponse) {
             // AI failed/empty — use local knowledge base
             setMessages(prev => prev.map(m =>
@@ -266,7 +289,7 @@ export const SmartChatbot = () => {
               m.id === botMessageId ? {
                 ...m,
                 content: "I'm having trouble connecting to the AI service. Here's what I can help with from my local knowledge base:\n\n" + (localResponse?.content || "Please try again in a moment."),
-                metadata: { confidence: 70, suggestions: ["Try again", "Ask about diseases", "Government schemes"] },
+                metadata: { suggestions: ["Try again", "Ask about diseases", "Government schemes"] },
               } : m
             ));
           }
@@ -399,7 +422,7 @@ export const SmartChatbot = () => {
               >
                 {message.type === 'bot' && (
                   <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Bot className="h-4 w-4 text-primary" />
+                    <Bot className="h-4 w-4 text-chakra" />
                   </div>
                 )}
                 
@@ -431,10 +454,8 @@ export const SmartChatbot = () => {
                     )}
                   </div>
                   
-                  {message.metadata?.confidence && (
-                    <div className="text-xs text-muted-foreground mt-1">
-                      Confidence: {message.metadata.confidence}%
-                    </div>
+                  {message.metadata?.source && (
+                    <div className="text-xs text-muted-foreground mt-1">{message.metadata.source}</div>
                   )}
                   
                   {message.metadata?.suggestions && (
@@ -483,7 +504,7 @@ export const SmartChatbot = () => {
             {isLoading && (
               <div className="flex gap-3">
                 <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Bot className="h-4 w-4 text-primary animate-pulse" />
+                  <Bot className="h-4 w-4 text-chakra animate-pulse" />
                 </div>
                 <div className="bg-muted p-3 rounded-lg">
                   <div className="flex gap-1">
@@ -551,7 +572,11 @@ export const SmartChatbot = () => {
               {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             </Button>
             
-            <Button onClick={handleSend} disabled={isLoading || (!input.trim() && !selectedImage)}>
+            <Button
+              aria-label="Send message"
+              onClick={handleSend}
+              disabled={isLoading || (!input.trim() && !selectedImage)}
+            >
               <Send className="h-4 w-4" />
             </Button>
           </div>

@@ -15,7 +15,6 @@ const Documents = () => {
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -24,10 +23,10 @@ const Documents = () => {
         userRole={user.role}
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           <div>
-            <h2 className="text-3xl font-bold text-foreground">Document Management</h2>
+            <h1 className="text-3xl font-bold text-foreground">Document Management</h1>
             <p className="text-muted-foreground">
               Upload and manage your agricultural and business documents for verification
             </p>

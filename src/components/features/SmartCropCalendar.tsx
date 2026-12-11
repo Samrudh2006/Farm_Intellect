@@ -36,7 +36,7 @@ export const SmartCropCalendar = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <CalendarDays className="h-5 w-5 text-primary" />
+          <CalendarDays className="h-5 w-5 text-chakra" />
           Smart Crop Calendar
         </CardTitle>
       </CardHeader>

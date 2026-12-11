@@ -1,188 +1,133 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLanguage } from "@/contexts/LanguageContext";
 import {
-  DollarSign,
+  Mail,
   MapPin,
   Phone,
-  Star,
   Store,
   TrendingUp,
-  Truck,
-  Users,
   Wheat
 } from "lucide-react";
 
 interface Merchant {
   id: string;
   name: string;
-  company: string;
   location: string;
-  distance: string;
-  rating: number;
-  phone: string;
-  specialties: string[];
-  crops: {
-    name: string;
-    price: number;
-    unit: string;
-    demand: 'high' | 'medium' | 'low';
-  }[];
-  verified: boolean;
+  phone: string | null;
+  email: string | null;
 }
 
-interface CropDemand {
+interface CropPrice {
   crop: string;
+  market: string;
   avgPrice: number;
-  merchants: number;
-  trend: 'up' | 'down' | 'stable';
-  recommendation: string;
+  unit: string;
+  retailRange?: string;
 }
-
-const mockMerchants: Merchant[] = [
-  {
-    id: '1',
-    name: 'Raj Agro Trading',
-    company: 'Raj Agro Pvt Ltd',
-    location: 'Pune, Maharashtra',
-    distance: '12 km',
-    rating: 4.5,
-    phone: '+91 98765 43210',
-    specialties: ['Wheat', 'Rice', 'Pulses'],
-    crops: [
-      { name: 'Wheat', price: 2150, unit: 'quintal', demand: 'high' },
-      { name: 'Rice', price: 3200, unit: 'quintal', demand: 'medium' },
-      { name: 'Chickpea', price: 5800, unit: 'quintal', demand: 'high' }
-    ],
-    verified: true
-  },
-  {
-    id: '2',
-    name: 'Green Valley Foods',
-    company: 'Green Valley Processing',
-    location: 'Nashik, Maharashtra', 
-    distance: '25 km',
-    rating: 4.2,
-    phone: '+91 98765 43211',
-    specialties: ['Vegetables', 'Fruits', 'Organic'],
-    crops: [
-      { name: 'Tomato', price: 25, unit: 'kg', demand: 'high' },
-      { name: 'Onion', price: 18, unit: 'kg', demand: 'medium' },
-      { name: 'Potato', price: 15, unit: 'kg', demand: 'low' }
-    ],
-    verified: true
-  },
-  {
-    id: '3',
-    name: 'Maharashtra Cotton Corp',
-    company: 'Cotton Corporation of India',
-    location: 'Aurangabad, Maharashtra',
-    distance: '45 km',
-    rating: 4.8,
-    phone: '+91 98765 43212',
-    specialties: ['Cotton', 'Sugarcane'],
-    crops: [
-      { name: 'Cotton', price: 6200, unit: 'quintal', demand: 'high' },
-      { name: 'Sugarcane', price: 350, unit: 'quintal', demand: 'medium' }
-    ],
-    verified: true
-  }
-];
 
 const Merchants = () => {
-  const { t } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const { user } = useCurrentUser();
 
-  const user = {
-    name: "John Farmer",
-    role: "farmer",
-  };
+  const [merchants, setMerchants] = useState<Merchant[]>([]);
+  const [merchantsLoading, setMerchantsLoading] = useState(true);
+  const [merchantsError, setMerchantsError] = useState<string | null>(null);
+  const [prices, setPrices] = useState<CropPrice[]>([]);
+  const [pricesLoading, setPricesLoading] = useState(true);
+  const [pricesError, setPricesError] = useState<string | null>(null);
+  // Why there are no prices, when the answer is not "the market has none".
+  const [pricesHint, setPricesHint] = useState<string | null>(null);
 
-  const [marketDemands, setMarketDemands] = useState<CropDemand[]>([
-    {
-      crop: 'Wheat',
-      avgPrice: 2180,
-      merchants: 8,
-      trend: 'up',
-      recommendation: 'High demand due to festival season. Best time to sell.'
-    },
-    {
-      crop: 'Rice',
-      avgPrice: 3150,
-      merchants: 6,
-      trend: 'stable',
-      recommendation: 'Stable prices. Good time for bulk sales.'
-    },
-    {
-      crop: 'Cotton',
-      avgPrice: 6350,
-      merchants: 4,
-      trend: 'up',
-      recommendation: 'Export demand increasing. Premium prices available.'
-    },
-    {
-      crop: 'Tomato',
-      avgPrice: 28,
-      merchants: 12,
-      trend: 'down',
-      recommendation: 'Oversupply in market. Consider processed sales.'
-    }
-  ]);
+  useEffect(() => {
+    // The directory comes from the market API. It used to read user_roles and
+    // profiles straight from Supabase, which row level security limits to the
+    // signed-in user: the query came back empty without an error, so a farmer
+    // saw "No merchants to show yet" whether the directory was empty or the
+    // read was refused. The API answers with the directory, so an empty list
+    // now means the directory is empty.
+    const fetchMerchants = async () => {
+      setMerchantsLoading(true);
+      setMerchantsError(null);
+      try {
+        const data = await apiFetch<{ merchants?: Array<Record<string, unknown>> }>("/api/market/merchants");
+        const list = Array.isArray(data?.merchants) ? data.merchants : [];
+        setMerchants(
+          list.map((m) => ({
+            id: String(m.id ?? ""),
+            name: typeof m.name === "string" && m.name ? m.name : "Merchant",
+            location: typeof m.location === "string" ? m.location : "",
+            phone: typeof m.phone === "string" ? m.phone : null,
+            email: typeof m.email === "string" ? m.email : null,
+          }))
+        );
+      } catch (err) {
+        console.error("Failed to fetch merchants:", err);
+        setMerchantsError(describeApiFailure(err, "The merchant directory"));
+        setMerchants([]);
+      } finally {
+        setMerchantsLoading(false);
+      }
+    };
+    fetchMerchants();
+  }, []);
 
   useEffect(() => {
     const fetchPrices = async () => {
       try {
-        const { data, error } = await supabase.functions.invoke("market-prices", {
-          body: { state: "Punjab", district: "Ludhiana" }
-        });
-        if (data && data.prices && data.prices.length > 0) {
-          const formatted = data.prices.slice(0, 4).map((p: any) => ({
-            crop: p.crop,
-            avgPrice: p.modalPrice,
-            merchants: Math.floor(Math.random() * 10) + 2, // Mock merchant count
-            trend: p.modalPrice > p.minPrice ? 'up' : 'down',
-            recommendation: 'Current market rate.'
-          }));
-          setMarketDemands(formatted);
+        const state = (user.location || "").split(",").pop()?.trim() || "";
+        if (!state) {
+          setPricesHint("Market prices are quoted for your state. Add your state to your profile to see today's prices.");
+          setPricesLoading(false);
+          return;
         }
+        const { data, error } = await supabase.functions.invoke("market-prices", {
+          body: { state }
+        });
+        if (error) throw error;
+        const list = (data && data.prices) || [];
+        setPrices(
+          list.slice(0, 8).map((p: any) => ({
+            crop: p.crop,
+            market: p.state,
+            avgPrice: p.retailPricePerKg,
+            unit: p.unit,
+            retailRange: p.retailRange,
+          }))
+        );
       } catch (err) {
         console.error("Failed to fetch market prices:", err);
+        setPricesError("Could not load market prices. Please try again later.");
+      } finally {
+        setPricesLoading(false);
       }
     };
     fetchPrices();
   }, []);
 
-  const demandColors = {
-    high: "text-green-600 bg-green-50",
-    medium: "text-orange-600 bg-orange-50", 
-    low: "text-red-600 bg-red-50",
-  };
-
-  const trendIcons = {
-    up: "↗️",
-    down: "↘️", 
-    stable: "➡️",
-  };
-
-  const filteredMerchants = mockMerchants.filter(merchant =>
+  const filteredMerchants = merchants.filter(merchant =>
     merchant.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    merchant.specialties.some(s => s.toLowerCase().includes(searchQuery.toLowerCase()))
+    merchant.location.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const pricedCrops = prices.filter((price) => typeof price.avgPrice === "number" && price.avgPrice > 0);
+  const highestPrice = pricedCrops.length > 0 ? pricedCrops.reduce((a, b) => (b.avgPrice > a.avgPrice ? b : a)) : null;
+  const lowestPrice = pricedCrops.length > 0 ? pricedCrops.reduce((a, b) => (b.avgPrice < a.avgPrice ? b : a)) : null;
 
   return (
     <div className="min-h-screen bg-background">
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -191,11 +136,10 @@ const Merchants = () => {
         userRole={user.role}
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
-          {/* Header */}
           <div>
-            <h2 className="text-3xl font-bold text-foreground">Merchants & Market</h2>
+            <h1 className="text-3xl font-bold text-foreground">Merchants & Market</h1>
             <p className="text-muted-foreground">
               Connect with merchants and find the best prices for your crops
             </p>
@@ -203,190 +147,146 @@ const Merchants = () => {
 
           <Tabs defaultValue="merchants" className="space-y-6">
             <TabsList>
-              <TabsTrigger value="merchants">Nearby Merchants</TabsTrigger>
+              <TabsTrigger value="merchants">Merchants</TabsTrigger>
               <TabsTrigger value="prices">Market Prices</TabsTrigger>
-              <TabsTrigger value="recommendations">AI Recommendations</TabsTrigger>
+              <TabsTrigger value="recommendations">Price Highlights</TabsTrigger>
             </TabsList>
 
             <TabsContent value="merchants" className="space-y-6">
-              {/* Search */}
               <Card>
                 <CardContent className="p-6">
                   <Input
-                    placeholder="Search merchants by name or crop specialty..."
+                    placeholder="Search merchants by name or location..."
+                    aria-label="Search merchants by name or location"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </CardContent>
               </Card>
 
-              {/* Merchants List */}
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {filteredMerchants.map((merchant) => (
-                  <Card key={merchant.id} className="hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
+              {merchantsLoading ? (
+                <p className="text-sm text-muted-foreground">Loading merchants...</p>
+              ) : filteredMerchants.length === 0 ? (
+                <Card>
+                  <CardContent className="py-12 text-center text-muted-foreground">
+                    <Store className="h-12 w-12 mx-auto mb-3 opacity-40" />
+                    <p>{merchantsError ?? "No merchants to show yet."}</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {filteredMerchants.map((merchant) => (
+                    <Card key={merchant.id} className="hover:shadow-lg transition-shadow">
+                      <CardHeader>
                         <div className="flex items-center gap-3">
                           <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                            <Store className="h-6 w-6 text-primary" />
+                            <Store className="h-6 w-6 text-chakra" />
                           </div>
-                          <div>
-                            <CardTitle className="text-lg">{merchant.name}</CardTitle>
-                            <CardDescription>{merchant.company}</CardDescription>
-                          </div>
+                          <CardTitle className="text-lg">{merchant.name}</CardTitle>
                         </div>
-                        {merchant.verified && (
-                          <Badge className="bg-green-100 text-green-700">
-                            Verified
-                          </Badge>
-                        )}
-                      </div>
-                    </CardHeader>
-                    
-                    <CardContent className="space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-sm">
-                          <MapPin className="h-4 w-4 text-muted-foreground" />
-                          <span>{merchant.location} • {merchant.distance}</span>
-                        </div>
-                        
-                        <div className="flex items-center gap-2 text-sm">
-                          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                          <span>{merchant.rating} Rating</span>
-                        </div>
-
-                        <div className="flex items-center gap-2 text-sm">
-                          <Phone className="h-4 w-4 text-muted-foreground" />
-                          <span>{merchant.phone}</span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <h4 className="font-medium text-sm">Specialties:</h4>
-                        <div className="flex flex-wrap gap-1">
-                          {merchant.specialties.map((specialty, index) => (
-                            <Badge key={index} variant="outline">
-                              {specialty}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <h4 className="font-medium text-sm">Current Prices:</h4>
-                        <div className="space-y-1">
-                          {merchant.crops.slice(0, 2).map((crop, index) => (
-                            <div key={index} className="flex justify-between items-center text-sm">
-                              <span>{crop.name}</span>
-                              <div className="flex items-center gap-2">
-                                <span className="font-medium">₹{crop.price}/{crop.unit}</span>
-                                <Badge className={`${demandColors[crop.demand]} text-xs`}>
-                                  {crop.demand}
-                                </Badge>
-                              </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                          {merchant.location && (
+                            <div className="flex items-center gap-2 text-sm">
+                              <MapPin className="h-4 w-4 text-muted-foreground" />
+                              <span>{merchant.location}</span>
                             </div>
-                          ))}
+                          )}
+                          {merchant.phone && (
+                            <div className="flex items-center gap-2 text-sm">
+                              <Phone className="h-4 w-4 text-muted-foreground" />
+                              <span>{merchant.phone}</span>
+                            </div>
+                          )}
                         </div>
-                      </div>
-
-                      <div className="flex gap-2 pt-4">
-                        <Button className="flex-1" size="sm">
-                          Contact
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          View All Prices
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                        <div className="flex gap-2 pt-2">
+                          {merchant.phone && (
+                            <Button asChild className="flex-1" size="sm">
+                              <a href={`tel:${merchant.phone}`}><Phone className="h-4 w-4 mr-2" />Call</a>
+                            </Button>
+                          )}
+                          {merchant.email && (
+                            <Button asChild variant="outline" size="sm">
+                              <a href={`mailto:${merchant.email}`}><Mail className="h-4 w-4 mr-2" />Email</a>
+                            </Button>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="prices" className="space-y-6">
-              <div className="grid gap-6 md:grid-cols-2">
-                {marketDemands.map((demand, index) => (
-                  <Card key={index}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <Wheat className="h-6 w-6 text-primary" />
-                          <div>
-                            <CardTitle>{demand.crop}</CardTitle>
-                            <CardDescription>{demand.merchants} merchants interested</CardDescription>
+              {pricesLoading ? (
+                <p className="text-sm text-muted-foreground">Loading market prices...</p>
+              ) : prices.length === 0 ? (
+                <Card>
+                  <CardContent className="py-12 text-center text-muted-foreground">
+                    <Wheat className="h-12 w-12 mx-auto mb-3 opacity-40" />
+                    <p>{pricesError ?? pricesHint ?? "No market prices are available right now."}</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-6 md:grid-cols-2">
+                  {prices.map((price, index) => (
+                    <Card key={index}>
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <Wheat className="h-6 w-6 text-chakra" />
+                            <div>
+                              <CardTitle>{price.crop}</CardTitle>
+                              <CardDescription>{price.market}</CardDescription>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-2xl font-bold text-foreground">₹{price.avgPrice}</div>
+                            <div className="text-sm text-muted-foreground">{price.unit}</div>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-primary">
-                            ₹{demand.avgPrice}
-                          </div>
-                          <div className="text-sm text-muted-foreground flex items-center gap-1">
-                            <span>{trendIcons[demand.trend]}</span>
-                            <span>{demand.trend}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-muted-foreground">{demand.recommendation}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                          {price.retailRange
+                            ? `Published retail range: ${price.retailRange}`
+                            : "No retail range was published for this crop today."}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="recommendations" className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-primary" />
-                    AI Market Recommendations
+                    <TrendingUp className="h-5 w-5 text-chakra" />
+                    Price Highlights
                   </CardTitle>
+                  <CardDescription>Worked out from the live market prices shown in the Market Prices tab.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-4">
-                    <div className="p-4 rounded-lg border border-green-200 bg-green-50">
-                      <div className="flex items-start gap-3">
-                        <DollarSign className="h-5 w-5 text-green-600 mt-0.5" />
-                        <div>
-                          <h4 className="font-medium text-green-800">Best Selling Opportunity</h4>
-                          <p className="text-sm text-green-700">
-                            Sell your wheat to <strong>Raj Agro Trading</strong> within 5km. 
-                            They're offering ₹2,150/quintal (8% above market rate) and need 50 quintals.
-                          </p>
-                          <Button size="sm" className="mt-2">Get Connected</Button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-lg border border-blue-200 bg-blue-50">
-                      <div className="flex items-start gap-3">
-                        <Truck className="h-5 w-5 text-blue-600 mt-0.5" />
-                        <div>
-                          <h4 className="font-medium text-blue-800">Transport Savings</h4>
-                          <p className="text-sm text-blue-700">
-                            Combine shipment with 3 nearby farmers to Green Valley Foods. 
-                            Save ₹200/quintal in transportation costs.
-                          </p>
-                          <Button size="sm" variant="outline" className="mt-2">Join Group</Button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-lg border border-purple-200 bg-purple-50">
-                      <div className="flex items-start gap-3">
-                        <Users className="h-5 w-5 text-purple-600 mt-0.5" />
-                        <div>
-                          <h4 className="font-medium text-purple-800">Bulk Opportunity</h4>
-                          <p className="text-sm text-purple-700">
-                            Form a cooperative with 5 other cotton farmers. 
-                            Maharashtra Cotton Corp is offering bulk purchase bonus of ₹300/quintal.
-                          </p>
-                          <Button size="sm" variant="outline" className="mt-2">Create Group</Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <CardContent className="space-y-3 text-sm">
+                  {highestPrice && lowestPrice ? (
+                    <>
+                      <p>
+                        Highest retail price: <strong>{highestPrice.crop}</strong> at ₹{highestPrice.avgPrice} {highestPrice.unit} in {highestPrice.market}.
+                      </p>
+                      <p>
+                        Lowest retail price: <strong>{lowestPrice.crop}</strong> at ₹{lowestPrice.avgPrice} {lowestPrice.unit} in {lowestPrice.market}.
+                      </p>
+                      <p className="text-muted-foreground">
+                        Worked out from {pricedCrops.length} priced {pricedCrops.length === 1 ? "crop" : "crops"} in the
+                        Market Prices tab. Compare markets before you sell.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-muted-foreground">{pricesError ?? pricesHint ?? "Highlights appear when live market prices are available."}</p>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>

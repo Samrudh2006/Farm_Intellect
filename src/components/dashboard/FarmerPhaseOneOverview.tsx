@@ -92,7 +92,7 @@ export const FarmerPhaseOneOverview = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-xl">
-              <CheckCircle2 className="h-5 w-5 text-primary" />
+              <CheckCircle2 className="h-5 w-5 text-chakra" />
               {t('phase1.title')}
             </CardTitle>
             <CardDescription>
@@ -103,7 +103,7 @@ export const FarmerPhaseOneOverview = () => {
             <Badge variant={isOnline ? "default" : "secondary"}>
               {isOnline ? t('phase1.network_available') : t('phase1.working_offline')}
             </Badge>
-            <Badge variant="outline" className="border-primary/30 text-primary">
+            <Badge variant="outline" className="border-primary/30 text-chakra">
               <Globe2 className="mr-1 h-3.5 w-3.5" />
               {t('phase1.languages_badge')}
             </Badge>
@@ -115,7 +115,7 @@ export const FarmerPhaseOneOverview = () => {
           {phaseCards.map((card) => (
             <div key={card.title} className="rounded-xl border bg-background/80 p-4 shadow-sm">
               <div className="mb-3 flex items-center justify-between">
-                <card.icon className="h-5 w-5 text-primary" />
+                <card.icon className="h-5 w-5 text-chakra" />
                 <span className="text-2xl font-bold">{card.value}</span>
               </div>
               <h3 className="font-semibold">{card.title}</h3>

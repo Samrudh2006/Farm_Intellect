@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Sun, Moon, Shield, Phone, MessageCircle, Eye, EyeOff, KeyRound, ChevronDown, Fingerprint, ScanFace, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Sun, Moon, Shield, Mail, Phone, MessageCircle, Eye, EyeOff, KeyRound, ChevronDown, Fingerprint, ScanFace, AlertTriangle, ArrowRight } from "lucide-react";
 import {
   isBiometricSupported,
   registerBiometric,
@@ -21,6 +21,7 @@ import { hasSupabaseEnv, supabase } from "@/integrations/supabase/client";
 import { indianStates, getCitiesByState } from "@/data/indianLocations";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { logSecurityEvent } from "@/lib/securityMonitoring";
+import { emailError, passkeyError, phoneError } from "@/lib/authValidation";
 import farmerImg from "@/assets/roles/farmer-role.jpg";
 import merchantImg from "@/assets/roles/merchant-role.jpg";
 import expertImg from "@/assets/roles/expert-role.jpg";
@@ -30,9 +31,12 @@ const Login = () => {
   const { t } = useLanguage();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { user, profile, signUpWithAadhaar, signInWithAadhaar, signInWithPhoneOTP, verifyPhoneOTP } = useAuth();
+  const { user, profile, signUpWithEmail, signInWithEmail, signInWithPhoneOTP, verifyPhoneOTP } = useAuth();
 
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
+  const roleButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const lastRoleRef = useRef<string | null>(null);
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showPasskey, setShowPasskey] = useState(false);
@@ -41,7 +45,29 @@ const Login = () => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [resendTimer, setResendTimer] = useState(0);
   const [loginAttempts, setLoginAttempts] = useState(0);
-  const [isBlocked, setIsBlocked] = useState(false);
+  // Inline validation: field-level messages plus one form-level message so a
+  // failed sign-in is always visible on the page, not only in a toast.
+  // Choosing a role swaps the card for the form. The button that had focus is
+  // removed with the old view, so without this focus falls to <body> and a
+  // keyboard user has to tab from the top of the page again.
+  useEffect(() => {
+    if (selectedRole) phoneInputRef.current?.focus();
+  }, [selectedRole]);
+
+  // Leaving the form with "Back to role selection" removes the button that had
+  // focus, which drops a keyboard user on <body>. Put them back on the card
+  // they came from.
+  useEffect(() => {
+    if (selectedRole) {
+      lastRoleRef.current = selectedRole;
+      return;
+    }
+    const last = lastRoleRef.current;
+    if (last) roleButtonRefs.current[last]?.focus();
+  }, [selectedRole]);
+
+  const [fieldErrors, setFieldErrors] = useState<{ phone?: string; email?: string; aadhaar?: string; passkey?: string; confirmPasskey?: string }>({});
+  const [formError, setFormError] = useState("");
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Forgot passkey state
@@ -70,6 +96,7 @@ const Login = () => {
   }, []);
 
   const [formData, setFormData] = useState({
+    email: "",
     aadhaar: "",
     passkey: "",
     confirmPasskey: "",
@@ -107,44 +134,14 @@ const Login = () => {
     setOtpSent(false);
     setForgotPasskeyMode(false);
     setForgotStep("phone");
-    setFormData({ aadhaar: "", passkey: "", confirmPasskey: "", phone: "", name: "", location: "" });
+    setFormData({ email: "", aadhaar: "", passkey: "", confirmPasskey: "", phone: "", name: "", location: "" });
     setOtp(["", "", "", "", "", ""]);
   };
 
-  // ── Aadhaar + Passkey submit ──
+  // ── Email + Passkey submit ──
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Rate limiting check
-    if (isBlocked) {
-      toast({ 
-        title: "Too Many Attempts", 
-        description: "Please wait 15 minutes before trying again", 
-        variant: "destructive" 
-      });
-      logSecurityEvent({
-        eventType: "LOGIN_BLOCKED_RATE_LIMIT",
-        severity: "high",
-        description: "User exceeded login attempts"
-      });
-      return;
-    }
-
-    if (loginAttempts >= 5) {
-      setIsBlocked(true);
-      toast({ 
-        title: "Account Temporarily Locked", 
-        description: "Too many failed login attempts. Please try again later.", 
-        variant: "destructive" 
-      });
-      logSecurityEvent({
-        eventType: "LOGIN_ATTEMPTS_EXCEEDED",
-        severity: "high",
-        description: "User exceeded 5 login attempts"
-      });
-      return;
-    }
-
     // TODO: Turnstile verification (once configured)
     // if (!turnstileToken) {
     //   toast({ 
@@ -155,24 +152,28 @@ const Login = () => {
     //   return;
     // }
 
-    const cleanAadhaar = formData.aadhaar.replace(/\s/g, "");
+    const cleanEmail = formData.email.trim();
 
-    // Validate Aadhaar format
-    if (!/^\d{12}$/.test(cleanAadhaar)) {
-      logSecurityEvent({
-        eventType: "LOGIN_INVALID_AADHAAR",
-        severity: "low",
-        description: "Invalid Aadhaar format attempted"
-      });
-      toast({ title: t("auth.invalid_phone"), description: "Please enter a valid 12-digit Aadhaar number", variant: "destructive" });
+    const nextErrors = {
+      phone: phoneError(formData.phone),
+      email: emailError(formData.email),
+      passkey: passkeyError(formData.passkey),
+      confirmPasskey: !isLogin && formData.passkey !== formData.confirmPasskey ? "Passkeys do not match" : "",
+    };
+    if (nextErrors.phone || nextErrors.email || nextErrors.passkey || nextErrors.confirmPasskey) {
+      setFieldErrors(nextErrors);
+      setFormError("");
+      if (nextErrors.email) {
+        logSecurityEvent({
+          eventType: "LOGIN_INVALID_EMAIL",
+          severity: "low",
+          description: "Invalid email format attempted"
+        });
+      }
       return;
     }
-
-    // Validate passkey strength
-    if (!formData.passkey || formData.passkey.length < 4) {
-      toast({ title: "Invalid Passkey", description: "Passkey must be at least 4 characters", variant: "destructive" });
-      return;
-    }
+    setFieldErrors({});
+    setFormError("");
 
     if (!isLogin) {
       if (formData.passkey !== formData.confirmPasskey) {
@@ -180,12 +181,13 @@ const Login = () => {
         return;
       }
       if (!formData.name) {
+        setFormError("Enter your full name to create the account");
         toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" });
         return;
       }
 
       setLoading(true);
-      const { error } = await signUpWithAadhaar(cleanAadhaar, formData.passkey, {
+      const { error, needsEmailConfirmation } = await signUpWithEmail(cleanEmail, formData.passkey, {
         first_name: formData.name,
         role: (selectedRole || "farmer") as 'farmer' | 'merchant' | 'expert' | 'admin',
         phone_number: formData.phone ? `+91${formData.phone}` : undefined,
@@ -200,23 +202,33 @@ const Login = () => {
         if (error.message?.includes("rate_limit")) {
           errorDescription = "Too many signup attempts. Please wait a few minutes before trying again.";
         } else if (error.message?.includes("already registered")) {
-          errorDescription = "This Aadhaar is already registered. Please sign in instead.";
+          errorDescription = "This email is already registered. Please sign in instead.";
         } else if (error.message?.includes("invalid")) {
-          errorDescription = "Invalid email format. Please check your Aadhaar number.";
+          errorDescription = "That email address was rejected. Check it and try again.";
         }
         
+        setFormError(errorDescription);
         toast({ title: "Signup Failed", description: errorDescription, variant: "destructive" });
+      } else if (needsEmailConfirmation) {
+        // No session yet: the account exists but Supabase wants the address
+        // confirmed first, so do not claim the person is signed in.
+        console.log("[v0] Signup succeeded, awaiting email confirmation");
+        toast({
+          title: "Account created",
+          description: "Check your email and confirm your address, then sign in.",
+        });
+        setIsLogin(true);
       } else {
         console.log("[v0] Signup successful, waiting for profile load...");
-        toast({ title: "🎉 Account Created!", description: "You are now logged in" });
+        toast({ title: "Account Created!", description: "You are now logged in" });
         // Optionally register biometric right after signup
         if (bioRegisterOnSignup.length > 0 && bioSupported) {
           for (const kind of bioRegisterOnSignup) {
             try {
               await registerBiometric(kind, {
-                aadhaar: cleanAadhaar,
+                aadhaar: cleanEmail,
                 passkey: formData.passkey,
-                label: formData.name || cleanAadhaar,
+                label: formData.name || cleanEmail,
               });
               if (kind === "fingerprint") setBioFingerprintRegistered(true);
               else setBioFaceRegistered(true);
@@ -237,7 +249,7 @@ const Login = () => {
       setLoading(false);
     } else {
       setLoading(true);
-      const { error } = await signInWithAadhaar(cleanAadhaar, formData.passkey);
+      const { error } = await signInWithEmail(cleanEmail, formData.passkey);
       
       if (error) {
         // Track failed login attempt
@@ -252,14 +264,21 @@ const Login = () => {
           details: { attemptNumber: newAttempts }
         });
         
-        toast({ 
-          title: "Login Failed", 
-          description: `Invalid credentials. ${5 - newAttempts} attempts remaining.`, 
-          variant: "destructive" 
+        const message = error.message || "";
+        const isCredentialFailure = /invalid login credentials/i.test(message);
+        const description = isCredentialFailure
+          ? "Email or passkey is incorrect."
+          : "Sign-in failed. Please try again.";
+        setFormError(description);
+        toast({
+          title: "Login Failed",
+          description,
+          variant: "destructive"
         });
       } else {
         // Reset attempts on successful login
         setLoginAttempts(0);
+        setFormError("");
         console.log("[v0] Login successful, waiting for profile load...");
         toast({ title: t("auth.login_success"), description: t("auth.welcome_back") });
         logSecurityEvent({
@@ -282,11 +301,12 @@ const Login = () => {
     try {
       setLoading(true);
       const creds = await authenticateBiometric(kind);
-      const { error } = await signInWithAadhaar(creds.aadhaar, creds.passkey);
+      // The stored identifier is the account's email (the Aadhaar field is gone).
+      const { error } = await signInWithEmail(creds.aadhaar, creds.passkey);
       if (error) {
         toast({ title: "Login Failed", description: "Stored credentials no longer valid. Please re-register.", variant: "destructive" });
       } else {
-        toast({ title: kind === "face" ? "Face verified ✓" : "Fingerprint verified ✓", description: t("auth.welcome_back") });
+        toast({ title: kind === "face" ? "Face verified" : "Fingerprint verified", description: t("auth.welcome_back") });
       }
     } catch (err: any) {
       toast({ title: "Biometric login failed", description: err.message, variant: "destructive" });
@@ -296,28 +316,28 @@ const Login = () => {
   };
 
   const handleBiometricRegisterNow = async (kind: BiometricKind) => {
-    const cleanAadhaar = formData.aadhaar.replace(/\s/g, "");
-    if (cleanAadhaar.length !== 12 || !formData.passkey) {
-      toast({ title: "Fill credentials first", description: "Enter your Aadhaar and Passkey above, then tap to register.", variant: "destructive" });
+    const cleanEmail = formData.email.trim();
+    if (!cleanEmail || !formData.passkey) {
+      toast({ title: "Fill credentials first", description: "Enter your email and passkey above, then tap to register.", variant: "destructive" });
       return;
     }
     try {
       setLoading(true);
       // Verify credentials are valid before storing them locally
-      const { error } = await signInWithAadhaar(cleanAadhaar, formData.passkey);
+      const { error } = await signInWithEmail(cleanEmail, formData.passkey);
       if (error) {
-        toast({ title: "Invalid credentials", description: "Cannot register biometric — Aadhaar/Passkey did not work.", variant: "destructive" });
+        toast({ title: "Invalid credentials", description: "Cannot register biometric — email/passkey did not work.", variant: "destructive" });
         return;
       }
       await registerBiometric(kind, {
-        aadhaar: cleanAadhaar,
+        aadhaar: cleanEmail,
         passkey: formData.passkey,
-        label: formData.name || cleanAadhaar,
+        label: formData.name || cleanEmail,
       });
       if (kind === "fingerprint") setBioFingerprintRegistered(true);
       else setBioFaceRegistered(true);
       toast({
-        title: kind === "face" ? "Face ID registered ✓" : "Fingerprint registered ✓",
+        title: kind === "face" ? "Face ID registered" : "Fingerprint registered",
         description: "Next time, just tap the icon to sign in.",
       });
     } catch (err: any) {
@@ -328,11 +348,11 @@ const Login = () => {
   };
 
   // Used during SIGNUP form — registers biometric locally without requiring an existing account.
-  // Credentials are bound to the Aadhaar/Passkey the user is about to sign up with.
+  // Credentials are bound to the email/passkey the user is about to sign up with.
   const handleSignupBiometricRegister = async (kind: BiometricKind) => {
-    const cleanAadhaar = formData.aadhaar.replace(/\s/g, "");
-    if (cleanAadhaar.length !== 12) {
-      toast({ title: "Enter Aadhaar first", description: "Fill the 12-digit Aadhaar above before registering.", variant: "destructive" });
+    const cleanEmail = formData.email.trim();
+    if (!cleanEmail) {
+      toast({ title: "Enter email first", description: "Fill in your email address above before registering.", variant: "destructive" });
       return;
     }
     if (!formData.passkey || formData.passkey.length < 4) {
@@ -346,9 +366,9 @@ const Login = () => {
     try {
       setLoading(true);
       await registerBiometric(kind, {
-        aadhaar: cleanAadhaar,
+        aadhaar: cleanEmail,
         passkey: formData.passkey,
-        label: formData.name || cleanAadhaar,
+        label: formData.name || cleanEmail,
       });
       if (kind === "fingerprint") setBioFingerprintRegistered(true);
       else setBioFaceRegistered(true);
@@ -513,7 +533,7 @@ const Login = () => {
         return;
       }
 
-      toast({ title: "✅ Passkey Reset!", description: "You can now login with your new passkey" });
+      toast({ title: "Passkey Reset!", description: "You can now login with your new passkey" });
       setForgotPasskeyMode(false);
       setForgotStep("phone");
       setNewPasskey("");
@@ -568,7 +588,7 @@ const Login = () => {
   // ── Role Selection ──
   if (!selectedRole) {
     return (
-      <div className="min-h-screen bg-background">
+      <div role="main" id="main-content" tabIndex={-1} className="min-h-screen bg-background">
         <div className="tricolor-bar h-1.5" />
         <div className="container mx-auto px-4 py-8">
           <div className="flex justify-end gap-2 mb-6">
@@ -593,13 +613,18 @@ const Login = () => {
             {roleCards.map((card) => (
               <Card key={card.role} className="group cursor-pointer overflow-hidden border-2 border-transparent hover:border-primary/40 transition-all duration-300 hover:shadow-xl hover:-translate-y-1" onClick={() => handleRoleSelect(card.role)}>
                 <div className="relative h-48 overflow-hidden">
-                  <img src={card.image} alt={card.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                  <img src={card.image} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                   <h3 className="absolute bottom-3 left-4 text-white font-bold text-lg drop-shadow-lg">{card.title}</h3>
                 </div>
                 <CardContent className="p-4">
                   <p className="text-sm text-muted-foreground leading-relaxed mb-3">{card.description}</p>
-                  <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" size="sm">{t("common.continue")} →</Button>
+                  <Button
+                    ref={(el) => { roleButtonRefs.current[card.role] = el; }}
+                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                    size="sm"
+                    aria-label={`${t("common.continue")}: ${card.title}`}
+                  >{t("common.continue")}<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" /></Button>
                 </CardContent>
               </Card>
             ))}
@@ -615,7 +640,7 @@ const Login = () => {
   // ── Forgot Passkey Screen ──
   if (forgotPasskeyMode) {
     return (
-      <div className="min-h-screen grid lg:grid-cols-2">
+      <div role="main" id="main-content" tabIndex={-1} className="min-h-screen grid lg:grid-cols-2">
         <div className="flex items-center justify-center p-6 bg-background">
           <div className="w-full max-w-md space-y-5">
             <div className="flex items-center justify-between mb-2">
@@ -646,7 +671,7 @@ const Login = () => {
                   <>
                     <div className="space-y-1.5">
                       <Label htmlFor="forgot-phone" className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-primary" />
+                        <Phone className="h-4 w-4 text-chakra" />
                         Registered Phone Number
                       </Label>
                       <div className="flex">
@@ -687,6 +712,8 @@ const Login = () => {
                           type="text"
                           inputMode="numeric"
                           maxLength={1}
+                          aria-label={`Verification code digit ${index + 1} of 6`}
+                          autoComplete={index === 0 ? "one-time-code" : "off"}
                           className="w-12 h-14 text-center text-xl font-bold"
                           value={digit}
                           onChange={(e) => handleOTPChange(index, e.target.value)}
@@ -710,7 +737,7 @@ const Login = () => {
                       {resendTimer > 0 ? (
                         <p className="text-sm text-muted-foreground">Resend OTP in {resendTimer}s</p>
                       ) : (
-                        <button onClick={handleForgotSendOTP} className="text-sm text-primary hover:underline">
+                        <button onClick={handleForgotSendOTP} className="text-sm text-chakra hover:underline">
                           Resend OTP
                         </button>
                       )}
@@ -722,12 +749,12 @@ const Login = () => {
                   <>
                     <div className="space-y-1.5">
                       <Label htmlFor="new-passkey" className="flex items-center gap-2">
-                        <KeyRound className="h-4 w-4 text-primary" />
+                        <KeyRound className="h-4 w-4 text-chakra" />
                         New Passkey
                       </Label>
                       <div className="relative">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <KeyRound className="h-4 w-4 text-primary" />
+                          <KeyRound className="h-4 w-4 text-chakra" />
                         </div>
                         <Input
                           id="new-passkey"
@@ -738,19 +765,19 @@ const Login = () => {
                           onChange={(e) => setNewPasskey(e.target.value)}
                           minLength={4}
                         />
-                        <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPasskey(!showPasskey)}>
+                        <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showPasskey ? "Hide passkey" : "Show passkey"} aria-pressed={showPasskey} onClick={() => setShowPasskey(!showPasskey)}>
                           {showPasskey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="confirm-new-passkey" className="flex items-center gap-2">
-                        <KeyRound className="h-4 w-4 text-primary" />
+                        <KeyRound className="h-4 w-4 text-chakra" />
                         Confirm New Passkey
                       </Label>
                       <div className="relative">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <KeyRound className="h-4 w-4 text-primary" />
+                          <KeyRound className="h-4 w-4 text-chakra" />
                         </div>
                         <Input
                           id="confirm-new-passkey"
@@ -792,7 +819,7 @@ const Login = () => {
   // ── OTP Verification Screen ──
   if (otpSent) {
     return (
-      <div className="min-h-screen grid lg:grid-cols-2">
+      <div role="main" id="main-content" tabIndex={-1} className="min-h-screen grid lg:grid-cols-2">
         <div className="flex items-center justify-center p-6 bg-background">
           <div className="w-full max-w-md space-y-5">
             <div className="flex items-center justify-between mb-2">
@@ -815,6 +842,8 @@ const Login = () => {
                       type="text"
                       inputMode="numeric"
                       maxLength={1}
+                      aria-label={`Verification code digit ${index + 1} of 6`}
+                      autoComplete={index === 0 ? "one-time-code" : "off"}
                       className="w-12 h-14 text-center text-xl font-bold"
                       value={digit}
                       onChange={(e) => handleOTPChange(index, e.target.value)}
@@ -838,7 +867,7 @@ const Login = () => {
                   {resendTimer > 0 ? (
                     <p className="text-sm text-muted-foreground">Resend OTP in {resendTimer}s</p>
                   ) : (
-                    <button onClick={sendOTP} className="text-sm text-primary hover:underline">
+                    <button onClick={sendOTP} className="text-sm text-chakra hover:underline">
                       Resend OTP
                     </button>
                   )}
@@ -857,7 +886,7 @@ const Login = () => {
 
   // ── Main Login/Signup Form ──
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
+    <div role="main" id="main-content" tabIndex={-1} className="min-h-screen grid lg:grid-cols-2">
       <div className="flex items-center justify-center p-6 bg-background">
         <div className="w-full max-w-md space-y-5">
           <div className="flex items-center justify-between mb-2">
@@ -895,14 +924,14 @@ const Login = () => {
                   <>
                     <div className="space-y-1.5">
                       <Label htmlFor="name" className="flex items-center gap-2">
-                        <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="currentColor">
+                        <svg className="h-4 w-4 text-chakra" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                         </svg>
                         {t("auth.fullname")}
                       </Label>
                       <div className="relative">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="currentColor">
+                          <svg className="h-4 w-4 text-chakra" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                           </svg>
                         </div>
@@ -956,60 +985,81 @@ const Login = () => {
                 {/* Phone Number */}
                 <div className="space-y-1.5">
                   <Label htmlFor="phone" className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-primary" />
+                    <Phone className="h-4 w-4 text-chakra" />
                     {t("auth.phone")}
                   </Label>
                   <div className="flex">
                     <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-muted text-sm">+91</span>
                     <Input
+                      ref={phoneInputRef}
                       id="phone"
                       type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
                       placeholder="9876543210"
                       className="rounded-l-none"
                       maxLength={10}
                       value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
-                      required
+                      onChange={(e) => {
+                        const phone = e.target.value.replace(/\D/g, "").slice(0, 10);
+                        setFormData({ ...formData, phone });
+                        setFieldErrors((prev) => ({ ...prev, phone: phoneError(phone) }));
+                      }}
+                      aria-invalid={!!fieldErrors.phone}
+                      aria-describedby={fieldErrors.phone ? "phone-error" : undefined}
                     />
                   </div>
+                  {fieldErrors.phone && (
+                    <p id="phone-error" role="alert" className="text-xs text-destructive">{fieldErrors.phone}</p>
+                  )}
                 </div>
 
-                {/* Aadhaar Number */}
+                {/* Email address */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="aadhaar" className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-orange-500" />
-                    Aadhaar Number
+                  <Label htmlFor="email" className="flex items-center gap-2">
+                    <Mail className="h-4 w-4 text-orange-500" />
+                    Email address
                   </Label>
                   <div className="relative">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <Shield className="h-4 w-4 text-orange-500" />
+                      <Mail className="h-4 w-4 text-orange-500" />
                     </div>
                     <Input
-                      id="aadhaar"
-                      type="text"
-                      placeholder="XXXX XXXX XXXX"
+                      id="email"
+                      type="email"
+                      placeholder="you@example.com"
                       className="pl-10"
-                      maxLength={14}
-                      value={formData.aadhaar}
+                      autoComplete="email"
+                      value={formData.email}
                       onChange={(e) => {
-                        const digits = e.target.value.replace(/\D/g, "").slice(0, 12);
-                        const formatted = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-                        setFormData({ ...formData, aadhaar: formatted });
+                        setFormData({ ...formData, email: e.target.value });
+                        setFieldErrors((prev) => ({ ...prev, email: "" }));
                       }}
+                      onBlur={() => setFieldErrors((prev) => ({ ...prev, email: emailError(formData.email) }))}
+                      aria-invalid={!!fieldErrors.email}
+                      aria-describedby={fieldErrors.email ? "email-error" : undefined}
                       required
                     />
                   </div>
+                  {fieldErrors.email && (
+                    <p id="email-error" role="alert" className="text-xs text-destructive">{fieldErrors.email}</p>
+                  )}
+                  {!isLogin && (
+                    <p className="text-xs text-muted-foreground">
+                      We use this address to sign you in.
+                    </p>
+                  )}
                 </div>
 
                 {/* Passkey */}
                 <div className="space-y-1.5">
                   <Label htmlFor="passkey" className="flex items-center gap-2">
-                    <KeyRound className="h-4 w-4 text-primary" />
+                    <KeyRound className="h-4 w-4 text-chakra" />
                     {isLogin ? "Passkey" : "Create Passkey"}
                   </Label>
                   <div className="relative">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <KeyRound className="h-4 w-4 text-primary" />
+                      <KeyRound className="h-4 w-4 text-chakra" />
                     </div>
                     <Input
                       id="passkey"
@@ -1017,14 +1067,22 @@ const Login = () => {
                       placeholder={isLogin ? "Enter your passkey" : "Create a passkey (min 4 chars)"}
                       className="pl-10 pr-10"
                       value={formData.passkey}
-                      onChange={(e) => setFormData({ ...formData, passkey: e.target.value })}
+                      onChange={(e) => {
+                        setFormData({ ...formData, passkey: e.target.value });
+                        setFieldErrors((prev) => ({ ...prev, passkey: passkeyError(e.target.value) }));
+                      }}
+                      aria-invalid={!!fieldErrors.passkey}
+                      aria-describedby={fieldErrors.passkey ? "passkey-error" : undefined}
                       required
                       minLength={4}
                     />
-                    <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPasskey(!showPasskey)}>
+                    <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showPasskey ? "Hide passkey" : "Show passkey"} aria-pressed={showPasskey} onClick={() => setShowPasskey(!showPasskey)}>
                       {showPasskey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
+                  {fieldErrors.passkey && (
+                    <p id="passkey-error" role="alert" className="text-xs text-destructive">{fieldErrors.passkey}</p>
+                  )}
                   {!isLogin && (
                     <p className="text-[11px] text-muted-foreground">Remember this passkey — you'll use it every time you login</p>
                   )}
@@ -1034,12 +1092,12 @@ const Login = () => {
                 {!isLogin && (
                   <div className="space-y-1.5">
                     <Label htmlFor="confirm-passkey" className="flex items-center gap-2">
-                      <KeyRound className="h-4 w-4 text-primary" />
+                      <KeyRound className="h-4 w-4 text-chakra" />
                       Confirm Passkey
                     </Label>
                     <div className="relative">
                       <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <KeyRound className="h-4 w-4 text-primary" />
+                        <KeyRound className="h-4 w-4 text-chakra" />
                       </div>
                       <Input
                         id="confirm-passkey"
@@ -1047,32 +1105,40 @@ const Login = () => {
                         placeholder="Re-enter your passkey"
                         className="pl-10"
                         value={formData.confirmPasskey}
-                        onChange={(e) => setFormData({ ...formData, confirmPasskey: e.target.value })}
+                        onChange={(e) => {
+                          const confirmPasskey = e.target.value;
+                          setFormData({ ...formData, confirmPasskey });
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            confirmPasskey: confirmPasskey && confirmPasskey !== formData.passkey ? "Passkeys do not match" : "",
+                          }));
+                        }}
+                        aria-invalid={!!fieldErrors.confirmPasskey}
+                        aria-describedby={fieldErrors.confirmPasskey ? "confirm-passkey-error" : undefined}
                         required
                         minLength={4}
                       />
                     </div>
+                    {fieldErrors.confirmPasskey && (
+                      <p id="confirm-passkey-error" role="alert" className="text-xs text-destructive">{fieldErrors.confirmPasskey}</p>
+                    )}
                   </div>
                 )}
 
-                {/* Bot Protection - Cloudflare Turnstile (placeholder while configuring) */}
-                {isBlocked && (
-                  <div className="flex items-start gap-3 rounded-md bg-destructive/10 border border-destructive/30 p-3">
-                    <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                    <div className="text-sm text-destructive">
-                      <p className="font-medium">Account Temporarily Locked</p>
-                      <p className="text-xs mt-1">Too many failed login attempts. Please try again in 15 minutes.</p>
-                    </div>
+                {formError && (
+                  <div role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3">
+                    <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-destructive">{formError}</p>
                   </div>
                 )}
 
-                <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading || isBlocked}>
+                <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
                   {loading ? (
                     <span className="flex items-center gap-2">
                       <span className="h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
                       {t("common.loading")}
                     </span>
-                  ) : isBlocked ? "Account Locked" : isLogin ? t("auth.signin") : t("auth.signup")}
+                  ) : isLogin ? t("auth.signin") : t("auth.signup")}
                 </Button>
               </form>
 
@@ -1139,7 +1205,7 @@ const Login = () => {
                           </svg>
                         </span>
                       )}
-                      <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-primary" : "text-muted-foreground"}`} />
+                      <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-chakra" : "text-muted-foreground"}`} />
                       <span className="text-xs font-medium">
                         {bioFingerprintRegistered ? "Fingerprint" : "Add Fingerprint"}
                       </span>
@@ -1166,7 +1232,7 @@ const Login = () => {
                           </svg>
                         </span>
                       )}
-                      <ScanFace className={`h-6 w-6 ${bioFaceRegistered ? "text-primary" : "text-muted-foreground"}`} />
+                      <ScanFace className={`h-6 w-6 ${bioFaceRegistered ? "text-chakra" : "text-muted-foreground"}`} />
                       <span className="text-xs font-medium">
                         {bioFaceRegistered ? "Face Login" : "Add Face ID"}
                       </span>
@@ -1197,9 +1263,9 @@ const Login = () => {
                           </svg>
                         </span>
                       )}
-                      <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-green-600" : "text-primary"}`} />
+                      <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-green-600" : "text-chakra"}`} />
                       <span className="text-xs font-medium">
-                        {bioFingerprintRegistered ? "Fingerprint ✓" : "Register Fingerprint"}
+                        {bioFingerprintRegistered ? "Fingerprint registered" : "Register Fingerprint"}
                       </span>
                     </Button>
                     <Button
@@ -1222,7 +1288,7 @@ const Login = () => {
                       )}
                       <ScanFace className={`h-6 w-6 ${bioFaceRegistered ? "text-green-600" : "text-muted-foreground"}`} />
                       <span className="text-xs font-medium">
-                        {bioFaceRegistered ? "Face ID ✓" : "Register Face ID"}
+                        {bioFaceRegistered ? "Face ID registered" : "Register Face ID"}
                       </span>
                     </Button>
                   </div>
@@ -1230,7 +1296,7 @@ const Login = () => {
               )}
 
               <div className="mt-5 text-center">
-                <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-sm text-primary hover:underline">
+                <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-sm text-chakra hover:underline">
                   {isLogin ? t("auth.no_account") : t("auth.have_account")}
                 </button>
               </div>

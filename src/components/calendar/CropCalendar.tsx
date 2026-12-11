@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { getCalendarByCrop, getCalendarBySeason, cropCalendarData } from "@/data/cropCalendar";
+import { getCalendarEntries, saveCalendarEntries, type StoredCalendarEntry } from "@/lib/phase1-storage";
 
 interface CropEntry {
   id: string;
@@ -43,8 +44,44 @@ interface Reminder {
   completed: boolean;
 }
 
+// Entries live in phase1 storage: this panel used to keep them in component
+// state only, so every crop entry a farmer added was gone on the next visit.
+const toStoredEntries = (entries: CropEntry[]): StoredCalendarEntry[] =>
+  entries.map((entry) => ({
+    id: entry.id,
+    cropType: entry.cropType,
+    plantingDate: entry.plantingDate.toISOString(),
+    harvestDate: entry.harvestDate ? entry.harvestDate.toISOString() : undefined,
+    stage: entry.stage,
+    notes: entry.notes,
+    reminders: entry.reminders.map((reminder) => ({
+      id: reminder.id,
+      date: reminder.date.toISOString(),
+      task: reminder.task,
+      priority: reminder.priority,
+      completed: reminder.completed,
+    })),
+  }));
+
+const fromStoredEntries = (rows: StoredCalendarEntry[]): CropEntry[] =>
+  rows.map((row) => ({
+    id: row.id,
+    cropType: row.cropType,
+    plantingDate: new Date(row.plantingDate),
+    harvestDate: row.harvestDate ? new Date(row.harvestDate) : undefined,
+    stage: row.stage,
+    notes: row.notes,
+    reminders: row.reminders.map((reminder) => ({
+      id: reminder.id,
+      date: new Date(reminder.date),
+      task: reminder.task,
+      priority: reminder.priority,
+      completed: reminder.completed,
+    })),
+  }));
+
 export const CropCalendar = () => {
-  const [entries, setEntries] = useState<CropEntry[]>([]);
+  const [entries, setEntries] = useState<CropEntry[]>(() => fromStoredEntries(getCalendarEntries()));
   const [showCreateEntry, setShowCreateEntry] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<CropEntry | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -81,50 +118,6 @@ export const CropCalendar = () => {
     { value: "post-harvest", label: "Post-Harvest" }
   ];
 
-  const mockEntries: CropEntry[] = [
-    {
-      id: "1",
-      cropType: "Wheat",
-      plantingDate: new Date(2024, 0, 15),
-      harvestDate: new Date(2024, 3, 20),
-      stage: "vegetative",
-      notes: "HD-2967 variety planted in Field A",
-      reminders: [
-        {
-          id: "r1",
-          date: new Date(2024, 1, 1),
-          task: "First irrigation",
-          priority: "high",
-          completed: false
-        },
-        {
-          id: "r2", 
-          date: new Date(2024, 1, 15),
-          task: "Apply nitrogen fertilizer",
-          priority: "medium",
-          completed: false
-        }
-      ]
-    },
-    {
-      id: "2",
-      cropType: "Tomato",
-      plantingDate: new Date(2024, 0, 10),
-      harvestDate: new Date(2024, 2, 25),
-      stage: "flowering",
-      notes: "Hybrid variety in greenhouse",
-      reminders: [
-        {
-          id: "r3",
-          date: new Date(2024, 1, 5),
-          task: "Pruning and staking",
-          priority: "medium",
-          completed: true
-        }
-      ]
-    }
-  ];
-
   const handleCreateEntry = () => {
     if (!newEntry.cropType || !newEntry.stage) return;
 
@@ -141,7 +134,7 @@ export const CropCalendar = () => {
       }))
     };
 
-    setEntries(prev => [entry, ...prev]);
+    persistEntries([entry, ...entries]);
     setNewEntry({
       cropType: "",
       plantingDate: new Date(),
@@ -151,6 +144,30 @@ export const CropCalendar = () => {
       reminders: []
     });
     setShowCreateEntry(false);
+  };
+
+  const persistEntries = (next: CropEntry[]) => {
+    setEntries(next);
+    saveCalendarEntries(toStoredEntries(next));
+  };
+
+  const completeReminder = (entryId: string, reminderId: string) => {
+    persistEntries(
+      entries.map((entry) =>
+        entry.id === entryId
+          ? {
+              ...entry,
+              reminders: entry.reminders.map((reminder) =>
+                reminder.id === reminderId ? { ...reminder, completed: true } : reminder
+              ),
+            }
+          : entry
+      )
+    );
+  };
+
+  const deleteEntry = (entryId: string) => {
+    persistEntries(entries.filter((entry) => entry.id !== entryId));
   };
 
   const getStageColor = (stage: string) => {
@@ -182,7 +199,7 @@ export const CropCalendar = () => {
     const today = new Date();
     const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
     
-    const allReminders = [...mockEntries, ...entries].flatMap(entry =>
+    const allReminders = entries.flatMap(entry =>
       entry.reminders.map(reminder => ({
         ...reminder,
         cropType: entry.cropType,
@@ -199,7 +216,7 @@ export const CropCalendar = () => {
       .sort((a, b) => a.date.getTime() - b.date.getTime());
   };
 
-  const allEntries = [...mockEntries, ...entries];
+  const allEntries = entries;
   const upcomingReminders = getUpcomingReminders();
 
   return (
@@ -254,7 +271,12 @@ export const CropCalendar = () => {
                     <Badge className={getPriorityColor(reminder.priority)}>
                       {reminder.priority}
                     </Badge>
-                    <Button variant="ghost" size="sm">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Mark ${reminder.task} as done`}
+                      onClick={() => completeReminder(reminder.entryId, reminder.id)}
+                    >
                       <CheckCircle className="h-4 w-4" />
                     </Button>
                   </div>
@@ -431,7 +453,12 @@ export const CropCalendar = () => {
                   <Button variant="ghost" size="sm">
                     <Edit className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="sm">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Delete the ${entry.cropType} entry`}
+                    onClick={() => deleteEntry(entry.id)}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

@@ -35,7 +35,7 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "smart-crop-calendar",
       title: "Smart Crop Calendar",
-      description: "Soil health + NDVI imagery linked to dynamic sowing schedules",
+      description: "Sowing windows from the crop calendar, with the soil data the app holds",
       component: <SmartCropCalendar />,
       badge: "SATELLITE",
       icon: <Calendar className="h-5 w-5" />
@@ -43,7 +43,7 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "disease-scanner",
       title: "AI Crop Disease Scanner",
-      description: "95%+ accurate disease detection using computer vision AI",
+      description: "Describe the symptoms and get a diagnosis, with the confidence the model reports",
       component: <AICropDiseaseScanner />,
       badge: "AI POWERED",
       icon: <Brain className="h-5 w-5" />
@@ -51,7 +51,7 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "irrigation-calculator",
       title: "Smart Irrigation Calculator",
-      description: "Weather-based irrigation optimization with 40% water savings",
+      description: "Irrigation advice from the weather the app can read, with no savings claim",
       component: <SmartIrrigationCalculator />,
       badge: "SMART",
       icon: <Zap className="h-5 w-5" />
@@ -67,15 +67,15 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "rotation-optimizer",
       title: "Crop Rotation Optimizer",
-      description: "AI-powered crop planning for maximum yield and soil health",
+      description: "A rotation plan built from crop family and season, with no yield promises",
       component: <CropRotationOptimizer />,
       badge: "OPTIMIZER",
       icon: <TrendingUp className="h-5 w-5" />
     },
     {
       id: "price-predictor",
-      title: "Market Price Predictor",
-      description: "ML algorithms predict crop prices up to 90 days ahead",
+      title: "Mandi Prices",
+      description: "Recorded AGMARKNET prices market by market, with no forecast attached",
       component: <MarketPricePredictor />,
       badge: "PREDICTIVE",
       icon: <Star className="h-5 w-5" />
@@ -83,7 +83,7 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "carbon-calculator",
       title: "Carbon Footprint Calculator",
-      description: "Calculate emissions, earn carbon credits, optimize sustainability",
+      description: "Estimate emissions from your inputs, with the factors shown",
       component: <CarbonFootprintCalculator />,
       badge: "SUSTAINABLE",
       icon: <Award className="h-5 w-5" />
@@ -91,7 +91,7 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "collaboration-hub",
       title: "Farmer Collaboration Hub",
-      description: "Connect with 100K+ farmers, share knowledge, get expert help",
+      description: "Share questions and answers with other farmers, and reach an expert",
       component: <FarmerCollaborationHub />,
       badge: "COMMUNITY",
       icon: <Rocket className="h-5 w-5" />
@@ -119,7 +119,7 @@ export const AdvancedFeaturesShowcase = () => {
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-2xl md:text-3xl lg:text-4xl flex items-center justify-center gap-3">
-            <Rocket className="h-8 w-8 text-primary" />
+            <Rocket className="h-8 w-8 text-chakra" />
             Revolutionary Farming Features
           </CardTitle>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
@@ -184,34 +184,6 @@ export const AdvancedFeaturesShowcase = () => {
         ))}
       </Tabs>
 
-      {/* Why Choose Us */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-center text-xl">
-            Why This App is #1 Choice for Modern Farmers
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { icon: "🏆", title: "Industry Leader", desc: "Most advanced farming technology available" },
-              { icon: "🎯", title: "95%+ Accuracy", desc: "AI models with proven field results" },
-              { icon: "🌍", title: "Global Scale", desc: "Used by 1M+ farmers worldwide" },
-              { icon: "💰", title: "ROI Guarantee", desc: "Average 35% increase in farm profits" },
-              { icon: "⚡", title: "Real-time AI", desc: "Instant analysis and recommendations" },
-              { icon: "🔒", title: "Data Security", desc: "Enterprise-grade privacy protection" },
-              { icon: "📱", title: "Offline Mode", desc: "Works without internet connectivity" },
-              { icon: "🤝", title: "Expert Support", desc: "24/7 agricultural expert assistance" }
-            ].map((benefit, index) => (
-              <div key={index} className="text-center p-4 border rounded-lg hover:shadow-md transition-shadow">
-                <div className="text-3xl mb-2">{benefit.icon}</div>
-                <h3 className="font-semibold mb-1">{benefit.title}</h3>
-                <p className="text-sm text-muted-foreground">{benefit.desc}</p>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 };

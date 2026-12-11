@@ -167,7 +167,7 @@ export const FieldHistoryTimeline = ({ fields, selectedField }: FieldHistoryTime
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-2">
               <CardTitle className="flex items-center gap-2 text-2xl">
-                <History className="h-6 w-6 text-primary" />
+                <History className="h-6 w-6 text-chakra" />
                 Field History Timeline
               </CardTitle>
               <CardDescription className="max-w-2xl text-sm md:text-base">
@@ -388,7 +388,7 @@ export const FieldHistoryTimeline = ({ fields, selectedField }: FieldHistoryTime
                   <div key={entry.id} className="relative pl-10">
                     {!isLast && <div className="absolute left-[18px] top-10 h-[calc(100%-1.25rem)] w-px bg-border" />}
                     <div className="absolute left-0 top-1 flex h-9 w-9 items-center justify-center rounded-full border bg-background">
-                      <Icon className="h-4 w-4 text-primary" />
+                      <Icon className="h-4 w-4 text-chakra" />
                     </div>
                     <div className="rounded-xl border p-4 shadow-sm">
                       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">

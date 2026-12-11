@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LocationSelector } from "@/components/ui/location-selector";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchWeatherByCity } from "@/lib/openMeteo";
 import { 
   CloudSun, 
   MapPin, 
@@ -71,8 +71,8 @@ const getFarmCondition = (temp: number, humidity: number, wind: number, conditio
   const condLower = condition.toLowerCase();
   if (condLower.includes("thunder") || wind > 40) return { label: "poor", color: "text-destructive", bg: "bg-destructive/10" };
   if (condLower.includes("rain") || condLower.includes("snow") || humidity > 90) return { label: "moderate", color: "text-harvest", bg: "bg-harvest/10" };
-  if (temp > 10 && temp < 40 && humidity > 30 && humidity < 80) return { label: "optimal", color: "text-primary", bg: "bg-primary/10" };
-  return { label: "good", color: "text-primary", bg: "bg-primary/10" };
+  if (temp > 10 && temp < 40 && humidity > 30 && humidity < 80) return { label: "optimal", color: "text-chakra", bg: "bg-primary/10" };
+  return { label: "good", color: "text-chakra", bg: "bg-primary/10" };
 };
 
 const getMostCommon = (arr: string[]): string => {
@@ -98,6 +98,7 @@ const Weather = () => {
   const [forecast, setForecast] = useState<ForecastDay[]>([]);
   const [alerts, setAlerts] = useState<{ title: string; description: string; severity: string }[]>([]);
   const [loading, setLoading] = useState(false);
+  const [weatherError, setWeatherError] = useState<string | null>(null);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
 
   useEffect(() => {
@@ -108,59 +109,36 @@ const Weather = () => {
 
   const fetchWeatherData = async (city: string) => {
     if (!city) return;
+    setWeatherError(null);
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("weather", { body: { city } });
-      if (error) throw new Error("Weather fetch failed");
-      if (!data?.current) throw new Error("Location not found");
+      const data = await fetchWeatherByCity(city);
       const cur = data.current;
-      const fore = data.forecast;
 
       setCurrentWeather({
-        temp: Math.round(cur.main.temp),
-        feelsLike: Math.round(cur.main.feels_like),
-        humidity: cur.main.humidity,
-        wind: Math.round(cur.wind.speed * 3.6),
-        visibility: cur.visibility ? parseFloat((cur.visibility / 1000).toFixed(1)) : 10,
-        pressure: cur.main.pressure,
-        condition: cur.weather[0].main,
-        description: cur.weather[0].description,
-        icon: cur.weather[0].icon,
-        location: `${cur.name}, ${cur.sys.country}`,
+        temp: cur.temp,
+        feelsLike: cur.feelsLike,
+        humidity: cur.humidity,
+        wind: cur.wind,
+        visibility: cur.visibility,
+        pressure: cur.pressure,
+        condition: cur.condition,
+        description: cur.description,
+        icon: "",
+        location: cur.location,
       });
 
-      const dailyMap = new Map<string, { temps: number[]; conditions: string[]; descriptions: string[]; rain: number; winds: number[]; humidities: number[] }>();
-      for (const item of fore.list) {
-        const date = item.dt_txt.split(" ")[0];
-        if (!dailyMap.has(date)) {
-          dailyMap.set(date, { temps: [], conditions: [], descriptions: [], rain: 0, winds: [], humidities: [] });
-        }
-        const day = dailyMap.get(date)!;
-        day.temps.push(item.main.temp);
-        day.conditions.push(item.weather[0].main);
-        day.descriptions.push(item.weather[0].description);
-        day.rain += (item.rain?.["3h"] || 0);
-        day.winds.push(item.wind.speed * 3.6);
-        day.humidities.push(item.main.humidity);
-      }
-
-      const forecastDays: ForecastDay[] = [];
-      let i = 0;
-      for (const [date, data] of dailyMap) {
-        const d = new Date(date);
-        forecastDays.push({
-          date,
-          dayName: i === 0 ? t('calendar.today') : d.toLocaleDateString("en-IN", { weekday: "short" }),
-          tempMax: Math.round(Math.max(...data.temps)),
-          tempMin: Math.round(Math.min(...data.temps)),
-          condition: getMostCommon(data.conditions),
-          description: getMostCommon(data.descriptions),
-          rain: Math.round(data.rain),
-          wind: Math.round(data.winds.reduce((a, b) => a + b, 0) / data.winds.length),
-          humidity: Math.round(data.humidities.reduce((a, b) => a + b, 0) / data.humidities.length),
-        });
-        i++;
-      }
+      const forecastDays: ForecastDay[] = data.days.map((day, i) => ({
+        date: day.date,
+        dayName: i === 0 ? t('calendar.today') : new Date(day.date).toLocaleDateString("en-IN", { weekday: "short" }),
+        tempMax: day.tempMax,
+        tempMin: day.tempMin,
+        condition: day.condition,
+        description: day.description,
+        rain: day.rain,
+        wind: day.wind,
+        humidity: day.humidity,
+      }));
       setForecast(forecastDays);
 
       // Smart alerts from real data
@@ -186,43 +164,15 @@ const Weather = () => {
       }
       setAlerts(smartAlerts);
     } catch (err) {
-      console.warn("Weather fetch failed, loading mock weather data fallback:", err);
-      // Mock weather data fallback
-      setCurrentWeather({
-        temp: 32,
-        feelsLike: 35,
-        humidity: 65,
-        wind: 12,
-        visibility: 10,
-        pressure: 1008,
-        condition: "Clouds",
-        description: "scattered clouds",
-        icon: "03d",
-        location: `${city}, IN`,
-      });
-
-      const today = new Date();
-      const mockForecast: ForecastDay[] = Array.from({ length: 5 }).map((_, idx) => {
-        const d = new Date();
-        d.setDate(today.getDate() + idx);
-        return {
-          date: d.toISOString().split("T")[0],
-          dayName: idx === 0 ? t('calendar.today') : d.toLocaleDateString("en-IN", { weekday: "short" }),
-          tempMax: 34 - idx,
-          tempMin: 24 - idx,
-          condition: idx % 2 === 0 ? "Clouds" : "Clear",
-          description: idx % 2 === 0 ? "partly cloudy" : "sunny clear sky",
-          rain: idx === 2 ? 8 : 0,
-          wind: 10 + idx,
-          humidity: 60 + idx * 2,
-        };
-      });
-      setForecast(mockForecast);
-
-      setAlerts([
-        { title: "Optimal Spraying Conditions (Today)", description: "Low wind (12 km/h), no rain — ideal for pesticide/fertilizer application.", severity: "low" },
-        { title: "Light Rain Expected in 2 Days", description: "8mm rainfall expected. Plan irrigation accordingly.", severity: "medium" }
-      ]);
+      console.error("Weather fetch failed:", err);
+      setCurrentWeather(null);
+      setForecast([]);
+      setAlerts([]);
+      setWeatherError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Could not load live weather for this place."
+      );
     }
     setLoading(false);
   };
@@ -254,7 +204,6 @@ const Weather = () => {
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       <Sidebar 
         isOpen={sidebarOpen}
@@ -262,12 +211,12 @@ const Weather = () => {
         userRole={user.role}
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6 animate-fade-in">
           {/* Page Header */}
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h2 className="text-3xl font-bold text-foreground">{t('weather.title')}</h2>
+              <h1 className="text-3xl font-bold text-foreground">{t('weather.title')}</h1>
               <p className="text-muted-foreground flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
                 {currentWeather?.location || location} • {t('weather.subtitle')}
@@ -298,8 +247,24 @@ const Weather = () => {
 
           {loading && !currentWeather && (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <Loader2 className="h-8 w-8 animate-spin text-chakra" />
             </div>
+          )}
+
+          {weatherError && !loading && (
+            <Card className="border-destructive/40">
+              <CardContent className="py-10 text-center space-y-3">
+                <CloudRain className="h-10 w-10 mx-auto text-muted-foreground opacity-60" />
+                <p className="font-medium">Live weather is unavailable right now</p>
+                <p className="text-sm text-muted-foreground">{weatherError}</p>
+                <p className="text-sm text-muted-foreground">
+                  No forecast is shown because a made-up one could lead you to spray or irrigate at the wrong time.
+                </p>
+                <Button variant="outline" onClick={() => fetchWeatherData(location)}>
+                  <RefreshCw className="h-4 w-4 mr-2" />Try again
+                </Button>
+              </CardContent>
+            </Card>
           )}
 
           {currentWeather && (
@@ -316,7 +281,7 @@ const Weather = () => {
                     <CardContent>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                         <div className="text-center p-4 bg-primary/10 rounded-lg transition-all hover:scale-105">
-                          <div className="text-3xl font-bold text-primary">{currentWeather.temp}°C</div>
+                          <div className="text-3xl font-bold text-foreground">{currentWeather.temp}°C</div>
                           <div className="text-xs text-muted-foreground capitalize">{currentWeather.description}</div>
                           <div className="text-xs text-muted-foreground mt-1">{t('weather.feels_like')} {currentWeather.feelsLike}°C</div>
                         </div>
@@ -325,13 +290,13 @@ const Weather = () => {
                           <div className="text-sm text-muted-foreground">{t('weather.farm_conditions')}</div>
                         </div>
                         <div className="text-center p-4 bg-primary/10 rounded-lg transition-all hover:scale-105">
-                          <Droplets className="h-5 w-5 text-primary mx-auto mb-1" />
-                          <div className="text-2xl font-bold text-primary">{currentWeather.humidity}%</div>
+                          <Droplets className="h-5 w-5 text-chakra mx-auto mb-1" />
+                          <div className="text-2xl font-bold text-foreground">{currentWeather.humidity}%</div>
                           <div className="text-sm text-muted-foreground">{t('weather.humidity')}</div>
                         </div>
                         <div className="text-center p-4 bg-accent/10 rounded-lg transition-all hover:scale-105">
-                          <Wind className="h-5 w-5 text-accent mx-auto mb-1" />
-                          <div className="text-2xl font-bold text-accent">{currentWeather.wind} km/h</div>
+                          <Wind className="h-5 w-5 text-chakra mx-auto mb-1" />
+                          <div className="text-2xl font-bold text-foreground">{currentWeather.wind} km/h</div>
                           <div className="text-sm text-muted-foreground">{t('weather.wind')}</div>
                         </div>
                       </div>
@@ -353,7 +318,7 @@ const Weather = () => {
                   <Card className="tricolor-card">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Thermometer className="h-5 w-5 text-accent" />
+                        <Thermometer className="h-5 w-5 text-chakra" />
                         {t('weather.alerts')}
                       </CardTitle>
                     </CardHeader>
@@ -383,7 +348,7 @@ const Weather = () => {
               <Card className="tricolor-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-primary" />
+                    <TrendingUp className="h-5 w-5 text-chakra" />
                     {t('weather.detailed_forecast')}
                   </CardTitle>
                 </CardHeader>
@@ -412,7 +377,7 @@ const Weather = () => {
                         </div>
                         <div className="flex items-center gap-6 text-sm">
                           <div className="flex items-center gap-1">
-                            <Droplets className="h-4 w-4 text-primary" />
+                            <Droplets className="h-4 w-4 text-chakra" />
                             <span>{day.rain}mm</span>
                           </div>
                           <div className="flex items-center gap-1">

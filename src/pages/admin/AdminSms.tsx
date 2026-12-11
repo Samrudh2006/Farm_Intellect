@@ -404,18 +404,18 @@ const AdminSms = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header user={{ name: user.name, role: user.role }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} notificationCount={0} />
+      <Header user={{ name: user.name, role: user.role }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole={user.role} />
-      <main className="space-y-6 p-4 sm:p-6 md:ml-64">
+      <main id="main-content" tabIndex={-1} className="space-y-6 p-4 sm:p-6 md:ml-64">
         <div className="flex flex-wrap items-center gap-2">
-          <MessageSquare className="h-6 w-6 text-primary" />
+          <MessageSquare className="h-6 w-6 text-chakra" />
           <h1 className="text-2xl font-bold">SMS Alerts + Field Operations</h1>
           <Badge variant="outline">Sevak workflows are inside Admin (default)</Badge>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Card><CardContent className="flex items-center gap-3 p-4">
-            <Users className="h-8 w-8 text-primary" />
+            <Users className="h-8 w-8 text-chakra" />
             <div><div className="text-2xl font-bold">{subs.length}</div><div className="text-xs text-muted-foreground">Total subscribers</div></div>
           </CardContent></Card>
           <Card><CardContent className="flex items-center gap-3 p-4">

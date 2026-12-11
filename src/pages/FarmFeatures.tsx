@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Bell, Brain, Cloud, Languages, LocateFixed, MapPinned, ShieldAlert, Stethoscope, Waves } from "lucide-react";
-import { AshokaChakra } from "@/components/ui/ashoka-chakra";
 import { WeatherMarketAPI } from "@/components/features/WeatherMarketAPI";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
@@ -55,15 +54,12 @@ const FarmFeatures = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header user={{ name: user.name, role: "farmer" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} notificationCount={3} />
+      <Header user={{ name: user.name, role: "farmer" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="farmer" />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           <div className="text-center mb-8">
-            <div className="flex justify-center mb-3">
-              <AshokaChakra size={40} />
-            </div>
             <h1 className="text-4xl font-bold text-gradient-tricolor">Smart Farm Features 🌾</h1>
             <p className="text-muted-foreground text-lg mt-2">Remaining roadmap capabilities are now grouped into one farmer-ready launchpad.</p>
           </div>
@@ -83,7 +79,7 @@ const FarmFeatures = () => {
                 <Card className="tricolor-card">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-gradient-tricolor">
-                      <feature.icon className="h-6 w-6 text-primary" />
+                      <feature.icon className="h-6 w-6 text-chakra" />
                       {feature.title}
                     </CardTitle>
                     <p className="text-muted-foreground">{feature.description}</p>
@@ -101,7 +97,7 @@ const FarmFeatures = () => {
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <div className="p-3 rounded-full bg-primary/10 glow-green">
-                  <LocateFixed className="h-8 w-8 text-primary" />
+                  <LocateFixed className="h-8 w-8 text-chakra" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-foreground">Farmer capability layer is live</h3>

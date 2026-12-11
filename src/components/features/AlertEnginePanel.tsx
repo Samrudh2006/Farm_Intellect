@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { AlertTriangle, BellRing, Bug, CalendarClock, Droplets, LineChart, RotateCcw, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +23,8 @@ interface GeneratedAlert {
   priority: "low" | "medium" | "high";
   category: "pest" | "weather" | "market" | "irrigation" | "booking";
   action: string;
+  /** Where the action button takes the farmer. Each alert names its own page. */
+  route: string;
 }
 
 const categoryMeta = {
@@ -33,6 +36,7 @@ const categoryMeta = {
 };
 
 export const AlertEnginePanel = () => {
+  const navigate = useNavigate();
   const [refreshTick, setRefreshTick] = useState(0);
 
   void refreshTick;
@@ -55,6 +59,7 @@ export const AlertEnginePanel = () => {
           priority: dueReminder.priority === "high" ? "high" : "medium",
           category: "irrigation",
           action: "Open crop planner",
+          route: "/farmer/calendar",
         });
       }
     });
@@ -68,22 +73,27 @@ export const AlertEnginePanel = () => {
         priority: "high",
         category: stressedField.type === "weather" ? "weather" : "pest",
         action: "Review field timeline",
+        route: "/farmer/field-map",
       });
     }
 
-    const marketPrices = getMandiPricesByMarket(geo.preferredMarket);
-    const cropMarket = marketPrices.find((entry) => entry.commodity.toLowerCase().includes(geo.primaryCrop.toLowerCase()));
-    const cropReference = getMandiPricesByCommodity(geo.primaryCrop);
+    const marketPrices = geo.preferredMarket ? getMandiPricesByMarket(geo.preferredMarket) : [];
+    const cropMarket = geo.primaryCrop
+      ? marketPrices.find((entry) => entry.commodity.toLowerCase().includes(geo.primaryCrop.toLowerCase()))
+      : undefined;
+    const cropReference = geo.primaryCrop ? getMandiPricesByCommodity(geo.primaryCrop) : undefined;
     const marketPrice = cropMarket?.price.modalPrice;
     const msp = cropReference?.mspPrice;
     if (marketPrice && msp && marketPrice < msp) {
+      const recorded = cropMarket?.price.date;
       generated.push({
         id: `market-${geo.preferredMarket}-${geo.primaryCrop}`,
-        title: `Market drop for ${geo.primaryCrop}`,
-        message: `${geo.preferredMarket} mandi is trading around ₹${marketPrice}/quintal, below the MSP of ₹${msp}.`,
-        priority: "high",
+        title: `${geo.primaryCrop} traded below MSP in the ${recorded ?? "stored"} price record`,
+        message: `In the ${recorded ?? "stored"} price record, ${geo.preferredMarket} mandi traded around ₹${marketPrice}/quintal, below the MSP of ₹${msp}. This is the stored figure, not today's rate - check the current mandi price before selling.`,
+        priority: "medium",
         category: "market",
         action: "Review mandi strategy",
+        route: "/farmer/merchants",
       });
     }
 
@@ -96,6 +106,7 @@ export const AlertEnginePanel = () => {
         priority: "medium",
         category: "booking",
         action: "View booking workflow",
+        route: "/farmer/dashboard",
       });
     }
 
@@ -108,7 +119,7 @@ export const AlertEnginePanel = () => {
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <BellRing className="h-5 w-5 text-primary" />
+              <BellRing className="h-5 w-5 text-chakra" />
               Smart alert engine
             </CardTitle>
             <CardDescription>
@@ -132,7 +143,7 @@ export const AlertEnginePanel = () => {
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Icon className="h-4 w-4 text-primary" />
+                    <Icon className="h-4 w-4 text-chakra" />
                     <h3 className="font-semibold">{alert.title}</h3>
                     <Badge variant={meta.color}>{alert.category}</Badge>
                     <Badge variant={alert.priority === "high" ? "destructive" : alert.priority === "medium" ? "secondary" : "outline"}>{alert.priority}</Badge>
@@ -140,7 +151,7 @@ export const AlertEnginePanel = () => {
                   <p className="text-sm text-muted-foreground">{alert.message}</p>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline">{alert.action}</Button>
+                  <Button size="sm" variant="outline" onClick={() => navigate(alert.route)}>{alert.action}</Button>
                   <Button size="sm" variant="ghost" onClick={() => { dismissAlert(alert.id); setRefreshTick((value) => value + 1); }}>
                     Dismiss
                   </Button>
@@ -150,7 +161,7 @@ export const AlertEnginePanel = () => {
           );
         }) : (
           <div className="rounded-xl border border-dashed p-8 text-center">
-            <ShieldCheck className="mx-auto h-10 w-10 text-primary" />
+            <ShieldCheck className="mx-auto h-10 w-10 text-chakra" />
             <h3 className="mt-4 text-lg font-semibold">No critical alerts right now</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Your current plans, market context, field history, and consultations do not require immediate action.

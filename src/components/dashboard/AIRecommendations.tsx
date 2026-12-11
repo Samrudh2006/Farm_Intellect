@@ -1,122 +1,122 @@
-import { Brain, Droplets, Bug, Zap, Calendar } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Brain, CalendarDays, Droplets, Loader2, Sprout, Wheat } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/contexts/AuthContext";
+import { hasSupabaseEnv, supabase } from "@/integrations/supabase/client";
+import { daysToHarvest, formatArea, formatStoredDate, type CropPlanRow } from "@/lib/cropPlan";
 
-interface Recommendation {
-  id: string;
-  type: "irrigation" | "fertilizer" | "pest" | "planting";
-  priority: "high" | "medium" | "low";
-  title: string;
-  description: string;
-  action: string;
-  dueDate?: string;
-  confidence: number;
-}
-
-const mockRecommendations: Recommendation[] = [
-  {
-    id: "1",
-    type: "irrigation",
-    priority: "high",
-    title: "Increase Irrigation",
-    description: "Soil moisture levels are below optimal for wheat growth. Recommend increasing irrigation by 15%.",
-    action: "Apply 2.5L per square meter",
-    dueDate: "Next 2 days",
-    confidence: 92
-  },
-  {
-    id: "2", 
-    type: "fertilizer",
-    priority: "medium",
-    title: "Nitrogen Boost",
-    description: "Corn crops would benefit from additional nitrogen during vegetative stage.",
-    action: "Apply 45kg N/hectare",
-    dueDate: "Within 1 week",
-    confidence: 87
-  },
-  {
-    id: "3",
-    type: "pest",
-    priority: "high", 
-    title: "Monitor for Aphids",
-    description: "Weather conditions favor aphid development. Implement preventive measures.",
-    action: "Scout fields daily",
-    dueDate: "Immediate",
-    confidence: 78
-  }
-];
-
-const typeIcons = {
-  irrigation: Droplets,
-  fertilizer: Zap,
-  pest: Bug,
-  planting: Calendar,
-};
-
-const typeColors = {
-  irrigation: "text-water",
-  fertilizer: "text-harvest",
-  pest: "text-destructive",
-  planting: "text-primary",
-};
-
-const priorityColors = {
-  high: "destructive",
-  medium: "secondary",
-  low: "outline",
-};
-
+/**
+ * The dashboard's Insights tab. It used to list three invented recommendations
+ * with invented confidence scores; it now lists the crops the farmer actually
+ * recorded, with the dates they recorded. Advice for a crop comes from the
+ * Advisory Center, which only ever stores an answer a model produced.
+ */
 export const AIRecommendations = () => {
+  const { user: authUser } = useAuth();
+  const navigate = useNavigate();
+  const [crops, setCrops] = useState<CropPlanRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!authUser?.id || !hasSupabaseEnv) {
+      setCrops([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    const { data, error: readError } = await supabase
+      .from("crop_plans")
+      .select("id, crop_name, season, sowing_date, expected_harvest, area_acres, status, notes")
+      .eq("user_id", authUser.id)
+      .order("created_at", { ascending: false });
+
+    if (readError) {
+      setCrops([]);
+      setError(`Could not read your crop records: ${readError.message}`);
+    } else {
+      setCrops((data ?? []) as CropPlanRow[]);
+    }
+    setLoading(false);
+  }, [authUser?.id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Brain className="h-5 w-5 text-primary" />
-          AI Recommendations
+          <Brain className="h-5 w-5 text-chakra" />
+          Your crop records
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {mockRecommendations.map((rec) => {
-          const TypeIcon = typeIcons[rec.type];
-          
-          return (
-            <div key={rec.id} className="space-y-3 p-4 rounded-lg border border-border bg-card/50">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <TypeIcon className={`h-5 w-5 ${typeColors[rec.type]}`} />
-                  <div>
-                    <h4 className="font-medium">{rec.title}</h4>
-                    <p className="text-sm text-muted-foreground">{rec.description}</p>
+        {loading && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Reading your crops...
+          </p>
+        )}
+
+        {!loading && error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
+        {!loading && !error && crops.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            No crop records yet. Add a crop and its season, area and dates appear here.
+          </p>
+        )}
+
+        {!loading &&
+          !error &&
+          crops.map((crop) => {
+            const harvestIn = daysToHarvest(crop.expected_harvest);
+            return (
+              <div key={crop.id} className="space-y-3 p-4 rounded-lg border border-border bg-card/50">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <Wheat className="h-5 w-5 text-chakra" />
+                    <div>
+                      <h4 className="font-medium">{crop.crop_name}</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {[crop.season, formatArea(crop.area_acres)].filter(Boolean).join(" - ")}
+                      </p>
+                    </div>
                   </div>
+                  {crop.status && <Badge variant="outline">{crop.status}</Badge>}
                 </div>
-                <div className="flex flex-col items-end gap-2">
-                  <Badge variant={priorityColors[rec.priority] as any}>
-                    {rec.priority} priority
-                  </Badge>
-                  <div className="text-xs text-muted-foreground">
-                    {rec.confidence}% confidence
-                  </div>
+
+                <div className="flex flex-wrap items-center gap-4 pt-2 border-t text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Sprout className="h-3 w-3" />
+                    Sown {formatStoredDate(crop.sowing_date) ?? "not recorded"}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <CalendarDays className="h-3 w-3" />
+                    Harvest {formatStoredDate(crop.expected_harvest) ?? "not recorded"}
+                    {harvestIn !== null ? ` (${harvestIn} days)` : ""}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Droplets className="h-3 w-3" />
+                    {crop.notes ? crop.notes : "No notes"}
+                  </span>
                 </div>
               </div>
-              
-              <div className="flex items-center justify-between pt-2 border-t">
-                <div>
-                  <div className="font-medium text-sm">{rec.action}</div>
-                  {rec.dueDate && (
-                    <div className="text-xs text-muted-foreground">Due: {rec.dueDate}</div>
-                  )}
-                </div>
-                <Button size="sm" variant={rec.priority === "high" ? "default" : "outline"}>
-                  Apply
-                </Button>
-              </div>
-            </div>
-          );
-        })}
-        
-        <Button variant="outline" className="w-full">
-          View All Recommendations
+            );
+          })}
+
+        <Button variant="outline" className="w-full" onClick={() => navigate("/farmer/crops")}>
+          Open crop records
         </Button>
       </CardContent>
     </Card>

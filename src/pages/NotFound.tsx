@@ -10,6 +10,13 @@ const NotFound = () => {
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", currentLocation.pathname);
+    // Without this the tab and the screen reader keep the last page's title, so a
+    // missing page announces itself as whatever the visitor came from.
+    const previousTitle = document.title;
+    document.title = "Page not found — Farm Intellect";
+    return () => {
+      document.title = previousTitle;
+    };
   }, [currentLocation.pathname]);
 
   return (
@@ -21,8 +28,8 @@ const NotFound = () => {
             <div className="flex justify-center mb-4">
               <AshokaChakra size={64} />
             </div>
-            <h1 className="text-8xl font-bold text-gradient-tricolor mb-2">404</h1>
-            <h2 className="text-2xl font-semibold text-foreground mb-2">Page Not Found</h2>
+            <div aria-hidden="true" className="text-8xl font-bold text-gradient-tricolor mb-2">404</div>
+            <h1 className="text-2xl font-semibold text-foreground mb-2">Page Not Found</h1>
             <p className="text-muted-foreground mb-6">
               The page you're looking for doesn't exist or has been moved.
             </p>
@@ -35,7 +42,7 @@ const NotFound = () => {
                 Back to Home
               </Link>
             </Button>
-            <Button variant="outline" asChild className="w-full border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+            <Button variant="outline" asChild className="w-full border-accent text-chakra hover:bg-accent hover:text-accent-foreground">
               <Link to="/dashboard">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Go to Dashboard

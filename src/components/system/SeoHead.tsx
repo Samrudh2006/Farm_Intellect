@@ -35,7 +35,12 @@ export function SeoHead({ metadata, schema, customSchema, breadcrumbs }: SeoHead
       setPageMetadata(pageMetadata);
 
       // Update canonical URL
-      const canonicalUrl = `${window.location.origin}${currentLocation.pathname}`;
+      // Resolve the route against the deploy's base path; origin + pathname alone
+      // drops the sub-path and publishes the wrong canonical on the Pages host.
+      const canonicalUrl = new URL(
+        currentLocation.pathname.replace(/^\//, ""),
+        new URL(import.meta.env.BASE_URL || "/", window.location.origin),
+      ).href;
       updateCanonicalUrl(canonicalUrl);
     }
 

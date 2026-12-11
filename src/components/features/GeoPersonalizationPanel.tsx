@@ -21,7 +21,7 @@ export const GeoPersonalizationPanel = () => {
   const [preference, setPreference] = useState({
     ...storedPreference,
     languageCode: language,
-    village: storedPreference.village || user.location?.split(",")[0]?.trim() || "Doraha",
+    village: storedPreference.village || user.location?.split(",")[0]?.trim() || "",
   });
 
   const cityOptions = useMemo(() => getCitiesByState(preference.state), [preference.state]);
@@ -43,7 +43,7 @@ export const GeoPersonalizationPanel = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-primary" />
+          <MapPin className="h-5 w-5 text-chakra" />
           Village & mandi geo-personalization
         </CardTitle>
         <CardDescription>
@@ -99,7 +99,7 @@ export const GeoPersonalizationPanel = () => {
         <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="rounded-xl border p-4">
             <h3 className="flex items-center gap-2 font-semibold">
-              <Navigation className="h-4 w-4 text-primary" />
+              <Navigation className="h-4 w-4 text-chakra" />
               How this personalizes the app
             </h3>
             <div className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -112,9 +112,13 @@ export const GeoPersonalizationPanel = () => {
 
           <div className="rounded-xl border p-4">
             <h3 className="flex items-center gap-2 font-semibold">
-              <TrendingUp className="h-4 w-4 text-primary" />
+              <TrendingUp className="h-4 w-4 text-chakra" />
               Nearby mandi snapshot
             </h3>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Modal prices as recorded in the stored market data, with the month each one was
+              recorded. They are not today's rates - check the live mandi price before selling.
+            </p>
             <div className="mt-3 space-y-3">
               {selectedMarketPrices.length > 0 ? selectedMarketPrices.map(({ commodity, price }) => (
                 <div key={`${commodity}-${price.market}`} className="flex items-center justify-between rounded-lg border p-3 text-sm">
@@ -124,7 +128,9 @@ export const GeoPersonalizationPanel = () => {
                   </div>
                   <div className="text-right">
                     <p className="font-semibold">₹{price.modalPrice}</p>
-                    <p className="text-muted-foreground">Modal / quintal</p>
+                    <p className="text-muted-foreground">
+                      Modal / quintal{price.date ? ` · recorded ${price.date}` : ""}
+                    </p>
                   </div>
                 </div>
               )) : <p className="text-sm text-muted-foreground">Select a mandi to see localized price cards.</p>}

@@ -1,188 +1,161 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { 
-  Users, 
-  MessageSquare, 
-  ThumbsUp, 
-  Share2, 
-  Eye,
-  Star,
-  MapPin,
-  Calendar,
+import {
+  Users,
+  MessageSquare,
+  ThumbsUp,
+  Share2,
   Award,
   Zap,
-  TrendingUp,
   CheckCircle,
   Plus,
-  Camera,
-  Upload
+  Calendar,
+  ClipboardList
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  appendForumComment,
+  getExpertBookings,
+  getForumComments,
+  getForumPosts,
+  getLikedForumPostIds,
+  saveForumPosts,
+  toggleForumPostLike,
+  type StoredForumComment,
+  type StoredForumPost,
+  type ExpertBooking
+} from "@/lib/phase1-storage";
 
-interface FarmerPost {
-  id: string;
-  farmer: string;
-  location: string;
-  avatar: string;
-  timestamp: string;
-  content: string;
-  images?: string[];
-  likes: number;
-  comments: number;
-  shares: number;
-  category: "success" | "question" | "tip" | "problem";
-  verified?: boolean;
-}
+type PostCategory = "success" | "question" | "tip" | "problem";
 
-interface Comment {
-  id: string;
-  author: string;
-  content: string;
-  timestamp: string;
-  likes: number;
-}
+const CATEGORIES: { value: PostCategory; label: string; icon: typeof Award }[] = [
+  { value: "success", label: "Success Story", icon: Award },
+  { value: "question", label: "Question", icon: MessageSquare },
+  { value: "tip", label: "Tip", icon: Zap },
+  { value: "problem", label: "Alert", icon: CheckCircle }
+];
+
+const categoryOf = (value: string): PostCategory => {
+  const found = CATEGORIES.find((category) => category.value === value);
+  return found ? found.value : "question";
+};
+
+const categoryLabel = (value: string) =>
+  CATEGORIES.find((category) => category.value === value)?.label ?? "Post";
+
+const whenText = (iso: string) => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "date not recorded";
+  const now = new Date();
+  const sameDay = date.toDateString() === now.toDateString();
+  return sameDay
+    ? `today at ${date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`
+    : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+};
+
+const titleFromContent = (content: string) => {
+  const firstLine = content.trim().split("\n")[0];
+  return firstLine.length > 80 ? `${firstLine.slice(0, 77)}...` : firstLine;
+};
 
 export const FarmerCollaborationHub = () => {
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [posts, setPosts] = useState<StoredForumPost[]>(() => getForumPosts());
+  const [likedIds, setLikedIds] = useState<string[]>(() => getLikedForumPostIds());
+  const [selectedCategory, setSelectedCategory] = useState<"all" | PostCategory>("all");
   const [newPost, setNewPost] = useState("");
-  const [selectedPost, setSelectedPost] = useState<FarmerPost | null>(null);
-  const [showComments, setShowComments] = useState(false);
+  const [newPostCategory, setNewPostCategory] = useState<PostCategory>("question");
+  const [openPostId, setOpenPostId] = useState<string | null>(null);
+  const [comments, setComments] = useState<StoredForumComment[]>(() => getForumComments());
+  const [newComment, setNewComment] = useState("");
+  const [bookings] = useState<ExpertBooking[]>(() => getExpertBookings());
 
-  const farmerPosts: FarmerPost[] = [
-    {
-      id: "1",
-      farmer: "Rajesh Kumar",
-      location: "Punjab, India",
-      avatar: "/api/placeholder/40/40",
-      timestamp: "2 hours ago",
-      content: "🌾 Amazing results with my wheat crop this season! Used the AI recommendations from this app and got 35% more yield than last year. The drip irrigation calculator was spot on! Here's my field before and after photos.",
-      images: ["/api/placeholder/300/200", "/api/placeholder/300/200"],
-      likes: 47,
-      comments: 12,
-      shares: 8,
-      category: "success",
-      verified: true
-    },
-    {
-      id: "2",
-      farmer: "Priya Sharma",
-      location: "Maharashtra, India",
-      avatar: "/api/placeholder/40/40",
-      timestamp: "4 hours ago",
-      content: "🤔 Need help! My cotton plants are showing yellow leaves in some patches. Weather has been normal, irrigation is regular. Has anyone faced this issue? The AI disease scanner detected possible nutrient deficiency but I want to hear from experienced farmers too.",
-      likes: 23,
-      comments: 18,
-      shares: 5,
-      category: "question"
-    },
-    {
-      id: "3",
-      farmer: "Suresh Patel",
-      location: "Gujarat, India",
-      avatar: "/api/placeholder/40/40",
-      timestamp: "1 day ago",
-      content: "💡 Pro tip: I've been intercropping maize with soybean for 3 years now. The rotation optimizer in this app helped me plan it perfectly. 25% increase in total income and much better soil health. The key is getting the spacing right - 2:1 ratio works best for our soil type.",
-      likes: 89,
-      comments: 25,
-      shares: 34,
-      category: "tip",
-      verified: true
-    },
-    {
-      id: "4",
-      farmer: "Anita Reddy",
-      location: "Andhra Pradesh, India",
-      avatar: "/api/placeholder/40/40",
-      timestamp: "2 days ago",
-      content: "🚨 Warning: Heavy pest attack on rice crops in our area. Started yesterday. Using the app's pest management recommendations. Neem oil spray worked well initially but may need stronger action. Other farmers in Guntur district please be alert!",
-      likes: 156,
-      comments: 43,
-      shares: 78,
-      category: "problem"
-    }
-  ];
+  const refresh = useCallback(() => {
+    setPosts(getForumPosts());
+    setLikedIds(getLikedForumPostIds());
+    setComments(getForumComments());
+  }, []);
 
-  const comments: Comment[] = [
-    {
-      id: "1",
-      author: "Mohan Singh",
-      content: "This is exactly what I needed! Can you share more details about the irrigation schedule you followed?",
-      timestamp: "1 hour ago",
-      likes: 8
-    },
-    {
-      id: "2",
-      author: "Sunita Devi",
-      content: "Congratulations! Your field looks amazing. Which variety of wheat did you use?",
-      timestamp: "45 minutes ago",
-      likes: 5
-    },
-    {
-      id: "3",
-      author: "Vikram Joshi",
-      content: "I got similar results in Haryana. The AI recommendations are really accurate if you follow them properly.",
-      timestamp: "30 minutes ago",
-      likes: 12
-    }
-  ];
+  useEffect(() => {
+    window.addEventListener("phase1-storage-updated", refresh);
+    return () => window.removeEventListener("phase1-storage-updated", refresh);
+  }, [refresh]);
 
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case "success": return <Award className="h-4 w-4 text-green-500" />;
-      case "question": return <MessageSquare className="h-4 w-4 text-blue-500" />;
-      case "tip": return <Zap className="h-4 w-4 text-yellow-500" />;
-      case "problem": return <CheckCircle className="h-4 w-4 text-red-500" />;
-      default: return <MessageSquare className="h-4 w-4" />;
-    }
-  };
+  const filteredPosts = useMemo(
+    () =>
+      selectedCategory === "all"
+        ? posts
+        : posts.filter((post) => categoryOf(post.category) === selectedCategory),
+    [posts, selectedCategory]
+  );
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case "success": return "bg-green-100 text-green-700";
-      case "question": return "bg-blue-100 text-blue-700";
-      case "tip": return "bg-yellow-100 text-yellow-700";
-      case "problem": return "bg-red-100 text-red-700";
-      default: return "bg-gray-100 text-gray-700";
-    }
-  };
-
-  const filteredPosts = selectedCategory === "all" 
-    ? farmerPosts 
-    : farmerPosts.filter(post => post.category === selectedCategory);
+  const commentCount = (postId: string) => comments.filter((comment) => comment.postId === postId).length;
 
   const handleLike = (postId: string) => {
-    toast("Post liked!");
+    setPosts(toggleForumPostLike(postId));
+    setLikedIds(getLikedForumPostIds());
   };
 
-  const handleShare = (postId: string) => {
-    toast("Post shared!");
-  };
-
-  const handleComment = (post: FarmerPost) => {
-    setSelectedPost(post);
-    setShowComments(true);
+  const handleCopy = async (post: StoredForumPost) => {
+    const text = `${titleFromContent(post.content)}\n\n${post.content}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("Post text copied to the clipboard");
+    } catch {
+      toast.error("Could not copy the post text on this device");
+    }
   };
 
   const submitPost = () => {
-    if (newPost.trim()) {
-      toast("Post shared with the community!");
-      setNewPost("");
-    }
+    const content = newPost.trim();
+    if (!content) return;
+    const post: StoredForumPost = {
+      id: `post-${Date.now()}`,
+      title: titleFromContent(content),
+      content,
+      category: newPostCategory,
+      tags: [],
+      createdAt: new Date().toISOString(),
+      likes: 0,
+      views: 0
+    };
+    const next = [post, ...posts];
+    saveForumPosts(next);
+    setPosts(next);
+    setNewPost("");
+    setSelectedCategory("all");
+    toast("Post saved on this device");
   };
+
+  const submitComment = (postId: string) => {
+    const content = newComment.trim();
+    if (!content) return;
+    appendForumComment({
+      id: `comment-${Date.now()}`,
+      postId,
+      content,
+      createdAt: new Date().toISOString()
+    });
+    setComments(getForumComments());
+    setNewComment("");
+  };
+
+  const myPosts = posts.length;
+  const likesReceived = posts.reduce((total, post) => total + post.likes, 0);
 
   return (
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-primary" />
+          <Users className="h-5 w-5 text-chakra" />
           Farmer Collaboration Hub
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Connect, share knowledge, and learn from fellow farmers worldwide
+          Share what happened in your field and read what you have shared. Posts are stored on this
+          device until an account is connected.
         </p>
       </CardHeader>
       <CardContent>
@@ -190,192 +163,189 @@ export const FarmerCollaborationHub = () => {
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="feed">Feed</TabsTrigger>
             <TabsTrigger value="share">Share</TabsTrigger>
-            <TabsTrigger value="experts">Experts</TabsTrigger>
-            <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
+            <TabsTrigger value="experts">Consultations</TabsTrigger>
+            <TabsTrigger value="leaderboard">Contributions</TabsTrigger>
           </TabsList>
-          
+
           <TabsContent value="feed" className="space-y-4">
-            {/* Category Filter */}
             <div className="flex flex-wrap gap-2">
               <Button
                 variant={selectedCategory === "all" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("all")}
               >
-                All Posts
+                All posts ({posts.length})
               </Button>
-              <Button
-                variant={selectedCategory === "success" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory("success")}
-                className="flex items-center gap-1"
-              >
-                <Award className="h-3 w-3" />
-                Success Stories
-              </Button>
-              <Button
-                variant={selectedCategory === "question" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory("question")}
-                className="flex items-center gap-1"
-              >
-                <MessageSquare className="h-3 w-3" />
-                Questions
-              </Button>
-              <Button
-                variant={selectedCategory === "tip" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory("tip")}
-                className="flex items-center gap-1"
-              >
-                <Zap className="h-3 w-3" />
-                Tips & Tricks
-              </Button>
-              <Button
-                variant={selectedCategory === "problem" ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory("problem")}
-                className="flex items-center gap-1"
-              >
-                <CheckCircle className="h-3 w-3" />
-                Problems & Alerts
-              </Button>
+              {CATEGORIES.map((category) => {
+                const Icon = category.icon;
+                return (
+                  <Button
+                    key={category.value}
+                    variant={selectedCategory === category.value ? "default" : "outline"}
+                    size="sm"
+                    className="flex items-center gap-1"
+                    onClick={() => setSelectedCategory(category.value)}
+                  >
+                    <Icon className="h-3 w-3" />
+                    {category.label}
+                  </Button>
+                );
+              })}
             </div>
 
-            {/* Posts Feed */}
-            <div className="space-y-4">
-              {filteredPosts.map((post) => (
-                <Card key={post.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    {/* Post Header */}
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={post.avatar}
-                          alt={post.farmer}
-                          className="w-10 h-10 rounded-full"
-                        />
+            {filteredPosts.length === 0 ? (
+              <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                {posts.length === 0
+                  ? "No posts yet. Nothing is shown here until you write one."
+                  : "No posts in this category yet."}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredPosts.map((post) => (
+                  <Card key={post.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
                         <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-semibold">{post.farmer}</h4>
-                            {post.verified && (
-                              <CheckCircle className="h-4 w-4 text-blue-500" />
-                            )}
-                          </div>
+                          <h4 className="font-semibold">You</h4>
                           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <MapPin className="h-3 w-3" />
-                            <span>{post.location}</span>
-                            <span>•</span>
                             <Calendar className="h-3 w-3" />
-                            <span>{post.timestamp}</span>
+                            <span>{whenText(post.createdAt)}</span>
                           </div>
                         </div>
+                        <Badge variant="outline">{categoryLabel(post.category)}</Badge>
                       </div>
-                      <Badge className={getCategoryColor(post.category)}>
-                        {getCategoryIcon(post.category)}
-                        <span className="ml-1 capitalize">{post.category}</span>
-                      </Badge>
-                    </div>
 
-                    {/* Post Content */}
-                    <p className="mb-3 text-sm leading-relaxed">{post.content}</p>
+                      <p className="mb-3 text-sm leading-relaxed whitespace-pre-wrap">{post.content}</p>
 
-                    {/* Post Images */}
-                    {post.images && (
-                      <div className="grid grid-cols-2 gap-2 mb-3">
-                        {post.images.map((image, index) => (
-                          <img
-                            key={index}
-                            src={image}
-                            alt="Post image"
-                            className="rounded-lg object-cover h-32 w-full"
+                      <div className="flex items-center justify-between pt-3 border-t">
+                        <div className="flex items-center gap-4">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleLike(post.id)}
+                            aria-label="Like post"
+                            aria-pressed={likedIds.includes(post.id)}
+                            className="flex items-center gap-1"
+                          >
+                            <ThumbsUp
+                              className={`h-4 w-4 ${likedIds.includes(post.id) ? "text-chakra" : ""}`}
+                            />
+                            <span>{post.likes}</span>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label="Show comments"
+                            onClick={() => {
+                              setOpenPostId(openPostId === post.id ? null : post.id);
+                              setNewComment("");
+                            }}
+                            className="flex items-center gap-1"
+                          >
+                            <MessageSquare className="h-4 w-4" />
+                            <span>{commentCount(post.id)}</span>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleCopy(post)}
+                            className="flex items-center gap-1"
+                          >
+                            <Share2 className="h-4 w-4" />
+                            <span>Copy text</span>
+                          </Button>
+                        </div>
+                      </div>
+
+                      {openPostId === post.id && (
+                        <div className="mt-3 space-y-3 border-t pt-3">
+                          {commentCount(post.id) === 0 ? (
+                            <p className="text-sm text-muted-foreground">
+                              No comments on this post yet.
+                            </p>
+                          ) : (
+                            comments
+                              .filter((comment) => comment.postId === post.id)
+                              .map((comment) => (
+                                <div key={comment.id} className="rounded-md bg-muted/50 p-3">
+                                  <p className="text-sm whitespace-pre-wrap">{comment.content}</p>
+                                  <p className="mt-1 text-xs text-muted-foreground">
+                                    You, {whenText(comment.createdAt)}
+                                  </p>
+                                </div>
+                              ))
+                          )}
+                          <Textarea
+                            aria-label="Write a comment"
+                            placeholder="Add a note to this post"
+                            value={newComment}
+                            onChange={(event) => setNewComment(event.target.value)}
+                            rows={2}
                           />
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Post Actions */}
-                    <div className="flex items-center justify-between pt-3 border-t">
-                      <div className="flex items-center gap-4">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleLike(post.id)}
-                          className="flex items-center gap-1"
-                        >
-                          <ThumbsUp className="h-4 w-4" />
-                          <span>{post.likes}</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleComment(post)}
-                          className="flex items-center gap-1"
-                        >
-                          <MessageSquare className="h-4 w-4" />
-                          <span>{post.comments}</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleShare(post.id)}
-                          className="flex items-center gap-1"
-                        >
-                          <Share2 className="h-4 w-4" />
-                          <span>{post.shares}</span>
-                        </Button>
-                      </div>
-                      <Button variant="ghost" size="sm">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                          <Button
+                            size="sm"
+                            onClick={() => submitComment(post.id)}
+                            disabled={!newComment.trim()}
+                          >
+                            Add comment
+                          </Button>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
           </TabsContent>
-          
+
           <TabsContent value="share" className="space-y-4">
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Share Your Experience</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Help fellow farmers by sharing your knowledge, success stories, or asking questions
+                  Write what happened in your field, a question you want to keep track of, or a tip
+                  worth remembering.
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
                 <Textarea
+                  aria-label="Post content"
                   placeholder="What's on your mind? Share your farming experience, ask a question, or give tips to other farmers..."
                   value={newPost}
-                  onChange={(e) => setNewPost(e.target.value)}
+                  onChange={(event) => setNewPost(event.target.value)}
                   rows={4}
                 />
-                
+
+                <div className="flex flex-wrap gap-2">
+                  {CATEGORIES.map((category) => {
+                    const Icon = category.icon;
+                    return (
+                      <Button
+                        key={category.value}
+                        variant={newPostCategory === category.value ? "default" : "outline"}
+                        size="sm"
+                        className="flex items-center gap-1"
+                        onClick={() => setNewPostCategory(category.value)}
+                      >
+                        <Icon className="h-3 w-3" />
+                        {category.label}
+                      </Button>
+                    );
+                  })}
+                </div>
+
                 <div className="flex items-center justify-between">
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm">
-                      <Camera className="h-4 w-4 mr-1" />
-                      Photo
-                    </Button>
-                    <Button variant="outline" size="sm">
-                      <Upload className="h-4 w-4 mr-1" />
-                      Document
-                    </Button>
-                    <Button variant="outline" size="sm">
-                      <MapPin className="h-4 w-4 mr-1" />
-                      Location
-                    </Button>
-                  </div>
-                  
+                  <p className="text-xs text-muted-foreground">
+                    Saved on this device. Nothing is sent to another farmer.
+                  </p>
                   <Button onClick={submitPost} disabled={!newPost.trim()}>
                     <Plus className="h-4 w-4 mr-1" />
-                    Share Post
+                    Save post
                   </Button>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Quick Post Templates */}
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Quick Post Templates</CardTitle>
@@ -387,9 +357,9 @@ export const FarmerCollaborationHub = () => {
                     { icon: MessageSquare, title: "Ask Question", template: "🤔 Need help with [specific problem]. Has anyone experienced [describe issue]?" },
                     { icon: Zap, title: "Share Tip", template: "💡 Pro tip: [Your farming tip or technique that worked well]" },
                     { icon: CheckCircle, title: "Alert/Warning", template: "🚨 Alert: [Describe problem/pest/disease] in [location]. [Prevention/solution advice]" }
-                  ].map((template, index) => (
+                  ].map((template) => (
                     <Button
-                      key={index}
+                      key={template.title}
                       variant="outline"
                       className="h-auto p-3 text-left justify-start"
                       onClick={() => setNewPost(template.template)}
@@ -407,112 +377,73 @@ export const FarmerCollaborationHub = () => {
               </CardContent>
             </Card>
           </TabsContent>
-          
+
           <TabsContent value="experts" className="space-y-4">
-            <div className="grid gap-4">
-              {[
-                { name: "Dr. Ramesh Chand", expertise: "Soil Science", rating: 4.9, consultations: 1247, verified: true },
-                { name: "Prof. Sunita Verma", expertise: "Crop Protection", rating: 4.8, consultations: 892, verified: true },
-                { name: "Amit Agricultural Expert", expertise: "Organic Farming", rating: 4.7, consultations: 634, verified: false },
-                { name: "Dr. Krishnan Pillai", expertise: "Water Management", rating: 4.9, consultations: 1108, verified: true }
-              ].map((expert, index) => (
-                <Card key={index}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
-                          {expert.name.charAt(0)}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-semibold">{expert.name}</h4>
-                            {expert.verified && (
-                              <CheckCircle className="h-4 w-4 text-blue-500" />
-                            )}
-                          </div>
-                          <p className="text-sm text-muted-foreground">{expert.expertise}</p>
-                          <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <Star className="h-3 w-3 text-yellow-500" />
-                              <span>{expert.rating}</span>
-                            </div>
-                            <span>{expert.consultations} consultations</span>
-                          </div>
-                        </div>
-                      </div>
-                      <Button size="sm">
-                        Connect
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+            <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              No expert profiles are listed here. This page does not show any expert, rating or
+              consultation count until real ones are connected.
             </div>
-          </TabsContent>
-          
-          <TabsContent value="leaderboard" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Top Contributors This Month</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {[
-                    { rank: 1, name: "Suresh Patel", points: 2847, posts: 23, helpful: 89, location: "Gujarat" },
-                    { rank: 2, name: "Rajesh Kumar", points: 2234, posts: 18, helpful: 76, location: "Punjab" },
-                    { rank: 3, name: "Priya Sharma", points: 1923, posts: 15, helpful: 62, location: "Maharashtra" },
-                    { rank: 4, name: "Anita Reddy", points: 1756, posts: 19, helpful: 58, location: "Andhra Pradesh" },
-                    { rank: 5, name: "Mohan Singh", points: 1543, posts: 12, helpful: 51, location: "Haryana" }
-                  ].map((farmer) => (
-                    <div key={farmer.rank} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold ${
-                          farmer.rank === 1 ? 'bg-yellow-500' : 
-                          farmer.rank === 2 ? 'bg-gray-400' : 
-                          farmer.rank === 3 ? 'bg-orange-600' : 'bg-blue-500'
-                        }`}>
-                          {farmer.rank}
-                        </div>
-                        <div>
-                          <p className="font-semibold">{farmer.name}</p>
-                          <p className="text-xs text-muted-foreground">{farmer.location}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-primary">{farmer.points} pts</p>
-                        <p className="text-xs text-muted-foreground">
-                          {farmer.posts} posts • {farmer.helpful} helpful
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle>Achievement Badges</CardTitle>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <ClipboardList className="h-4 w-4" />
+                  Your consultation requests
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {[
-                    { icon: "🏆", title: "Top Helper", desc: "Most helpful answers" },
-                    { icon: "🌟", title: "Rising Star", desc: "Fast growing contributor" },
-                    { icon: "📚", title: "Knowledge Guru", desc: "Expert-level posts" },
-                    { icon: "🤝", title: "Community Builder", desc: "Active participation" },
-                    { icon: "🔬", title: "Innovation Pioneer", desc: "Advanced techniques" },
-                    { icon: "🌱", title: "Green Thumb", desc: "Sustainable practices" },
-                    { icon: "📈", title: "Success Coach", desc: "Inspiring others" },
-                    { icon: "🎯", title: "Problem Solver", desc: "Quick solutions" }
-                  ].map((badge, index) => (
-                    <div key={index} className="text-center p-3 border rounded-lg">
-                      <div className="text-2xl mb-1">{badge.icon}</div>
-                      <p className="font-medium text-sm">{badge.title}</p>
-                      <p className="text-xs text-muted-foreground">{badge.desc}</p>
-                    </div>
-                  ))}
+                {bookings.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No consultations requested yet. Requests you send from the expert consultation
+                    page appear here.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {bookings.map((booking) => (
+                      <div
+                        key={booking.id}
+                        className="flex items-start justify-between rounded-lg border p-3"
+                      >
+                        <div>
+                          <p className="font-medium">
+                            {booking.expertName || "Expert not named yet"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {booking.expertise || "Topic not recorded"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {booking.slot ? `Requested for ${booking.slot}` : "No time requested"}
+                          </p>
+                        </div>
+                        <Badge variant="outline">{booking.status}</Badge>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="leaderboard" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Your contributions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="rounded-lg border p-3">
+                    <p className="text-2xl font-bold text-foreground">{myPosts}</p>
+                    <p className="text-xs text-muted-foreground">posts saved on this device</p>
+                  </div>
+                  <div className="rounded-lg border p-3">
+                    <p className="text-2xl font-bold text-foreground">{likesReceived}</p>
+                    <p className="text-xs text-muted-foreground">likes on your posts</p>
+                  </div>
                 </div>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  There is no community leaderboard yet: posts live on this device, so no other
+                  farmer's points could be counted honestly.
+                </p>
               </CardContent>
             </Card>
           </TabsContent>

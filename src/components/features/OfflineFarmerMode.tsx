@@ -48,7 +48,7 @@ export const OfflineFarmerMode = () => {
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Smartphone className="h-5 w-5 text-primary" />
+                <Smartphone className="h-5 w-5 text-chakra" />
                 Offline / PWA-first farmer mode
               </CardTitle>
               <CardDescription>
@@ -60,8 +60,8 @@ export const OfflineFarmerMode = () => {
                 {isOnline ? <Wifi className="mr-1 h-3.5 w-3.5" /> : <WifiOff className="mr-1 h-3.5 w-3.5" />}
                 {isOnline ? "Online now" : "Currently offline"}
               </Badge>
-              <Badge variant="outline">Village: {geoPreference.village}</Badge>
-              <Badge variant="outline">Market: {geoPreference.preferredMarket}</Badge>
+              <Badge variant="outline">Village: {geoPreference.village || "not set"}</Badge>
+              <Badge variant="outline">Market: {geoPreference.preferredMarket || "not set"}</Badge>
             </div>
           </div>
         </CardHeader>
@@ -88,7 +88,7 @@ export const OfflineFarmerMode = () => {
                   "Confirmed expert consultation slots",
                 ].map((item) => (
                   <div key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 text-chakra" />
                     <span>{item}</span>
                   </div>
                 ))}

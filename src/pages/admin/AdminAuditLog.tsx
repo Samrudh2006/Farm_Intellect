@@ -42,9 +42,9 @@ const AdminAuditLog = () => {
 
   const getTypeBadgeColor = (type: string) => {
     const colors: Record<string, string> = {
-      login: "bg-primary/10 text-primary",
+      login: "bg-primary/10 text-chakra",
       system: "bg-muted text-muted-foreground",
-      deal: "bg-accent/10 text-accent",
+      deal: "bg-accent/10 text-chakra",
       consultation: "bg-navy/10 text-navy",
     };
     return colors[type] || "bg-secondary text-secondary-foreground";
@@ -54,11 +54,11 @@ const AdminAuditLog = () => {
     <div className="min-h-screen bg-background">
       <Header user={{ name: user.name, role: "admin" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="admin" />
-      <main className="md:ml-64 pt-16 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Activity className="h-8 w-8 text-primary" />
+              <Activity className="h-8 w-8 text-chakra" />
               <h1 className="text-3xl font-bold text-gradient-tricolor">Audit Log</h1>
             </div>
             <Button variant="outline" onClick={fetchLogs}>

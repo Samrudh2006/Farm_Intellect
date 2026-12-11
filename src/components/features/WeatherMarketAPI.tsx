@@ -68,8 +68,9 @@ export const WeatherMarketAPI = () => {
   const fetchMarketPrices = async () => {
     setPricesLoading(true);
     try {
-      const state = user?.location?.split(",").pop()?.trim() || "Punjab";
-      const { data, error } = await supabase.functions.invoke("market-prices", { body: { state, district: location } });
+      const state = user?.location?.split(",").pop()?.trim() || "";
+      if (!state) { setPricesLoading(false); return; }
+      const { data, error } = await supabase.functions.invoke("market-prices", { body: { state } });
       if (data?.prices && data.prices.length > 0) {
         setMarketPrices(data.prices);
       }
@@ -184,19 +185,32 @@ export const WeatherMarketAPI = () => {
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
+            {!pricesLoading && marketPrices.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Mandi prices for this district could not be loaded right now. Nothing is shown rather than an old or estimated number.
+              </p>
+            )}
             {marketPrices.map((item, index) => (
               <div key={index} className="flex justify-between items-center p-4 bg-muted/50 rounded-lg">
                 <div>
                   <div className="font-semibold">{item.crop}</div>
-                  <div className="text-sm text-muted-foreground">{item.market}</div>
+                  <div className="text-sm text-muted-foreground">{item.state}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-lg font-bold">₹{item.modalPrice || item.maxPrice}</div>
+                  <div className="text-lg font-bold">
+                    {item.retailPricePerKg != null ? `₹${item.retailPricePerKg}/${(item.unit || "kg") === "1kg" ? "kg" : item.unit}` : "Not published"}
+                  </div>
                   <div className="text-sm text-muted-foreground">{item.unit}</div>
                 </div>
                 <div className="text-right text-sm">
-                  <div className="text-muted-foreground">Min: ₹{item.minPrice}</div>
-                  <div className="text-muted-foreground">Max: ₹{item.maxPrice}</div>
+                  {item.minPrice != null && item.maxPrice != null ? (
+                    <>
+                      <div className="text-muted-foreground">Min: ₹{item.minPrice}</div>
+                      <div className="text-muted-foreground">Max: ₹{item.maxPrice}</div>
+                    </>
+                  ) : (
+                    <div className="text-muted-foreground">Mandi range not published</div>
+                  )}
                 </div>
               </div>
             ))}
@@ -205,7 +219,7 @@ export const WeatherMarketAPI = () => {
             )}
           </div>
           <div className="mt-4 p-3 bg-primary/5 rounded-lg">
-            <p className="text-sm text-primary">
+            <p className="text-sm text-chakra">
               💡 <strong>Tip:</strong> Prices sourced from government mandis & AI analysis. Best selling time is usually morning hours.
             </p>
           </div>

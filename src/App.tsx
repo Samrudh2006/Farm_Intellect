@@ -4,7 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { PageTransition } from "@/components/layout/PageTransition";
@@ -131,6 +131,9 @@ const AnimatedRoutes = () => {
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Framer Motion animates regardless of the OS setting unless told to
+          follow it. Every motion component in the app sits under this. */}
+      <MotionConfig reducedMotion="user">
       <AppErrorBoundary>
         <AuthProvider>
           <LanguageProvider>
@@ -138,6 +141,8 @@ const App = () => {
               <Toaster />
               <Sonner />
               <BrowserRouter basename={import.meta.env.BASE_URL}>
+                {/* Tricolour band: the first thing on the page, above the services banner */}
+                <div className="tricolor-bar w-full" aria-hidden="true" />
                 <SeoHead schema="website" />
                 <PushNotificationProvider />
                 <AnimatedRoutes />
@@ -150,6 +155,7 @@ const App = () => {
           </LanguageProvider>
         </AuthProvider>
       </AppErrorBoundary>
+      </MotionConfig>
     </QueryClientProvider>
   );
 };

@@ -24,7 +24,7 @@ export interface ArticleMetadata {
 }
 
 const SITE_NAME = "Farm Intellect";
-const SITE_URL = typeof window !== "undefined" ? window.location.origin : "https://farm-intellect-65.lovable.app";
+const SITE_URL = typeof window !== "undefined" ? window.location.origin : "https://samrudh2006.github.io/Farm_Intellect";
 
 /**
  * Generate LocalBusiness schema for farm-related businesses

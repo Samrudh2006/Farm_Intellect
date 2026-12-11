@@ -20,75 +20,23 @@ import {
 } from "lucide-react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { apiFetch } from "@/lib/api";
+import { AddSensorDialog } from "@/components/farm/AddSensorDialog";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { useToast } from "@/hooks/use-toast";
 
-const mockSensors = [
-  {
-    id: 1,
-    name: "Soil Moisture Sensor A1",
-    type: "soil_moisture",
-    location: "Field A - Section 1",
-    status: "online",
-    battery: 85,
-    lastReading: "2024-09-18T14:30:00Z",
-    value: 42,
-    unit: "%",
-    optimal: { min: 35, max: 65 },
-    coordinates: { lat: 40.7128, lng: -74.0060 }
-  },
-  {
-    id: 2,
-    name: "Temperature Sensor A2", 
-    type: "temperature",
-    location: "Field A - Section 2",
-    status: "online",
-    battery: 92,
-    lastReading: "2024-09-18T14:28:00Z",
-    value: 24.5,
-    unit: "°C",
-    optimal: { min: 18, max: 28 },
-    coordinates: { lat: 40.7130, lng: -74.0058 }
-  },
-  {
-    id: 3,
-    name: "pH Sensor B1",
-    type: "ph",
-    location: "Field B - Section 1", 
-    status: "warning",
-    battery: 23,
-    lastReading: "2024-09-18T13:15:00Z",
-    value: 6.8,
-    unit: "pH",
-    optimal: { min: 6.0, max: 7.5 },
-    coordinates: { lat: 40.7125, lng: -74.0065 }
-  },
-  {
-    id: 4,
-    name: "Soil Moisture Sensor B2",
-    type: "soil_moisture", 
-    location: "Field B - Section 2",
-    status: "offline",
-    battery: 0,
-    lastReading: "2024-09-17T09:22:00Z",
-    value: 28,
-    unit: "%",
-    optimal: { min: 35, max: 65 },
-    coordinates: { lat: 40.7122, lng: -74.0070 }
-  },
-  {
-    id: 5,
-    name: "NPK Sensor C1",
-    type: "npk",
-    location: "Field C - Section 1",
-    status: "online",
-    battery: 67,
-    lastReading: "2024-09-18T14:25:00Z", 
-    value: 185,
-    unit: "ppm",
-    optimal: { min: 150, max: 300 },
-    coordinates: { lat: 40.7135, lng: -74.0055 }
-  }
-];
+interface Sensor {
+  id: number;
+  name: string;
+  type: string;
+  location: string;
+  status: string;
+  battery: number;
+  lastReading: string;
+  value: number;
+  unit: string;
+  optimal?: { min: number; max: number } | null;
+  coordinates: { lat: number; lng: number };
+}
 
 const sensorIcons = {
   soil_moisture: Droplets,
@@ -100,7 +48,7 @@ const sensorIcons = {
 const sensorColors = {
   soil_moisture: "text-water",
   temperature: "text-harvest",
-  ph: "text-primary",
+  ph: "text-chakra",
   npk: "text-earth",
 };
 
@@ -109,12 +57,17 @@ const Sensors = () => {
   const [filterStatus, setFilterStatus] = useState("all");
   const { user } = useCurrentUser();
   const { toast } = useToast();
-  const [sensors, setSensors] = useState<typeof mockSensors>([]);
+  const [sensors, setSensors] = useState<Sensor[]>([]);
+  const [sensorsError, setSensorsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [addSensorOpen, setAddSensorOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [fieldOptions, setFieldOptions] = useState<{ id: string; name: string }[]>([]);
+  const reload = () => setReloadKey((key) => key + 1);
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "online": return "text-primary";
+      case "online": return "text-chakra";
       case "warning": return "text-harvest";
       case "offline": return "text-destructive";
       default: return "text-muted-foreground";
@@ -131,16 +84,20 @@ const Sensors = () => {
   };
 
   const getBatteryColor = (battery: number) => {
-    if (battery > 50) return "text-primary";
+    if (battery > 50) return "text-chakra";
     if (battery > 20) return "text-harvest";
     return "text-destructive";
   };
 
-  const isValueOptimal = (value: number, optimal: { min: number; max: number }) => {
+  // The API does not always send an optimal range, and a sensor without one
+  // used to crash the whole page on optimal.min.
+  const isValueOptimal = (value: number, optimal?: { min: number; max: number } | null) => {
+    if (!optimal) return null;
     return value >= optimal.min && value <= optimal.max;
   };
 
-  const getValueStatus = (value: number, optimal: { min: number; max: number }) => {
+  const getValueStatus = (value: number, optimal?: { min: number; max: number } | null) => {
+    if (!optimal) return "No range set";
     if (value < optimal.min) return "Low";
     if (value > optimal.max) return "High";
     return "Optimal";
@@ -150,17 +107,30 @@ const Sensors = () => {
     const fetchSensors = async () => {
       setLoading(true);
       try {
-        const { sensors: apiSensors } = await apiFetch<{ sensors: typeof mockSensors }>("/api/farm/sensors");
-        setSensors(apiSensors || mockSensors);
+        const { sensors: apiSensors } = await apiFetch<{ sensors: Sensor[] }>("/api/farm/sensors");
+        setSensors(apiSensors || []);
       } catch (error: any) {
-        console.warn("Using offline mock sensors fallback:", error);
-        setSensors(mockSensors);
+        console.error("Failed to load sensors:", error);
+        setSensorsError(describeApiFailure(error, "Your sensor list"));
+        setSensors([]);
       } finally {
         setLoading(false);
       }
     };
     fetchSensors();
-  }, [toast]);
+  }, [toast, reloadKey]);
+
+  useEffect(() => {
+    const loadFieldOptions = async () => {
+      try {
+        const { fields: apiFields } = await apiFetch<{ fields: { id: string; name: string }[] }>("/api/farm/fields");
+        setFieldOptions((apiFields || []).map((field) => ({ id: String(field.id), name: field.name })));
+      } catch {
+        setFieldOptions([]);
+      }
+    };
+    void loadFieldOptions();
+  }, [reloadKey]);
 
   const filteredSensors = filterStatus === "all"
     ? sensors
@@ -175,7 +145,6 @@ const Sensors = () => {
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -184,17 +153,17 @@ const Sensors = () => {
         userRole={user.role}
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           {/* Page Header */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-3xl font-bold text-foreground">Sensor Network</h2>
+              <h1 className="text-3xl font-bold text-foreground">Sensor Network</h1>
               <p className="text-muted-foreground">
                 Monitor soil conditions and environmental parameters across your fields
               </p>
             </div>
-            <Button>
+            <Button onClick={() => setAddSensorOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Add Sensor
             </Button>
@@ -208,16 +177,16 @@ const Sensors = () => {
                   <p className="text-sm text-muted-foreground">Total Sensors</p>
                   <p className="text-2xl font-bold">{sensors.length}</p>
                 </div>
-                <Activity className="h-8 w-8 text-primary" />
+                <Activity className="h-8 w-8 text-chakra" />
               </CardContent>
             </Card>
             <Card>
               <CardContent className="flex items-center justify-between p-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Online</p>
-                  <p className="text-2xl font-bold text-primary">{onlineSensors}</p>
+                  <p className="text-2xl font-bold text-foreground">{onlineSensors}</p>
                 </div>
-                <Wifi className="h-8 w-8 text-primary" />
+                <Wifi className="h-8 w-8 text-chakra" />
               </CardContent>
             </Card>
             <Card>
@@ -297,7 +266,7 @@ const Sensors = () => {
                     <div className="space-y-2">
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-muted-foreground">Current Reading</span>
-                        <Badge variant={isOptimal ? "default" : "destructive"}>
+                        <Badge variant={isOptimal === null ? "outline" : isOptimal ? "default" : "destructive"}>
                           {valueStatus}
                         </Badge>
                       </div>
@@ -305,7 +274,9 @@ const Sensors = () => {
                         {sensor.value} {sensor.unit}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        Optimal: {sensor.optimal.min} - {sensor.optimal.max} {sensor.unit}
+                        {sensor.optimal
+                          ? `Optimal: ${sensor.optimal.min} - ${sensor.optimal.max} ${sensor.unit}`
+                          : "No optimal range set for this sensor"}
                       </div>
                     </div>
 
@@ -348,8 +319,8 @@ const Sensors = () => {
               <Activity className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <h3 className="text-lg font-medium">No sensors found</h3>
               <p className="text-muted-foreground">
-                {filterStatus === "all" 
-                  ? "No sensors are currently deployed"
+                {filterStatus === "all"
+                  ? (sensorsError ?? "No sensors are currently deployed")
                   : `No sensors with ${filterStatus} status`
                 }
               </p>
@@ -357,6 +328,12 @@ const Sensors = () => {
           )}
         </div>
       </main>
+      <AddSensorDialog
+        open={addSensorOpen}
+        onOpenChange={setAddSensorOpen}
+        fields={fieldOptions}
+        onCreated={reload}
+      />
     </div>
   );
 };

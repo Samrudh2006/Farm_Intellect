@@ -18,7 +18,6 @@ const AIAdvisory = () => {
       <Header 
         user={{ name: user.name, role: "farmer" }}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -27,7 +26,7 @@ const AIAdvisory = () => {
         userRole="farmer"
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           {/* Header */}
           <div>

@@ -25,7 +25,13 @@ export interface SocialMetaTags {
 }
 
 const SITE_NAME = "Farm Intellect";
-const SITE_URL = typeof window !== "undefined" ? window.location.origin : "https://farm-intellect-65.lovable.app";
+// The site is served from a sub-path on GitHub Pages, so the origin alone is not
+// the site root. BASE_URL carries the deploy's base path; resolving it against
+// the origin gives the real root on Pages and on a host that serves from "/".
+const SITE_URL =
+  typeof window !== "undefined"
+    ? new URL(import.meta.env.BASE_URL || "/", window.location.origin).href.replace(/\/$/, "")
+    : "https://samrudh2006.github.io/Farm_Intellect";
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 
 /**
