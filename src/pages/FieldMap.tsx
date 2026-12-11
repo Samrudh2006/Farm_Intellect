@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,6 +74,7 @@ const vegetationColorClasses: Record<string, string> = {
 };
 
 const FieldMap = () => {
+  const { t } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedField, setSelectedField] = useState<number | null>(null);
   const [mapView, setMapView] = useState<"satellite" | "terrain">("satellite");
@@ -131,9 +133,9 @@ const FieldMap = () => {
           {/* Page Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Field Map</h1>
+              <h1 className="text-3xl font-bold text-foreground">{t('fieldmap.title')}</h1>
               <p className="text-muted-foreground">
-                Interactive field mapping and sensor data visualization
+                {t('fieldmap.subtitle')}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -143,7 +145,7 @@ const FieldMap = () => {
                 onClick={() => setMapView("satellite")}
               >
                 <Satellite className="h-4 w-4 mr-1" />
-                Satellite
+                {t('fieldmap.satellite')}
               </Button>
               <Button 
                 variant={mapView === "terrain" ? "default" : "outline"}
@@ -151,9 +153,9 @@ const FieldMap = () => {
                 onClick={() => setMapView("terrain")}
               >
                 <Layers className="h-4 w-4 mr-1" />
-                Terrain
+                {t('fieldmap.terrain')}
               </Button>
-              <Button variant="outline" size="sm" aria-label="Map settings">
+              <Button variant="outline" size="sm" aria-label={t('fieldmap.mapSettings')}>
                 <Settings className="h-4 w-4" />
               </Button>
             </div>
@@ -167,7 +169,7 @@ const FieldMap = () => {
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2">
                     <Map className="h-5 w-5 text-chakra" />
-                    Interactive Field Map
+                    {t('fieldmap.interactiveMap')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-1 p-0 relative min-h-[480px]">
@@ -212,7 +214,7 @@ const FieldMap = () => {
                             });
                           }}
                           className="w-full h-full border-0 absolute inset-0"
-                          title="Interactive Field Map Layer"
+                          title={t('fieldmap.iframeTitle')}
                         />
                       </div>
                     );
@@ -232,10 +234,10 @@ const FieldMap = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {loading && <p className="text-sm text-muted-foreground">Loading fields...</p>}
+                  {loading && <p className="text-sm text-muted-foreground">{t('fieldmap.loadingFields')}</p>}
                   {!loading && fields.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                      {fieldsError ?? "No fields yet. Fields you add show up here with their crop, area and health."}
+                      {fieldsError ?? t('fieldmap.noFields')}
                     </p>
                   )}
                   {fields.map((field) => (
@@ -275,15 +277,15 @@ const FieldMap = () => {
                         <>
                           <div className="space-y-2">
                             <div className="flex justify-between">
-                              <span className="text-sm text-muted-foreground">Crop</span>
+                              <span className="text-sm text-muted-foreground">{t('fieldmap.crop')}</span>
                               <span className="font-medium">{field.crop}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-sm text-muted-foreground">Area</span>
+                              <span className="text-sm text-muted-foreground">{t('fieldmap.area')}</span>
                               <span className="font-medium">{field.area}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-sm text-muted-foreground">Health Score</span>
+                              <span className="text-sm text-muted-foreground">{t('fieldmap.healthScore')}</span>
                               <span className={`font-medium ${getHealthColor(field.health)}`}>
                                 {field.health < 0 ? "Not measured" : `${field.health}%`}
                               </span>
@@ -291,7 +293,7 @@ const FieldMap = () => {
                           </div>
 
                           <div className="space-y-3">
-                            <h4 className="font-medium">Active Sensors</h4>
+                            <h4 className="font-medium">{t('fieldmap.activeSensors')}</h4>
                             {(field.sensors ?? []).map((sensor, index) => {
                               const SensorIcon = sensorIcons[sensor.type as keyof typeof sensorIcons];
                               return (
@@ -314,14 +316,14 @@ const FieldMap = () => {
                           </div>
 
                           <div className="text-xs text-muted-foreground">
-                            Last updated: {new Date(field.lastUpdated).toLocaleString()}
+                            {t('fieldmap.lastUpdated')} {new Date(field.lastUpdated).toLocaleString()}
                           </div>
 
                           <div className="flex gap-2 pt-2">
                             <Button size="sm" className="flex-1">
-                              View Details
+                              {t('fieldmap.viewDetails')}
                             </Button>
-                            <Button size="sm" variant="outline" aria-label="Field settings">
+                            <Button size="sm" variant="outline" aria-label={t('fieldmap.fieldSettings')}>
                               <Settings className="h-4 w-4" />
                             </Button>
                           </div>
@@ -335,20 +337,20 @@ const FieldMap = () => {
               {/* Quick Actions */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Quick Actions</CardTitle>
+                  <CardTitle>{t('fieldmap.quickActions')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   <Button variant="outline" className="w-full justify-start" onClick={() => setAddSensorOpen(true)}>
                     <Plus className="h-4 w-4 mr-2" />
-                    Add Sensor
+                    {t('fieldmap.addSensor')}
                   </Button>
                   <Button variant="outline" className="w-full justify-start">
                     <Layers className="h-4 w-4 mr-2" />
-                    Field Boundaries
+                    {t('fieldmap.fieldBoundaries')}
                   </Button>
                   <Button variant="outline" className="w-full justify-start">
                     <Navigation className="h-4 w-4 mr-2" />
-                    GPS Tracking
+                    {t('fieldmap.gpsTracking')}
                   </Button>
                 </CardContent>
               </Card>
@@ -362,7 +364,7 @@ const FieldMap = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Satellite className="h-5 w-5 text-chakra" />
-                  NDVI Classification Reference
+                  {t('fieldmap.ndviReference')}
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Normalized Difference Vegetation Index — ISRO/Bhuvan · Sentinel-2 · MODIS standards
@@ -382,7 +384,7 @@ const FieldMap = () => {
                   </div>
                 ))}
                 <div className="mt-3 pt-3 border-t">
-                  <p className="text-xs font-medium text-muted-foreground mb-2">NDWI Water Stress Levels:</p>
+                  <p className="text-xs font-medium text-muted-foreground mb-2">{t('fieldmap.ndwiLevels')}</p>
                   {ndwiClassification.map((range, i) => (
                     <div key={i} className="flex items-center gap-3 py-0.5">
                       <div
@@ -403,7 +405,7 @@ const FieldMap = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Activity className="h-5 w-5 text-chakra" />
-                  Crop NDVI Stage Profile
+                  {t('fieldmap.ndviProfile')}
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
                   {selectedField
@@ -431,10 +433,10 @@ const FieldMap = () => {
                       <table className="w-full text-xs">
                         <thead>
                           <tr className="border-b">
-                            <th className="text-left py-1.5 font-semibold">Stage</th>
+                            <th className="text-left py-1.5 font-semibold">{t('fieldmap.stage')}</th>
                             <th className="text-left py-1.5 font-semibold">DAS</th>
                             <th className="text-center py-1.5 font-semibold">Min</th>
-                            <th className="text-center py-1.5 font-semibold text-green-700">Optimal</th>
+                            <th className="text-center py-1.5 font-semibold text-green-700">{t('fieldmap.optimal')}</th>
                             <th className="text-center py-1.5 font-semibold">Max</th>
                           </tr>
                         </thead>
@@ -458,7 +460,7 @@ const FieldMap = () => {
                 })() : (
                   <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
                     <Satellite className="h-10 w-10 mb-3 opacity-30" />
-                    <p className="text-sm">Select a field to view NDVI profile</p>
+                    <p className="text-sm">{t('fieldmap.selectFieldForNdvi')}</p>
                   </div>
                 )}
               </CardContent>
