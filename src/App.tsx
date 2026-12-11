@@ -15,6 +15,7 @@ import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { PushNotificationProvider } from "@/components/system/PushNotificationProvider";
 import { CookieConsentBanner } from "@/components/system/CookieConsentBanner";
 import { LottieSuccessOverlay } from "@/components/ui/lottie-success-overlay";
+import ServiceStatusBanner from "@/components/system/ServiceStatusBanner";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import { type AppRole } from "@/lib/roles";
 import { publicRoutes, protectedRoutes, notFoundComponent, type LazyPage } from "@/routes/routeConfig";
@@ -138,6 +139,7 @@ const App = () => {
               <Toaster />
               <Sonner />
               <BrowserRouter basename={import.meta.env.BASE_URL}>
+                <ServiceStatusBanner />
                 <SeoHead schema="website" />
                 <PushNotificationProvider />
                 <AnimatedRoutes />

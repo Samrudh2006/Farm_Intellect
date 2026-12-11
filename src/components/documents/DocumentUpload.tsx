@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,7 +53,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
       const response = await apiFetch<{ documents: Document[] }>("/api/documents/my-documents");
       setDocuments(response.documents);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load documents");
+      setError(describeApiFailure(err, "The document library"));
     } finally {
       setLoadingDocuments(false);
     }
@@ -137,7 +138,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
         fileInputRef.current.value = "";
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
+      setError(describeApiFailure(err, "The upload"));
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
@@ -167,7 +168,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not download this document.");
+      setError(describeApiFailure(err, "The download"));
     }
   };
 

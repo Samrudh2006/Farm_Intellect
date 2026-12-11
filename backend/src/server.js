@@ -184,6 +184,13 @@ app.use('/api/polls', pollRoutes);
 app.use('/api/datasets', datasetRoutes);
 
 // Health check
+// The Vercel entry point mounts this app under /api, so an unprefixed /health
+// is answered by the SPA rewrite there and always looks healthy. The status
+// banner probes this prefixed route, which can only be the API.
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', uptime: process.uptime(), timestamp: new Date().toISOString() });
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', maintenance: MAINTENANCE_MODE, timestamp: new Date().toISOString() });
 });

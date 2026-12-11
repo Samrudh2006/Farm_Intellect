@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+      # The fallback branch deploys once so the mirror carries the fix before
+      # the pull request is merged. main stays the branch that keeps it current.
+      - fallback/pages-mirror
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -45,9 +48,19 @@ jobs:
           VITE_BASE_PATH: /Farm_Intellect/
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          # The mirror has no serverless functions of its own. Point its AI
+          # calls at the production API instead of a relative /api, which would
+          # 404 here and break the features silently. When that API is down the
+          # app shows its service-status banner rather than a broken page.
+          VITE_API_BASE_URL: https://farminggamma.vercel.app
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
+
+      # BrowserRouter deep links: an unknown path is answered with 404.html, so
+      # that document has to be the app shell for the router to resolve it.
+      - name: SPA fallback for deep links
+        run: cp dist/index.html dist/404.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
