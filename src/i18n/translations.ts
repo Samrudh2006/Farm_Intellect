@@ -446,6 +446,7 @@ const en: Record<string, string> = {
  'page.medium': "medium",
  'page.farmer': "Farmer",
  'page.from_your_data': "from your data",
+ 'page.e_g__yellow_spots_on_wheat_leaves': "e.g. Yellow spots on wheat leaves",
 };
 
 // Helper: create full translation by merging with English fallback
@@ -901,6 +902,7 @@ const hi: Record<string, string> = full('hi', {
  'page.medium': "मध्यम",
  'page.farmer': "किसान",
  'page.from_your_data': "आपके डेटा से",
+ 'page.e_g__yellow_spots_on_wheat_leaves': "जैसे गेहूँ की पत्तियों पर पीले धब्बे",
 });
 
 const bn: Record<string, string> = full('bn', {
@@ -1532,6 +1534,7 @@ const te: Record<string, string> = full('te', {
  'page.medium': "మధ్యస్థం",
  'page.farmer': "రైతు",
  'page.from_your_data': "మీ డేటా నుంచి",
+ 'page.e_g__yellow_spots_on_wheat_leaves': "ఉదా. గోధుమ ఆకులపై పసుపు మచ్చలు",
 });
 
 const ta: Record<string, string> = full('ta', {
