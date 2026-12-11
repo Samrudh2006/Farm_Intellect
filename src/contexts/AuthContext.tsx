@@ -123,41 +123,43 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    const setupAuth = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        setSession(session);
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          await fetchProfile(session.user.id);
-        } else {
-          setProfile(null);
-        }
-      } catch (err) {
-        console.error("[v0] Auth setup error:", err);
-        setProfile(null);
-      } finally {
+    // The first session arrives through onAuthStateChange as INITIAL_SESSION.
+    // Reading it with getSession() as well used to leave `loading` true forever
+    // on a cold load, because that call waits for the same internal lock the
+    // change handler is holding, so a refresh showed a spinner that never
+    // resolved. The timer below is a floor: if the auth client never reports a
+    // session, the app still leaves the loader instead of hanging.
+    let settled = false;
+    const finishLoading = () => {
+      if (!settled) {
+        settled = true;
         setLoading(false);
       }
     };
-
-    setupAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         console.debug("[v0] Auth state changed:", { event: _event, hasSession: !!session });
         setSession(session);
         setUser(session?.user ?? null);
-        if (session?.user) {
-          console.debug("[v0] Fetching profile");
-          await fetchProfile(session.user.id);
-        } else {
-          setProfile(null);
+        try {
+          if (session?.user) {
+            await fetchProfile(session.user.id);
+          } else {
+            setProfile(null);
+          }
+        } finally {
+          finishLoading();
         }
       }
     );
 
-    return () => subscription.unsubscribe();
+    const loadingFloor = setTimeout(finishLoading, 4000);
+
+    return () => {
+      clearTimeout(loadingFloor);
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signUpWithAadhaar = async (

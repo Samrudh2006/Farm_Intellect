@@ -13,7 +13,7 @@ const ExpertDashboardPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header user={{ name: user.name, role: "expert" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} notificationCount={8} />
+      <Header user={{ name: user.name, role: "expert" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="expert" />
       <main className="md:ml-64 p-6">
         <div className="relative rounded-2xl overflow-hidden mb-6 h-48">

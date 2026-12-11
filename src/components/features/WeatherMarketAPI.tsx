@@ -198,7 +198,7 @@ export const WeatherMarketAPI = () => {
                 </div>
                 <div className="text-right">
                   <div className="text-lg font-bold">
-                    {item.retailPricePerKg != null ? `₹${item.retailPricePerKg}/${item.unit || "1kg"}` : "Not published"}
+                    {item.retailPricePerKg != null ? `₹${item.retailPricePerKg}/${(item.unit || "kg") === "1kg" ? "kg" : item.unit}` : "Not published"}
                   </div>
                   <div className="text-sm text-muted-foreground">{item.unit}</div>
                 </div>

@@ -15,7 +15,6 @@ const ExpertChat = () => {
       <Header 
         user={{ name: user.name, role: "expert" }}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 

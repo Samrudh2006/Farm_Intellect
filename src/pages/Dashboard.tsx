@@ -40,6 +40,12 @@ import {
   Bell
 } from "lucide-react";
 
+
+const unitLabel = (unit?: string) => {
+  const value = (unit || "kg").trim();
+  return value === "1kg" ? "kg" : value;
+};
+
 const Dashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
@@ -127,7 +133,7 @@ const Dashboard = () => {
             data.prices.slice(0, 5).map((p: any) => ({
               crop: p.crop,
               market: p.state,
-              price: p.retailPricePerKg != null ? `₹${p.retailPricePerKg}/${p.unit || "1kg"}` : "Not published",
+              price: p.retailPricePerKg != null ? `₹${p.retailPricePerKg}/${unitLabel(p.unit)}` : "Not published",
               change: "Retail price",
               trend: "neutral",
             }))
@@ -145,7 +151,6 @@ const Dashboard = () => {
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -334,7 +339,9 @@ const Dashboard = () => {
                 <CardContent className="space-y-4">
                   {marketPrices.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                      Live mandi prices could not be loaded right now. Refresh in a moment to try again.
+                      {user.location
+                        ? "Retail vegetable prices could not be loaded right now. Refresh in a moment to try again."
+                        : "Add your state in your profile to see retail vegetable prices for your area."}
                     </p>
                   )}
                   {marketPrices.map((item, index) => (

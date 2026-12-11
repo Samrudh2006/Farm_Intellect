@@ -21,6 +21,11 @@ interface RetailPrice {
   date?: string;
 }
 
+const unitLabel = (unit?: string) => {
+  const value = (unit || "kg").trim();
+  return value === "1kg" ? "kg" : value;
+};
+
 const MerchantMarketPrices = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [prices, setPrices] = useState<RetailPrice[]>([]);
@@ -79,7 +84,7 @@ const MerchantMarketPrices = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header user={user} onMenuClick={() => setSidebarOpen(!sidebarOpen)} notificationCount={3} />
+      <Header user={user} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole={user.role} />
 
       <main className="md:ml-64 p-4 sm:p-6">
@@ -138,7 +143,7 @@ const MerchantMarketPrices = () => {
                       <div className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                         {item.retailPricePerKg != null ? `₹${item.retailPricePerKg.toLocaleString("en-IN")}` : "Not published"}
                       </div>
-                      <p className="text-xs text-muted-foreground">per {item.unit === "1kg" ? "kg" : item.unit}</p>
+                      <p className="text-xs text-muted-foreground">per {unitLabel(item.unit)}</p>
                     </div>
                     {item.retailRange ? (
                       <p className="text-sm text-muted-foreground">Retail range: {item.retailRange}</p>
