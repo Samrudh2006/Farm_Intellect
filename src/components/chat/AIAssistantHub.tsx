@@ -307,7 +307,7 @@ export const AIAssistantHub = () => {
                   onClick={() => rateReply(message.content, "up")}
                   aria-pressed={replyFeedback[replyKey(message.content)] === "up"}
                   aria-label={replyFeedback[replyKey(message.content)] === "up" ? "Helpful, saved on this device" : "This reply was helpful"}
-                  className={`h-6 w-6 p-0 ${replyFeedback[replyKey(message.content)] === "up" ? "text-primary" : ""}`}
+                  className={`h-10 w-10 p-0 ${replyFeedback[replyKey(message.content)] === "up" ? "text-primary" : ""}`}
                 >
                   <ThumbsUp className={`h-3 w-3 ${replyFeedback[replyKey(message.content)] === "up" ? "fill-current" : ""}`} />
                 </Button>
@@ -317,7 +317,7 @@ export const AIAssistantHub = () => {
                   onClick={() => rateReply(message.content, "down")}
                   aria-pressed={replyFeedback[replyKey(message.content)] === "down"}
                   aria-label={replyFeedback[replyKey(message.content)] === "down" ? "Not helpful, saved on this device" : "This reply was not helpful"}
-                  className={`h-6 w-6 p-0 ${replyFeedback[replyKey(message.content)] === "down" ? "text-destructive" : ""}`}
+                  className={`h-10 w-10 p-0 ${replyFeedback[replyKey(message.content)] === "down" ? "text-destructive" : ""}`}
                 >
                   <ThumbsDown className={`h-3 w-3 ${replyFeedback[replyKey(message.content)] === "down" ? "fill-current" : ""}`} />
                 </Button>
