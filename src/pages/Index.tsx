@@ -193,14 +193,14 @@ const Index = () => {
             style={{ y: backgroundY }}
             src={heroFarmingImg}
             alt={t('landing.hero_image_alt')}
-            className="w-full h-[130%] object-cover absolute top-[-15%]"
+            className="w-full h-[130%] object-cover object-[72%_50%] absolute top-[-15%]"
             loading="eager"
             fetchPriority="high"
             decoding="async"
             width={1440}
-            height={810}
+            height={1042}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/45 via-background/25 to-background/55" />
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
