@@ -254,10 +254,10 @@ export const AIAssistantHub = () => {
             {message.id !== "streaming" && message.type === "assistant" && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span>{message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                <Button variant="ghost" size="sm" onClick={() => speakText(message.content)} className="h-6 w-6 p-0"><Volume2 className="h-3 w-3" /></Button>
-                <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} className="h-6 w-6 p-0"><Copy className="h-3 w-3" /></Button>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0"><ThumbsUp className="h-3 w-3" /></Button>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0"><ThumbsDown className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="sm" onClick={() => speakText(message.content)} aria-label="Read this reply aloud" className="h-6 w-6 p-0"><Volume2 className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} aria-label="Copy this reply" className="h-6 w-6 p-0"><Copy className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="sm" aria-label="This reply was helpful" className="h-6 w-6 p-0"><ThumbsUp className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="sm" aria-label="This reply was not helpful" className="h-6 w-6 p-0"><ThumbsDown className="h-3 w-3" /></Button>
               </div>
             )}
           </div>
@@ -293,6 +293,7 @@ export const AIAssistantHub = () => {
               variant="ghost"
               size="sm"
               onClick={removeImage}
+              aria-label="Remove the attached photo"
               className="h-6 w-6 p-0 shrink-0"
             >
               <X className="h-3 w-3" />
@@ -336,7 +337,7 @@ export const AIAssistantHub = () => {
             />
           </div>
         </div>
-        <Button onClick={uploadedImageFile ? sendWithImage : () => sendMessage()} disabled={(!inputMessage.trim() && !uploadedImage) || isLoading} size="sm">
+        <Button onClick={uploadedImageFile ? sendWithImage : () => sendMessage()} disabled={(!inputMessage.trim() && !uploadedImage) || isLoading} size="sm" aria-label="Send message">
           {isLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </Button>
       </div>
@@ -374,10 +375,11 @@ export const AIAssistantHub = () => {
               size="sm"
               onClick={() => { if (voiceEnabled) stopSpeaking(); setVoiceEnabled(!voiceEnabled); }}
               className="h-8 w-8 p-0"
+              aria-label={voiceEnabled ? "Turn off spoken replies" : "Turn on spoken replies"}
             >
               {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </Button>
-            <Button variant="ghost" size="sm" onClick={clearChat} className="h-8 w-8 p-0">
+            <Button variant="ghost" size="sm" onClick={clearChat} aria-label="Clear this conversation" className="h-8 w-8 p-0">
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>

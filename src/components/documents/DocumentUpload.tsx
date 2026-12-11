@@ -229,7 +229,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
           <div className="space-y-2">
             <Label htmlFor="document-type">Document Type</Label>
             <Select value={documentType} onValueChange={setDocumentType}>
-              <SelectTrigger>
+              <SelectTrigger id="document-type">
                 <SelectValue placeholder="Select document type" />
               </SelectTrigger>
               <SelectContent>

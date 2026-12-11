@@ -98,7 +98,13 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
               )}
             </div>
 
-            <Button variant="ghost" size="icon" className="relative" onClick={() => navigate(`/${user?.role || "farmer"}/notifications`)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative"
+              aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : "Notifications"}
+              onClick={() => navigate(`/${user?.role || "farmer"}/notifications`)}
+            >
               <Bell className="h-5 w-5" />
               {notificationCount > 0 && (
                 <Badge
