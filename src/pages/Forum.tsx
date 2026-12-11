@@ -24,7 +24,7 @@ const Forum = () => {
         userRole={user.role}
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <CommunityForum />
       </main>
     </div>

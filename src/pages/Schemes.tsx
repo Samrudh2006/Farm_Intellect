@@ -420,7 +420,7 @@ const Schemes = () => {
 
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="farmer" />
 
-      <main className="space-y-6 p-6 md:ml-64">
+      <main id="main-content" tabIndex={-1} className="space-y-6 p-6 md:ml-64">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h2 className="text-3xl font-bold text-foreground">Government Schemes & Eligibility Wizard</h2>

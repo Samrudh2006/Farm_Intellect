@@ -22,7 +22,7 @@ const Notifications = () => {
         userRole={user.role}
       />
 
-      <main className="space-y-6 p-6 md:ml-64">
+      <main id="main-content" tabIndex={-1} className="space-y-6 p-6 md:ml-64">
         <AlertEnginePanel />
         <NotificationCenter />
       </main>

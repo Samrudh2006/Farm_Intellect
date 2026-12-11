@@ -181,7 +181,7 @@ const Index = () => {
           </div>
         </div>
       </motion.header>
-      <main id="main-content">
+      <main tabIndex={-1} id="main-content">
 
       {/* Hero Section with Background Image */}
       <section className="relative py-20 lg:py-32 overflow-hidden min-h-[85vh] flex items-center">

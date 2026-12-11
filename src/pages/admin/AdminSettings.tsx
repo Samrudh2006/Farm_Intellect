@@ -83,7 +83,7 @@ const AdminSettings = () => {
       <div className="min-h-screen bg-background">
         <Header user={user} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole={user.role} />
-        <main className="md:ml-64 p-6 space-y-6">
+        <main id="main-content" tabIndex={-1} className="md:ml-64 p-6 space-y-6">
           {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-48 rounded-xl" />)}
         </main>
       </div>
@@ -95,7 +95,7 @@ const AdminSettings = () => {
       <Header user={user} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole={user.role} />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gradient-saffron-navy">⚙️ System Configuration</h1>

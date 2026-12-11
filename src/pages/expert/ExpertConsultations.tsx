@@ -113,7 +113,7 @@ const ExpertConsultations = () => {
     <div className="min-h-screen bg-background">
       <Header user={{ name: user.name, role: "expert" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="expert" />
-      <main className="md:ml-64 pt-16 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="space-y-6">
           <h1 className="text-3xl font-bold text-gradient-tricolor">🔬 Consultation Queue</h1>
 

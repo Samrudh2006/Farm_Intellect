@@ -15,7 +15,7 @@ const ExpertDashboardPage = () => {
     <div className="min-h-screen bg-background">
       <Header user={{ name: user.name, role: "expert" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="expert" />
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="relative rounded-2xl overflow-hidden mb-6 h-48">
           <img src={heroImage} alt="Farm landscape" className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-foreground/70 to-foreground/30" />

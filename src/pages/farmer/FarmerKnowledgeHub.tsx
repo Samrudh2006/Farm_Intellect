@@ -15,7 +15,7 @@ const FarmerKnowledgeHub = () => {
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
       />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="farmer" />
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <KnowledgeHub />
       </main>
     </div>
