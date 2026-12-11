@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { useReplyFeedback } from "@/hooks/useReplyFeedback";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,7 @@ interface Message {
 export const AIChatbot = () => {
   const { t, language } = useLanguage();
   const [messages, setMessages] = useState<Message[]>([]);
+  const { ratingFor, rateReply } = useReplyFeedback();
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
@@ -203,8 +205,26 @@ export const AIChatbot = () => {
                         <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} className="h-6 w-6 p-0 hover:bg-primary/10">
                           <Copy className="h-3 w-3" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 hover:bg-primary/10"><ThumbsUp className="h-3 w-3" /></Button>
-                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 hover:bg-destructive/10"><ThumbsDown className="h-3 w-3" /></Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => rateReply(message.content, "up")}
+                          aria-pressed={ratingFor(message.content) === "up"}
+                          aria-label={ratingFor(message.content) === "up" ? "Helpful, saved on this device" : "This reply was helpful"}
+                          className={`h-6 w-6 p-0 hover:bg-primary/10 ${ratingFor(message.content) === "up" ? "text-primary" : ""}`}
+                        >
+                          <ThumbsUp className={`h-3 w-3 ${ratingFor(message.content) === "up" ? "fill-current" : ""}`} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => rateReply(message.content, "down")}
+                          aria-pressed={ratingFor(message.content) === "down"}
+                          aria-label={ratingFor(message.content) === "down" ? "Not helpful, saved on this device" : "This reply was not helpful"}
+                          className={`h-6 w-6 p-0 hover:bg-destructive/10 ${ratingFor(message.content) === "down" ? "text-destructive" : ""}`}
+                        >
+                          <ThumbsDown className={`h-3 w-3 ${ratingFor(message.content) === "down" ? "fill-current" : ""}`} />
+                        </Button>
                       </>
                     )}
                   </div>
