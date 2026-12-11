@@ -106,28 +106,45 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
       return res.status(400).json({ error: 'Invalid document type' });
     }
 
-    const scanResult = await scanFileForThreats(req.file.path);
+    // The temporary upload path arrives on the request, so it is resolved
+    // against the documents directory once and every later use goes through
+    // that resolved value (CodeQL js/path-injection). Multer generates the
+    // name, but this route should not depend on that to stay inside the
+    // directory.
+    const uploadedPath = resolveSafeDocumentPath(req.file.path);
+    const uploadedName = path.basename(String(req.file.filename || ''));
+    if (!uploadedPath || !/^doc-\d+-\d+\.[A-Za-z0-9]+$/.test(uploadedName)) {
+      if (uploadedPath) {
+        safeUnlink(uploadedPath);
+      }
+      logger.warn('Rejected upload with an unexpected temporary path or file name', {
+        userId: req.user.id,
+      });
+      return res.status(400).json({ error: 'Invalid upload' });
+    }
+
+    const scanResult = await scanFileForThreats(uploadedPath);
     if (scanResult.status === 'infected') {
-      safeUnlink(req.file.path);
+      safeUnlink(uploadedPath);
       return res.status(400).json({ error: 'Malware detected in uploaded file.' });
     }
     if (scanResult.status === 'failed') {
-      safeUnlink(req.file.path);
+      safeUnlink(uploadedPath);
       return res.status(500).json({ error: 'File scan failed. Please try again later.' });
     }
 
     // Object storage when it is configured, the instance temp path otherwise.
-    let storedFilePath = req.file.path;
+    let storedFilePath = uploadedPath;
     if (hasObjectStorage) {
-      const objectKey = buildDocumentObjectKey(req.user.id, req.file.filename);
-      const stored = await putDocumentObject(objectKey, fs.readFileSync(req.file.path), req.file.mimetype);
+      const objectKey = buildDocumentObjectKey(req.user.id, uploadedName);
+      const stored = await putDocumentObject(objectKey, fs.readFileSync(uploadedPath), req.file.mimetype);
       if (stored) {
         storedFilePath = toObjectReference(stored.bucket, stored.key);
-        safeUnlink(req.file.path);
+        safeUnlink(uploadedPath);
       } else {
         logger.warn('Document stored on the instance temp path: object storage is unavailable', {
           userId: req.user.id,
-          fileName: req.file.filename,
+          fileName: uploadedName,
         });
       }
     }
@@ -136,7 +153,7 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
       data: {
         userId: req.user.id,
         type,
-        fileName: req.file.filename,
+        fileName: uploadedName,
         filePath: storedFilePath,
         originalName: req.file.originalname,
         mimeType: req.file.mimetype,
@@ -161,7 +178,7 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
     
     // Clean up uploaded file if database operation failed
     if (req.file) {
-      safeUnlink(req.file.path);
+      safeUnlink(resolveSafeDocumentPath(req.file.path));
     }
     
     res.status(500).json({ error: 'Failed to upload document' });
