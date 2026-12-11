@@ -25,7 +25,7 @@ const MerchantNotifications = () => {
         <div className="space-y-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gradient-saffron-navy">
-              🔔 Business Notifications
+              Business Notifications
             </h1>
             <p className="text-muted-foreground text-lg mt-2">
               Stay updated with partnership opportunities and market alerts

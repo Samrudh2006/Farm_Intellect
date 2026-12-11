@@ -29,7 +29,7 @@ const ExpertAIAdvisory = () => {
         <div className="space-y-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gradient-tricolor">
-              🧠 Expert AI Advisory Engine
+              Expert AI Advisory Engine
             </h1>
             <p className="text-muted-foreground text-lg mt-2">
               Advanced agricultural intelligence for expert recommendations

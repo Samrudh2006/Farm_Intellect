@@ -28,7 +28,7 @@ const AdminNotifications = () => {
         <div className="space-y-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gradient-saffron-navy">
-              🔔 System Notifications
+              System Notifications
             </h1>
             <p className="text-muted-foreground text-lg mt-2">
               Monitor platform alerts and administrative notifications

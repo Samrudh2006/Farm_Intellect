@@ -115,7 +115,7 @@ const ExpertConsultations = () => {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="expert" />
       <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="space-y-6">
-          <h1 className="text-3xl font-bold text-gradient-tricolor">🔬 Consultation Queue</h1>
+          <h1 className="text-3xl font-bold text-gradient-tricolor">Consultation Queue</h1>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
@@ -152,7 +152,7 @@ const ExpertConsultations = () => {
                         <span className="text-xs text-muted-foreground">{c.created_at ? format(new Date(c.created_at), "MMM dd, HH:mm") : ""}</span>
                       </div>
                       <p className="text-sm text-muted-foreground">{c.description}</p>
-                      {c.resolution && <p className="text-sm text-chakra bg-primary/5 p-2 rounded">✅ {c.resolution}</p>}
+                      {c.resolution && <p className="text-sm text-chakra bg-primary/5 p-2 rounded">{c.resolution}</p>}
                       <div className="flex gap-2">
                         {c.status === "pending" && (
                           <Button size="sm" onClick={() => handleAssign(c.id)}>Take Case</Button>

@@ -220,7 +220,7 @@ export const WeatherMarketAPI = () => {
           </div>
           <div className="mt-4 p-3 bg-primary/5 rounded-lg">
             <p className="text-sm text-chakra">
-              💡 <strong>Tip:</strong> Prices sourced from government mandis & AI analysis. Best selling time is usually morning hours.
+              <strong>Tip:</strong> Prices sourced from government mandis & AI analysis. Best selling time is usually morning hours.
             </p>
           </div>
         </CardContent>

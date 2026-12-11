@@ -98,7 +98,7 @@ const AdminSettings = () => {
       <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-gradient-saffron-navy">⚙️ System Configuration</h1>
+            <h1 className="text-4xl font-bold text-gradient-saffron-navy">System Configuration</h1>
             <p className="text-muted-foreground text-lg mt-2">Configure platform settings and system preferences</p>
           </div>
 

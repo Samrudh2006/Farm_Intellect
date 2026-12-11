@@ -159,10 +159,10 @@ export const AIChatbot = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setVoiceEnabled(!voiceEnabled)} className="h-8 w-8 p-0 hover:bg-primary/10">
+            <Button variant="ghost" size="sm" onClick={() => setVoiceEnabled(!voiceEnabled)} className="h-10 w-10 p-0 hover:bg-primary/10">
               {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </Button>
-            <Button variant="ghost" size="sm" onClick={clearChat} className="h-8 w-8 p-0 hover:bg-destructive/10">
+            <Button variant="ghost" size="sm" onClick={clearChat} className="h-10 w-10 p-0 hover:bg-destructive/10">
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>
@@ -202,7 +202,7 @@ export const AIChatbot = () => {
                     <span>{message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                     {message.type === "assistant" && (
                       <>
-                        <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} className="h-6 w-6 p-0 hover:bg-primary/10">
+                        <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} className="h-10 w-10 p-0 hover:bg-primary/10">
                           <Copy className="h-3 w-3" />
                         </Button>
                         <Button
@@ -292,7 +292,7 @@ export const AIChatbot = () => {
           <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-2">
               Press Enter to send
-              {isListening && <Badge variant="secondary" className="animate-pulse">🎤 Listening...</Badge>}
+              {isListening && <Badge variant="secondary" className="animate-pulse">Listening...</Badge>}
             </span>
             <Badge variant="secondary" className="text-xs">Powered by Farm Intellect</Badge>
           </div>

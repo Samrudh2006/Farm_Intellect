@@ -183,7 +183,7 @@ const ExpertKnowledgeHub = () => {
       <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold text-gradient-tricolor">📚 Knowledge Hub</h1>
+            <h1 className="text-3xl font-bold text-gradient-tricolor">Knowledge Hub</h1>
             <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
               <DialogTrigger asChild>
                 <Button><Plus className="h-4 w-4 mr-2" /> New Article</Button>

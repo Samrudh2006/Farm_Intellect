@@ -215,7 +215,7 @@ export const AIAssistantHub = () => {
     const reader = new FileReader();
     reader.onload = (ev) => setUploadedImage(ev.target?.result as string);
     reader.readAsDataURL(file);
-    toast.success("📷 Photo ready! Click Send or describe the issue for diagnosis.");
+    toast.success("Photo ready! Click Send or describe the issue for diagnosis.");
   };
 
   const removeImage = () => {
@@ -299,8 +299,8 @@ export const AIAssistantHub = () => {
             {message.id !== "streaming" && message.type === "assistant" && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span>{message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                <Button variant="ghost" size="sm" onClick={() => speakText(message.content)} aria-label="Read this reply aloud" className="h-6 w-6 p-0"><Volume2 className="h-3 w-3" /></Button>
-                <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} aria-label="Copy this reply" className="h-6 w-6 p-0"><Copy className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="sm" onClick={() => speakText(message.content)} aria-label="Read this reply aloud" className="h-10 w-10 p-0"><Volume2 className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} aria-label="Copy this reply" className="h-10 w-10 p-0"><Copy className="h-3 w-3" /></Button>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -343,7 +343,7 @@ export const AIAssistantHub = () => {
           <div className="relative inline-flex items-start gap-3 bg-muted/50 rounded-lg p-2 border border-primary/20">
             <img src={uploadedImage} alt="Crop photo" className="h-16 w-16 rounded-lg object-cover shadow" />
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-medium text-foreground">📷 Crop photo attached</p>
+              <p className="text-xs font-medium text-foreground">Crop photo attached</p>
               <p className="text-xs text-muted-foreground mt-0.5">Ready for AI diagnosis</p>
               {isAnalyzingImage && (
                 <div className="flex items-center gap-1.5 mt-1">
@@ -357,7 +357,7 @@ export const AIAssistantHub = () => {
               size="sm"
               onClick={removeImage}
               aria-label="Remove the attached photo"
-              className="h-6 w-6 p-0 shrink-0"
+              className="h-10 w-10 p-0 shrink-0"
             >
               <X className="h-3 w-3" />
             </Button>
@@ -408,8 +408,8 @@ export const AIAssistantHub = () => {
       <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
           {t('ai.press_enter') || "Press Enter to send"}
-          {isListening && <Badge variant="secondary" className="animate-pulse">🎤 {t('ai.listening') || "Listening..."}</Badge>}
-          {isSpeaking && <Badge variant="default" className="animate-pulse">🔊 {t('ai.speaking') || "Speaking..."}</Badge>}
+          {isListening && <Badge variant="secondary" className="animate-pulse">{t('ai.listening') || "Listening..."}</Badge>}
+          {isSpeaking && <Badge variant="default" className="animate-pulse">{t('ai.speaking') || "Speaking..."}</Badge>}
         </span>
       </div>
     </div>
@@ -438,12 +438,12 @@ export const AIAssistantHub = () => {
               variant={voiceEnabled ? "default" : "ghost"}
               size="sm"
               onClick={() => { if (voiceEnabled) stopSpeaking(); setVoiceEnabled(!voiceEnabled); }}
-              className="h-8 w-8 p-0"
+              className="h-10 w-10 p-0"
               aria-label={voiceEnabled ? "Turn off spoken replies" : "Turn on spoken replies"}
             >
               {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </Button>
-            <Button variant="ghost" size="sm" onClick={clearChat} aria-label="Clear this conversation" className="h-8 w-8 p-0">
+            <Button variant="ghost" size="sm" onClick={clearChat} aria-label="Clear this conversation" className="h-10 w-10 p-0">
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>

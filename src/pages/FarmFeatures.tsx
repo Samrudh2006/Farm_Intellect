@@ -60,7 +60,7 @@ const FarmFeatures = () => {
       <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-gradient-tricolor">Smart Farm Features 🌾</h1>
+            <h1 className="text-4xl font-bold text-gradient-tricolor">Smart Farm Features</h1>
             <p className="text-muted-foreground text-lg mt-2">Remaining roadmap capabilities are now grouped into one farmer-ready launchpad.</p>
           </div>
 

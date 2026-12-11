@@ -109,7 +109,7 @@ const SmsRegister = () => {
     }
     setDone(true);
     toast({
-      title: "✅ Registered",
+      title: "Registered",
       description: "Free tier is active. For paid upgrades, contact your local Krishi Sevak/Sarpanch or platform support.",
     });
   };
@@ -148,7 +148,7 @@ const SmsRegister = () => {
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-chakra">
                     <ShieldCheck className="h-7 w-7" />
                   </div>
-                  <h3 className="text-xl font-semibold">You're in! 🎉</h3>
+                  <h3 className="text-xl font-semibold">You're in!</h3>
                   <p className="text-sm text-muted-foreground">
                     Your first SMS will arrive within 24 hours. Reply <strong>STOP</strong> any time to opt out.
                   </p>

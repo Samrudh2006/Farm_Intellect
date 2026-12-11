@@ -72,7 +72,7 @@ const MerchantFarmers = () => {
       <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-gradient-saffron-navy">🤝 Partner Farmers Network</h1>
+            <h1 className="text-4xl font-bold text-gradient-saffron-navy">Partner Farmers Network</h1>
             <p className="text-muted-foreground text-lg mt-2">
               Farmers registered on this platform, with the contact details they chose to share
             </p>
