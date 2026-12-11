@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Cloud, Sun, CloudRain, Wind, Droplets, Thermometer, CloudSun, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchWeatherByCity } from "@/lib/openMeteo";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { LottieAnimation, LOTTIE_URLS } from "@/components/ui/lottie-animation";
 
@@ -23,37 +23,20 @@ export const WeatherWidget = () => {
       setLoading(true);
       try {
         const city = user?.location || "Chandigarh";
-        const res = await supabase.functions.invoke("weather", { body: { city } });
-        if (res.data?.current) {
-          const cur = res.data.current;
-          const fore = res.data.forecast;
-
-          const dailyMap = new Map<string, any[]>();
-          for (const item of (fore?.list || [])) {
-            const date = item.dt_txt.split(" ")[0];
-            if (!dailyMap.has(date)) dailyMap.set(date, []);
-            dailyMap.get(date)!.push(item);
-          }
-
-          const forecast = Array.from(dailyMap.entries()).slice(0, 5).map(([date, items], i) => {
-            const temps = items.map((it: any) => it.main.temp);
-            const cond = items[Math.floor(items.length / 2)].weather[0].main;
-            return {
-              day: i === 0 ? "Today" : new Date(date).toLocaleDateString("en-IN", { weekday: "short" }),
-              temp: Math.round(temps.reduce((a: number, b: number) => a + b, 0) / temps.length),
-              condition: cond,
-            };
-          });
-
-          setWeather({
-            temperature: Math.round(cur.main.temp),
-            humidity: cur.main.humidity,
-            windSpeed: Math.round(cur.wind.speed * 3.6),
-            condition: cur.weather[0].main,
-            description: cur.weather[0].description,
-            forecast,
-          });
-        }
+        const data = await fetchWeatherByCity(city);
+        const cur = data.current;
+        setWeather({
+          temperature: cur.temp,
+          humidity: cur.humidity,
+          windSpeed: cur.wind,
+          condition: cur.condition,
+          description: cur.description,
+          forecast: data.days.slice(0, 5).map((day, i) => ({
+            day: i === 0 ? "Today" : new Date(day.date).toLocaleDateString("en-IN", { weekday: "short" }),
+            temp: Math.round((day.tempMax + day.tempMin) / 2),
+            condition: day.condition,
+          })),
+        });
       } catch (e) {
         console.error("Weather widget error:", e);
       }
