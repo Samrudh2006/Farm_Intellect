@@ -16,6 +16,10 @@ export interface LandingStat {
   id: LandingStatId;
   value: number;
   labelKey: string;
+  /** Source name and recording date kept apart so the page can translate the
+   *  words around them; the dataset names themselves are proper nouns. */
+  source: string;
+  recorded: string | null;
   note: string;
 }
 
@@ -40,18 +44,24 @@ export const getLandingStats = (): LandingStat[] => [
     id: "crops",
     value: cropsData.length,
     labelKey: "landing.stats.crops",
+    source: cropsDataMetadata.source,
+    recorded: recordedOn(cropsDataMetadata.lastUpdated),
     note: describeDataset(cropsDataMetadata),
   },
   {
     id: "mandi",
     value: mandiPrices.length,
     labelKey: "landing.stats.mandi",
+    source: mandiPricesMetadata.source,
+    recorded: recordedOn(mandiPricesMetadata.lastUpdated),
     note: describeDataset(mandiPricesMetadata),
   },
   {
     id: "diseases",
     value: cropDiseases.length,
     labelKey: "landing.stats.diseases",
+    source: cropDiseasesMetadata.source,
+    recorded: recordedOn(cropDiseasesMetadata.lastUpdated),
     note: describeDataset(cropDiseasesMetadata),
   },
 ];

@@ -378,5 +378,9 @@
   "hero.subtitle": "భారతీయ పొలాల కోసం",
   "landing.stats.crops": "పంట మార్గదర్శిలోని పంటలు",
   "landing.stats.mandi": "మార్కెట్ ధర నమోదులు",
-  "landing.stats.diseases": "వ్యాధి నమోదులు"
+  "landing.stats.diseases": "వ్యాధి నమోదులు",
+  "landing.stats.source.crops": "ICAR కాలానుగుణ పంట సూచనలు",
+  "landing.stats.source.mandi": "AGMARKNET, eNAM, APMC మార్కెట్ డేటా",
+  "landing.stats.source.diseases": "PlantVillage, ICAR పంట సంరక్షణ సూచనలు",
+  "landing.stats.recorded": "నమోదు తేదీ"
 }

@@ -378,5 +378,9 @@
   "landing.stats.note": "ऐप में रखे संदर्भ डेटा की गिनती, उपयोगकर्ताओं की संख्या नहीं।",
   "landing.stats.crops": "फ़सल गाइड में फ़सलें",
   "landing.stats.mandi": "मंडी भाव के रिकॉर्ड",
-  "landing.stats.diseases": "रोग प्रविष्टियाँ"
+  "landing.stats.diseases": "रोग प्रविष्टियाँ",
+  "landing.stats.source.crops": "ICAR मौसमी फ़सल संदर्भ",
+  "landing.stats.source.mandi": "AGMARKNET, eNAM, APMC मंडी डेटा",
+  "landing.stats.source.diseases": "PlantVillage, ICAR फ़सल सुरक्षा संदर्भ",
+  "landing.stats.recorded": "रिकॉर्ड की तारीख़"
 }

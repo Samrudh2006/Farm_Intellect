@@ -190,7 +190,7 @@ const Index = () => {
           <motion.img
                         src={heroFarmingImg}
             alt={t('landing.hero_image_alt')}
-            className="w-full h-[130%] object-cover absolute top-[-15%]"
+            className="w-full h-[130%] object-cover object-[72%_center] absolute top-[-15%]"
             loading="eager"
             fetchPriority="high"
             decoding="async"
@@ -203,7 +203,8 @@ const Index = () => {
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center space-y-6 rounded-3xl bg-background/80 px-4 py-8 shadow-sm backdrop-blur-sm sm:px-10 sm:py-10">
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <div className="relative inline-block rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(250,248,245,0.84)_0%,rgba(250,248,245,0.6)_48%,rgba(250,248,245,0)_86%)] px-8 py-10 sm:bg-[radial-gradient(ellipse_at_center,rgba(250,248,245,0.84)_0%,rgba(250,248,245,0.6)_46%,rgba(250,248,245,0.22)_70%,rgba(250,248,245,0)_92%)] sm:px-16 sm:py-14">
             {/* Animated Ashoka Chakra */}
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
@@ -235,7 +236,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-4xl lg:text-7xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
+              className="text-4xl lg:text-7xl font-extrabold text-foreground leading-tight font-heading"
             >
               {t('hero.title')}{' '}
               <motion.span
@@ -252,7 +253,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
-              className="text-xl text-foreground/90 max-w-2xl mx-auto"
+              className="text-xl text-foreground/90 max-w-2xl mx-auto [text-shadow:0_1px_1px_rgba(250,248,245,0.95),0_0_14px_rgba(250,248,245,0.7)]"
             >
               {t('hero.description')}
             </motion.p>
@@ -283,6 +284,7 @@ const Index = () => {
                 {t('hero.demo')}
               </Button>
             </motion.div>
+            </div>
           </div>
         </div>
       </section>
@@ -467,7 +469,7 @@ const Index = () => {
                             className="text-4xl font-bold text-foreground"
                           />
                           <div className="text-sm font-medium text-foreground">{stat.label}</div>
-                          <div className="text-sm text-muted-foreground">{stat.note}</div>
+                          <div className="text-sm text-muted-foreground">{t(`landing.stats.source.${stat.id}`)}{stat.recorded ? `, ${t('landing.stats.recorded')} ${stat.recorded}` : ""}</div>
                         </div>
                       </div>
                     </ScrollReveal>
