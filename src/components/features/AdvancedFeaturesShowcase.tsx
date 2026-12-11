@@ -74,8 +74,8 @@ export const AdvancedFeaturesShowcase = () => {
     },
     {
       id: "price-predictor",
-      title: "Market Price Predictor",
-      description: "ML algorithms predict crop prices up to 90 days ahead",
+      title: "Mandi Prices",
+      description: "Recorded AGMARKNET prices market by market, with no forecast attached",
       component: <MarketPricePredictor />,
       badge: "PREDICTIVE",
       icon: <Star className="h-5 w-5" />
@@ -91,7 +91,7 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "collaboration-hub",
       title: "Farmer Collaboration Hub",
-      description: "Connect with 100K+ farmers, share knowledge, get expert help",
+      description: "Share questions and answers with other farmers, and reach an expert",
       component: <FarmerCollaborationHub />,
       badge: "COMMUNITY",
       icon: <Rocket className="h-5 w-5" />
