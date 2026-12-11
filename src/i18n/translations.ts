@@ -412,7 +412,7 @@ function full(code: string, partial: Record<string, string>): Record<string, str
 }
 
 const hi: Record<string, string> = full('hi', {
- 'auth.welcome': 'स्मार्ट क्रॉप एडवाइजरी में आपका स्वागत है',
+ 'auth.welcome': 'Farm Intellect में आपका स्वागत है',
  'auth.signin_farmer': 'किसान के रूप में साइन इन करें',
  'auth.signin_merchant': 'व्यापारी के रूप में साइन इन करें',
  'auth.signin_expert': 'विशेषज्ञ के रूप में साइन इन करें',
@@ -476,7 +476,7 @@ const hi: Record<string, string> = full('hi', {
  'nav.merchants': 'व्यापारी',
  'nav.polls': 'मतदान',
  'nav.schemes': 'सरकारी योजनाएं',
- 'hero.title': 'स्मार्ट क्रॉप एडवाइजरी',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'स्मार्ट खेती के लिए',
  'features.highlight': 'सब कुछ',
@@ -571,7 +571,7 @@ const hi: Record<string, string> = full('hi', {
  'nav.users': ' उपयोगकर्ता',
  'nav.analytics': ' विश्लेषण',
  'nav.settings': ' सेटिंग्स',
- 'header.app_title': 'स्मार्ट क्रॉप एडवाइजरी',
+ 'header.app_title': 'Farm Intellect',
  // Crops page - Hindi
  'crops.title': 'मेरी फसलें',
  'crops.subtitle': 'अपनी फसल रोपण का प्रबंधन और निगरानी करें',
@@ -638,7 +638,7 @@ const hi: Record<string, string> = full('hi', {
 });
 
 const bn: Record<string, string> = full('bn', {
- 'auth.welcome': 'স্মার্ট ক্রপ অ্যাডভাইজরিতে স্বাগতম',
+ 'auth.welcome': 'Farm Intellectতে স্বাগতম',
  'auth.signin_farmer': 'কৃষক হিসেবে সাইন ইন করুন',
  'auth.signin_merchant': 'ব্যবসায়ী হিসেবে সাইন ইন করুন',
  'auth.signin_expert': 'বিশেষজ্ঞ হিসেবে সাইন ইন করুন',
@@ -702,7 +702,7 @@ const bn: Record<string, string> = full('bn', {
  'nav.merchants': 'ব্যবসায়ী',
  'nav.polls': 'ভোট',
  'nav.schemes': 'সরকারি প্রকল্প',
- 'hero.title': 'স্মার্ট ক্রপ অ্যাডভাইজরি',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'স্মার্ট চাষের জন্য',
  'features.highlight': 'সবকিছু',
@@ -766,7 +766,7 @@ const bn: Record<string, string> = full('bn', {
  'nav.users': ' ব্যবহারকারী',
  'nav.analytics': ' বিশ্লেষণ',
  'nav.settings': ' সেটিংস',
- 'header.app_title': 'স্মার্ট ক্রপ অ্যাডভাইজরি',
+ 'header.app_title': 'Farm Intellect',
  // Crops page - Bengali
  'crops.title': 'আমার ফসল',
  'crops.subtitle': 'আপনার ফসল রোপণ পরিচালনা ও পর্যবেক্ষণ করুন',
@@ -833,7 +833,7 @@ const bn: Record<string, string> = full('bn', {
 });
 
 const te: Record<string, string> = full('te', {
- 'auth.welcome': 'స్మార్ట్ క్రాప్ అడ్వైజరీకి స్వాగతం',
+ 'auth.welcome': 'Farm Intellectకి స్వాగతం',
  'auth.signin_farmer': 'రైతుగా సైన్ ఇన్ చేయండి',
  'auth.signin_merchant': 'వ్యాపారిగా సైన్ ఇన్ చేయండి',
  'auth.signin_expert': 'నిపుణుడిగా సైన్ ఇన్ చేయండి',
@@ -897,7 +897,7 @@ const te: Record<string, string> = full('te', {
  'nav.merchants': 'వ్యాపారులు',
  'nav.polls': 'పోల్స్',
  'nav.schemes': 'ప్రభుత్వ పథకాలు',
- 'hero.title': 'స్మార్ట్ క్రాప్ అడ్వైజరీ',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'స్మార్ట్ వ్యవసాయానికి',
  'features.highlight': 'అంతా',
@@ -972,11 +972,11 @@ const te: Record<string, string> = full('te', {
  'nav.users': ' వినియోగదారులు',
  'nav.analytics': ' విశ్లేషణ',
  'nav.settings': ' సెట్టింగ్‌లు',
- 'header.app_title': 'స్మార్ట్ క్రాప్ అడ్వైజరీ',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const ta: Record<string, string> = full('ta', {
- 'auth.welcome': 'ஸ்மார்ட் க்ராப் அட்வைசரிக்கு வரவேற்கிறோம்',
+ 'auth.welcome': 'Farm Intellectக்கு வரவேற்கிறோம்',
  'auth.signin_farmer': 'விவசாயியாக உள்நுழைக',
  'auth.signin_merchant': 'வணிகராக உள்நுழைக',
  'auth.signin_expert': 'நிபுணராக உள்நுழைக',
@@ -1040,7 +1040,7 @@ const ta: Record<string, string> = full('ta', {
  'nav.merchants': 'வணிகர்கள்',
  'nav.polls': 'வாக்கெடுப்பு',
  'nav.schemes': 'அரசு திட்டங்கள்',
- 'hero.title': 'ஸ்மார்ட் க்ராப் அட்வைசரி',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'ஸ்மார்ட் விவசாயத்திற்கு',
  'features.highlight': 'எல்லாம்',
@@ -1104,7 +1104,7 @@ const ta: Record<string, string> = full('ta', {
  'nav.users': ' பயனர்கள்',
  'nav.analytics': ' பகுப்பாய்வு',
  'nav.settings': ' அமைப்புகள்',
- 'header.app_title': 'ஸ்மார்ட் க்ராப் அட்வைசரி',
+ 'header.app_title': 'Farm Intellect',
  // Crops page - Tamil
  'crops.title': 'எனது பயிர்கள்',
  'crops.subtitle': 'உங்கள் பயிர் நடவுகளை நிர்வகித்து கண்காணிக்கவும்',
@@ -1171,7 +1171,7 @@ const ta: Record<string, string> = full('ta', {
 });
 
 const mr: Record<string, string> = full('mr', {
- 'auth.welcome': 'स्मार्ट क्रॉप अॅडव्हायझरीमध्ये आपले स्वागत आहे',
+ 'auth.welcome': 'Farm Intellectमध्ये आपले स्वागत आहे',
  'auth.signin_farmer': 'शेतकरी म्हणून साइन इन करा',
  'auth.signin_merchant': 'व्यापारी म्हणून साइन इन करा',
  'auth.signin_expert': 'तज्ञ म्हणून साइन इन करा',
@@ -1235,7 +1235,7 @@ const mr: Record<string, string> = full('mr', {
  'nav.merchants': 'व्यापारी',
  'nav.polls': 'मतदान',
  'nav.schemes': 'सरकारी योजना',
- 'hero.title': 'स्मार्ट क्रॉप अॅडव्हायझरी',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'स्मार्ट शेतीसाठी',
  'features.highlight': 'सर्वकाही',
@@ -1299,11 +1299,11 @@ const mr: Record<string, string> = full('mr', {
  'nav.users': ' वापरकर्ते',
  'nav.analytics': ' विश्लेषण',
  'nav.settings': ' सेटिंग्ज',
- 'header.app_title': 'स्मार्ट क्रॉप अॅडव्हायझरी',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const gu: Record<string, string> = full('gu', {
- 'auth.welcome': 'સ્માર્ટ ક્રોપ એડવાઈઝરીમાં આપનું સ્વાગત છે',
+ 'auth.welcome': 'Farm Intellectમાં આપનું સ્વાગત છે',
  'auth.signin_farmer': 'ખેડૂત તરીકે સાઈન ઇન કરો',
  'auth.signin_merchant': 'વેપારી તરીકે સાઈન ઇન કરો',
  'auth.signin_expert': 'નિષ્ણાત તરીકે સાઈન ઇન કરો',
@@ -1367,7 +1367,7 @@ const gu: Record<string, string> = full('gu', {
  'nav.merchants': 'વેપારીઓ',
  'nav.polls': 'મતદાન',
  'nav.schemes': 'સરકારી યોજનાઓ',
- 'hero.title': 'સ્માર્ટ ક્રોપ એડવાઈઝરી',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'સ્માર્ટ ખેતી માટે',
  'features.highlight': 'બધું',
@@ -1431,11 +1431,11 @@ const gu: Record<string, string> = full('gu', {
  'nav.users': ' વપરાશકર્તાઓ',
  'nav.analytics': ' વિશ્લેષણ',
  'nav.settings': ' સેટિંગ્સ',
- 'header.app_title': 'સ્માર્ટ ક્રોપ એડવાઈઝરી',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const kn: Record<string, string> = full('kn', {
- 'auth.welcome': 'ಸ್ಮಾರ್ಟ್ ಕ್ರಾಪ್ ಅಡ್ವೈಸರಿಗೆ ಸ್ವಾಗತ',
+ 'auth.welcome': 'Farm Intellectಗೆ ಸ್ವಾಗತ',
  'auth.signin_farmer': 'ರೈತರಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ',
  'auth.signin_merchant': 'ವ್ಯಾಪಾರಿಯಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ',
  'auth.signin_expert': 'ತಜ್ಞರಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ',
@@ -1499,7 +1499,7 @@ const kn: Record<string, string> = full('kn', {
  'nav.merchants': 'ವ್ಯಾಪಾರಿಗಳು',
  'nav.polls': 'ಮತದಾನ',
  'nav.schemes': 'ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು',
- 'hero.title': 'ಸ್ಮಾರ್ಟ್ ಕ್ರಾಪ್ ಅಡ್ವೈಸರಿ',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'ಸ್ಮಾರ್ಟ್ ಕೃಷಿಗಾಗಿ',
  'features.highlight': 'ಎಲ್ಲವೂ',
@@ -1553,12 +1553,12 @@ const kn: Record<string, string> = full('kn', {
  'nav.users': ' ಬಳಕೆದಾರರು',
  'nav.analytics': ' ವಿಶ್ಲೇಷಣೆ',
  'nav.settings': ' ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
- 'header.app_title': 'ಸ್ಮಾರ್ಟ್ ಕ್ರಾಪ್ ಅಡ್ವೈಸರಿ',
+ 'header.app_title': 'Farm Intellect',
 });
 
 
 const ml: Record<string, string> = full('ml', {
- 'auth.welcome': 'സ്മാർട്ട് ക്രോപ്പ് അഡ്വൈസറിയിലേക്ക് സ്വാഗതം',
+ 'auth.welcome': 'Farm Intellectയിലേക്ക് സ്വാഗതം',
  'auth.signin_farmer': 'കർഷകനായി സൈൻ ഇൻ ചെയ്യുക',
  'auth.signin_merchant': 'വ്യാപാരിയായി സൈൻ ഇൻ ചെയ്യുക',
  'auth.signin_expert': 'വിദഗ്ധനായി സൈൻ ഇൻ ചെയ്യുക',
@@ -1622,7 +1622,7 @@ const ml: Record<string, string> = full('ml', {
  'nav.merchants': 'വ്യാപാരികൾ',
  'nav.polls': 'വോട്ടെടുപ്പ്',
  'nav.schemes': 'സർക്കാർ പദ്ധതികൾ',
- 'hero.title': 'സ്മാർട്ട് ക്രോപ്പ് അഡ്വൈസറി',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'സ്മാർട്ട് കൃഷിക്കായി',
  'features.highlight': 'എല്ലാം',
@@ -1676,11 +1676,11 @@ const ml: Record<string, string> = full('ml', {
  'nav.users': ' ഉപയോക്താക്കൾ',
  'nav.analytics': ' വിശകലനം',
  'nav.settings': ' ക്രമീകരണങ്ങൾ',
- 'header.app_title': 'സ്മാർട്ട് ക്രോപ്പ് അഡ്വൈസറി',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const pa: Record<string, string> = full('pa', {
- 'auth.welcome': 'ਸਮਾਰਟ ਕ੍ਰਾਪ ਐਡਵਾਈਜ਼ਰੀ ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ',
+ 'auth.welcome': 'Farm Intellect ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ',
  'auth.signin_farmer': 'ਕਿਸਾਨ ਵਜੋਂ ਸਾਈਨ ਇਨ ਕਰੋ',
  'auth.signin_merchant': 'ਵਪਾਰੀ ਵਜੋਂ ਸਾਈਨ ਇਨ ਕਰੋ',
  'auth.signin_expert': 'ਮਾਹਿਰ ਵਜੋਂ ਸਾਈਨ ਇਨ ਕਰੋ',
@@ -1744,7 +1744,7 @@ const pa: Record<string, string> = full('pa', {
  'nav.merchants': 'ਵਪਾਰੀ',
  'nav.polls': 'ਵੋਟਿੰਗ',
  'nav.schemes': 'ਸਰਕਾਰੀ ਯੋਜਨਾਵਾਂ',
- 'hero.title': 'ਸਮਾਰਟ ਕ੍ਰਾਪ ਐਡਵਾਈਜ਼ਰੀ',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'ਸਮਾਰਟ ਖੇਤੀ ਲਈ',
  'features.highlight': 'ਸਭ ਕੁਝ',
@@ -1798,11 +1798,11 @@ const pa: Record<string, string> = full('pa', {
  'nav.users': ' ਉਪਭੋਗਤਾ',
  'nav.analytics': ' ਵਿਸ਼ਲੇਸ਼ਣ',
  'nav.settings': ' ਸੈਟਿੰਗਾਂ',
- 'header.app_title': 'ਸਮਾਰਟ ਕ੍ਰਾਪ ਐਡਵਾਈਜ਼ਰੀ',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const or_: Record<string, string> = full('or', {
- 'auth.welcome': 'ସ୍ମାର୍ଟ କ୍ରପ ଆଡଭାଇଜରୀରେ ଆପଣଙ୍କୁ ସ୍ବାଗତ',
+ 'auth.welcome': 'Farm Intellectରେ ଆପଣଙ୍କୁ ସ୍ବାଗତ',
  'auth.signin_farmer': 'ଚାଷୀ ଭାବରେ ସାଇନ ଇନ କରନ୍ତୁ',
  'auth.signin_merchant': 'ବ୍ୟବସାୟୀ ଭାବରେ ସାଇନ ଇନ କରନ୍ତୁ',
  'auth.signin_expert': 'ବିଶେଷଜ୍ଞ ଭାବରେ ସାଇନ ଇନ କରନ୍ତୁ',
@@ -1866,7 +1866,7 @@ const or_: Record<string, string> = full('or', {
  'nav.merchants': 'ବ୍ୟବସାୟୀ',
  'nav.polls': 'ଭୋଟ',
  'nav.schemes': 'ସରକାରୀ ଯୋଜନା',
- 'hero.title': 'ସ୍ମାର୍ଟ କ୍ରପ ଆଡଭାଇଜରୀ',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'ସ୍ମାର୍ଟ ଚାଷ ପାଇଁ',
  'features.highlight': 'ସବୁକିଛି',
@@ -1920,11 +1920,11 @@ const or_: Record<string, string> = full('or', {
  'nav.users': ' ଉପଭୋକ୍ତା',
  'nav.analytics': ' ବିଶ୍ଳେଷଣ',
  'nav.settings': ' ସେଟିଂସ',
- 'header.app_title': 'ସ୍ମାର୍ଟ କ୍ରପ ଆଡଭାଇଜରୀ',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const as_: Record<string, string> = full('as', {
- 'auth.welcome': 'স্মাৰ্ট ক্ৰপ এডভাইজৰীলৈ আপোনাক স্বাগতম',
+ 'auth.welcome': 'Farm Intellectলৈ আপোনাক স্বাগতম',
  'auth.signin_farmer': 'কৃষক হিচাপে ছাইন ইন কৰক',
  'auth.signin_merchant': 'ব্যৱসায়ী হিচাপে ছাইন ইন কৰক',
  'auth.signin_expert': 'বিশেষজ্ঞ হিচাপে ছাইন ইন কৰক',
@@ -1988,7 +1988,7 @@ const as_: Record<string, string> = full('as', {
  'nav.merchants': 'ব্যৱসায়ী',
  'nav.polls': 'ভোটদান',
  'nav.schemes': 'চৰকাৰী আঁচনি',
- 'hero.title': 'স্মাৰ্ট ক্ৰপ এডভাইজৰী',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'স্মাৰ্ট কৃষিৰ বাবে',
  'features.highlight': 'সকলো',
@@ -2042,11 +2042,11 @@ const as_: Record<string, string> = full('as', {
  'nav.users': ' ব্যৱহাৰকাৰী',
  'nav.analytics': ' বিশ্লেষণ',
  'nav.settings': ' ছেটিংছ',
- 'header.app_title': 'স্মাৰ্ট ক্ৰপ এডভাইজৰী',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const ur: Record<string, string> = full('ur', {
- 'auth.welcome': 'سمارٹ کراپ ایڈوائزری میں خوش آمدید',
+ 'auth.welcome': 'Farm Intellect میں خوش آمدید',
  'auth.signin_farmer': 'کسان کے طور پر سائن ان کریں',
  'auth.signin_merchant': 'تاجر کے طور پر سائن ان کریں',
  'auth.signin_expert': 'ماہر کے طور پر سائن ان کریں',
@@ -2110,7 +2110,7 @@ const ur: Record<string, string> = full('ur', {
  'nav.merchants': 'تاجر',
  'nav.polls': 'رائے شماری',
  'nav.schemes': 'سرکاری اسکیمیں',
- 'hero.title': 'سمارٹ کراپ ایڈوائزری',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'سمارٹ کاشتکاری کے لیے',
  'features.highlight': 'سب کچھ',
@@ -2164,7 +2164,7 @@ const ur: Record<string, string> = full('ur', {
  'nav.users': ' صارفین',
  'nav.analytics': ' تجزیات',
  'nav.settings': ' ترتیبات',
- 'header.app_title': 'سمارٹ کراپ ایڈوائزری',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const sa: Record<string, string> = full('sa', {
@@ -2232,7 +2232,7 @@ const sa: Record<string, string> = full('sa', {
  'nav.merchants': 'वणिजः',
  'nav.polls': 'मतदानम्',
  'nav.schemes': 'शासनयोजनाः',
- 'hero.title': 'स्मार्ट-सस्य-सलाहकारम्',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'स्मार्ट-कृषये',
  'features.highlight': 'सर्वम्',
@@ -2286,11 +2286,11 @@ const sa: Record<string, string> = full('sa', {
  'nav.users': ' उपयोक्तारः',
  'nav.analytics': ' विश्लेषणम्',
  'nav.settings': ' विन्यासाः',
- 'header.app_title': 'स्मार्ट-सस्य-सलाहकारम्',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const ne: Record<string, string> = full('ne', {
- 'auth.welcome': 'स्मार्ट क्रप एडभाइजरीमा स्वागत छ',
+ 'auth.welcome': 'Farm Intellectमा स्वागत छ',
  'auth.signin_farmer': 'किसानको रूपमा साइन इन गर्नुहोस्',
  'auth.signin_merchant': 'व्यापारीको रूपमा साइन इन गर्नुहोस्',
  'auth.signin_expert': 'विशेषज्ञको रूपमा साइन इन गर्नुहोस्',
@@ -2354,7 +2354,7 @@ const ne: Record<string, string> = full('ne', {
  'nav.merchants': 'व्यापारीहरू',
  'nav.polls': 'मतदान',
  'nav.schemes': 'सरकारी योजनाहरू',
- 'hero.title': 'स्मार्ट क्रप एडभाइजरी',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'स्मार्ट खेतीको लागि',
  'features.highlight': 'सबै कुरा',
@@ -2408,11 +2408,11 @@ const ne: Record<string, string> = full('ne', {
  'nav.users': ' प्रयोगकर्ता',
  'nav.analytics': ' विश्लेषण',
  'nav.settings': ' सेटिङहरू',
- 'header.app_title': 'स्मार्ट क्रप एडभाइजरी',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const sd: Record<string, string> = full('sd', {
- 'auth.welcome': 'سمارٽ ڪراپ ايڊوائزري ۾ ڀلي ڪري آيا',
+ 'auth.welcome': 'Farm Intellect ۾ ڀلي ڪري آيا',
  'auth.signin_farmer': 'هاري طور سائن ان ڪريو',
  'auth.signin_merchant': 'واپاري طور سائن ان ڪريو',
  'auth.signin_expert': 'ماهر طور سائن ان ڪريو',
@@ -2466,7 +2466,7 @@ const sd: Record<string, string> = full('sd', {
  'nav.merchants': 'واپاري',
  'nav.polls': 'رائي شماري',
  'nav.schemes': 'سرڪاري اسڪيمون',
- 'hero.title': 'سمارٽ ڪراپ ايڊوائزري',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'سمارٽ کيتي لاءِ',
  'features.highlight': 'سڀ ڪجهه',
@@ -2520,11 +2520,11 @@ const sd: Record<string, string> = full('sd', {
  'nav.users': ' صارفين',
  'nav.analytics': ' تجزيا',
  'nav.settings': ' سيٽنگون',
- 'header.app_title': 'سمارٽ ڪراپ ايڊوائزري',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const ks: Record<string, string> = full('ks', {
- 'auth.welcome': 'سمارٹ کراپ ایڈوائزری مَنٛز خوش آمدید',
+ 'auth.welcome': 'Farm Intellect مَنٛز خوش آمدید',
  'auth.signin_farmer': 'کسان بَنِتھ سائن اِن کرِو',
  'auth.signin_merchant': 'واپاری بَنِتھ سائن اِن کرِو',
  'auth.signin_expert': 'ماہر بَنِتھ سائن اِن کرِو',
@@ -2565,7 +2565,7 @@ const ks: Record<string, string> = full('ks', {
  'nav.merchants': 'واپاری',
  'nav.polls': 'رائے شُماری',
  'nav.schemes': 'سَرکاری سکیمَہ',
- 'hero.title': 'سمارٹ کراپ ایڈوائزری',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'ai.title': 'AI زراعتی مُعاوِن',
  'ai.greeting': 'آداب! \u{1F64F} بٔہ چھُس تُہَنٛز AI زراعتی مُعاوِن. فصلَن، موسَم، مَٹی، یا کِھتی ہَنٛز طریقَن بارَس کَنٛہ بی پرُچھِو!',
@@ -2601,11 +2601,11 @@ const ks: Record<string, string> = full('ks', {
  'nav.users': ' صارِفین',
  'nav.analytics': ' تَجزِیات',
  'nav.settings': ' سیٹِنگز',
- 'header.app_title': 'سمارٹ کراپ ایڈوائزری',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const kok: Record<string, string> = full('kok', {
- 'auth.welcome': 'स्मार्ट क्रॉप अॅडव्हायझरीक येवकार',
+ 'auth.welcome': 'Farm Intellectक येवकार',
  'auth.signin_farmer': 'शेतकार म्हणून साइन इन करात',
  'auth.signin_merchant': 'व्यापारी म्हणून साइन इन करात',
  'auth.signin_expert': 'तज्ञ म्हणून साइन इन करात',
@@ -2659,7 +2659,7 @@ const kok: Record<string, string> = full('kok', {
  'nav.merchants': 'व्यापारी',
  'nav.polls': 'मतदान',
  'nav.schemes': 'सरकारी योजना',
- 'hero.title': 'स्मार्ट क्रॉप अॅडव्हायझरी',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'स्मार्ट शेतकामाक',
  'features.highlight': 'सगळें',
@@ -2713,11 +2713,11 @@ const kok: Record<string, string> = full('kok', {
  'nav.users': ' वापरकर्ते',
  'nav.analytics': ' विश्लेषण',
  'nav.settings': ' सेटिंग्ज',
- 'header.app_title': 'स्मार्ट क्रॉप अॅडव्हायझरी',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const doi: Record<string, string> = full('doi', {
- 'auth.welcome': 'स्मार्ट क्रॉप एडवाइजरी च आपदा स्वागत ऐ',
+ 'auth.welcome': 'Farm Intellect च आपदा स्वागत ऐ',
  'auth.signin_farmer': 'किसान दे रूप च साइन इन करो',
  'auth.signin_merchant': 'व्यापारी दे रूप च साइन इन करो',
  'auth.signin_expert': 'माहर दे रूप च साइन इन करो',
@@ -2771,7 +2771,7 @@ const doi: Record<string, string> = full('doi', {
  'nav.merchants': 'व्यापारी',
  'nav.polls': 'मतदान',
  'nav.schemes': 'सरकारी योजनाएं',
- 'hero.title': 'स्मार्ट क्रॉप एडवाइजरी',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'स्मार्ट खेती लेई',
  'features.highlight': 'सब कुश',
@@ -2825,11 +2825,11 @@ const doi: Record<string, string> = full('doi', {
  'nav.users': ' उपभोगता',
  'nav.analytics': ' विश्लेषण',
  'nav.settings': ' सेटिंग्स',
- 'header.app_title': 'स्मार्ट क्रॉप एडवाइजरी',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const mai: Record<string, string> = full('mai', {
- 'auth.welcome': 'स्मार्ट क्रॉप एडवाइजरीमे अहाँक स्वागत अछि',
+ 'auth.welcome': 'Farm Intellectमे अहाँक स्वागत अछि',
  'auth.signin_farmer': 'किसानक रूपमे साइन इन करू',
  'auth.signin_merchant': 'व्यापारीक रूपमे साइन इन करू',
  'auth.signin_expert': 'विशेषज्ञक रूपमे साइन इन करू',
@@ -2893,7 +2893,7 @@ const mai: Record<string, string> = full('mai', {
  'nav.merchants': 'व्यापारी',
  'nav.polls': 'मतदान',
  'nav.schemes': 'सरकारी योजना',
- 'hero.title': 'स्मार्ट क्रॉप एडवाइजरी',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'features.title': 'स्मार्ट खेतीक लेल',
  'features.highlight': 'सभ किछु',
@@ -2947,11 +2947,11 @@ const mai: Record<string, string> = full('mai', {
  'nav.users': ' उपयोगकर्ता',
  'nav.analytics': ' विश्लेषण',
  'nav.settings': ' सेटिंग्स',
- 'header.app_title': 'स्मार्ट क्रॉप एडवाइजरी',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const mni: Record<string, string> = full('mni', {
- 'auth.welcome': 'স্মার্ট ক্রপ এডভাইজরীদা ওকচিল্লকপা',
+ 'auth.welcome': 'Farm Intellectদা ওকচিল্লকপা',
  'auth.signin_farmer': 'লৌউ-শিংগী ওইনা সাইন ইন তৌবীরো',
  'auth.signin_merchant': 'লুহোংবা ওইনা সাইন ইন তৌবীরো',
  'auth.signin_expert': 'এক্সপার্ট ওইনা সাইন ইন তৌবীরো',
@@ -2997,7 +2997,7 @@ const mni: Record<string, string> = full('mni', {
  'nav.merchants': 'লুহোংবা',
  'nav.polls': 'পোল',
  'nav.schemes': 'সরকারগী স্কিম',
- 'hero.title': 'স্মার্ট ক্রপ এডভাইজরী',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'ai.title': 'AI লৌউ-শিংগী মতেংবাক',
  'ai.greeting': 'নমস্কার! \u{1F64F} ঐ নখোয়গী AI লৌউ-শিংগী মতেংবাক্নি। লৌউ-শিংগী, নুংশিৎ, লৈপাক, নত্ৰগা লৌউ-শিংগীগী লম্বীগী মতাংদা করিসু হংবীরো!',
@@ -3033,11 +3033,11 @@ const mni: Record<string, string> = full('mni', {
  'nav.users': ' শিজিন্নরিবশিং',
  'nav.analytics': ' এনালিটিক্স',
  'nav.settings': ' সেটিংস',
- 'header.app_title': 'স্মার্ট ক্রপ এডভাইজরী',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const sat: Record<string, string> = full('sat', {
- 'auth.welcome': 'ᱥᱢᱟᱨᱴ ᱠᱨᱚᱯ ᱮᱰᱵᱟᱭᱡᱚᱨᱤ ᱨᱮ ᱟᱢᱟᱜ ᱥᱟᱹᱜᱟᱹᱛ ᱢᱮᱱᱟᱜᱼᱟ',
+ 'auth.welcome': 'Farm Intellect ᱨᱮ ᱟᱢᱟᱜ ᱥᱟᱹᱜᱟᱹᱛ ᱢᱮᱱᱟᱜᱼᱟ',
  'auth.signin_farmer': 'ᱠᱤᱥᱟᱱ ᱞᱮᱠᱟᱛᱮ ᱥᱟᱭᱤᱱ ᱤᱱ ᱢᱮ',
  'auth.signin_merchant': 'ᱵᱮᱯᱟᱨᱤ ᱞᱮᱠᱟᱛᱮ ᱥᱟᱭᱤᱱ ᱤᱱ ᱢᱮ',
  'auth.signin_expert': 'ᱵᱤᱥᱮᱥᱚᱜᱭᱚ ᱞᱮᱠᱟᱛᱮ ᱥᱟᱭᱤᱱ ᱤᱱ ᱢᱮ',
@@ -3079,7 +3079,7 @@ const sat: Record<string, string> = full('sat', {
  'nav.merchants': 'ᱵᱮᱯᱟᱨᱤ',
  'nav.polls': 'ᱵᱷᱚᱴ',
  'nav.schemes': 'ᱥᱚᱨᱠᱟᱨᱤ ᱡᱚᱡᱚᱱᱟ',
- 'hero.title': 'ᱥᱢᱟᱨᱴ ᱠᱨᱚᱯ ᱮᱰᱵᱟᱭᱡᱚᱨᱤ',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'ai.title': 'AI ᱠᱤᱥᱟᱱ ᱜᱚᱲᱚ',
  'ai.greeting': 'ᱡᱚᱦᱟᱨ! \u{1F64F} ᱤᱧ ᱟᱢᱟᱜ AI ᱠᱤᱥᱟᱱ ᱜᱚᱲᱚ ᱠᱟᱱᱟᱭᱤᱧ। ᱡᱚᱢᱤᱱ, ᱦᱚᱭ-ᱦᱤᱥᱤᱫ, ᱦᱟᱥᱟ, ᱟᱨᱵᱟᱝ ᱡᱚᱢᱤᱱ ᱠᱟᱹᱢᱤ ᱵᱟᱵᱚᱛ ᱪᱤᱠᱟᱹ ᱦᱚᱸ ᱠᱩᱞᱤ ᱢᱮ!',
@@ -3115,11 +3115,11 @@ const sat: Record<string, string> = full('sat', {
  'nav.users': ' ᱵᱮᱵᱷᱟᱨᱤᱭᱟᱹ',
  'nav.analytics': ' ᱵᱤᱥᱞᱮᱥᱚᱱ',
  'nav.settings': ' ᱥᱮᱴᱤᱝ',
- 'header.app_title': 'ᱥᱢᱟᱨᱴ ᱠᱨᱚᱯ ᱮᱰᱵᱟᱭᱡᱚᱨᱤ',
+ 'header.app_title': 'Farm Intellect',
 });
 
 const brx: Record<string, string> = full('brx', {
- 'auth.welcome': 'स्मार्ट क्रप एडभाइजरीआव सोरजिना बोसोर ओंखारलांबाय',
+ 'auth.welcome': 'Farm Intellectआव सोरजिना बोसोर ओंखारलांबाय',
  'auth.signin_farmer': 'हालो गोनां बादि साइन इन खालाम',
  'auth.signin_merchant': 'दोकाननाय बादि साइन इन खालाम',
  'auth.signin_expert': 'सिगां मोनसे बादि साइन इन खालाम',
@@ -3165,7 +3165,7 @@ const brx: Record<string, string> = full('brx', {
  'nav.merchants': 'दोकाननाय',
  'nav.polls': 'भोट',
  'nav.schemes': 'सोरकारनि जोनोम',
- 'hero.title': 'स्मार्ट क्रप एडभाइजरी',
+ 'hero.title': 'Farm Intellect',
  'hero.demo': 'Listen to Bhoomi Aasha',
  'ai.title': 'AI हालो गोनांथाय',
  'ai.greeting': 'नमस्कार! \u{1F64F} आं नोंथांनि AI हालो गोनांथाय। हालो, हावा-हालुवा, हासा, एबा हालो गोनां लामानि बिथांखि बाबतआव जेबो सोंनाय!',
@@ -3201,7 +3201,7 @@ const brx: Record<string, string> = full('brx', {
  'nav.users': ' बाहागोशिनि',
  'nav.analytics': ' बिसलेसन',
  'nav.settings': ' सेटिं',
- 'header.app_title': 'स्मार्ट क्रप एडभाइजरी',
+ 'header.app_title': 'Farm Intellect',
 });
 
 export const translationCoverage: Record<Language, number> = coverage as Record<Language, number>;

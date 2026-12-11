@@ -61,7 +61,9 @@ export const initI18n = async () => {
     .use(LanguageDetector)
     .use(initReactI18next)
     .init({
-      lng: DEFAULT_LANGUAGE,
+      // No fixed `lng`: with caches: ["localStorage"] a fixed value would be
+      // written back over the saved choice on every load, so a visitor who
+      // picked Hindi got English again on the next page load.
       fallbackLng: DEFAULT_LANGUAGE,
       resources: {
         [DEFAULT_LANGUAGE]: {

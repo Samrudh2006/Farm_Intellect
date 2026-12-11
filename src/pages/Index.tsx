@@ -236,7 +236,7 @@ const Index = () => {
               transition={{ delay: 0.5, duration: 0.6 }}
               className="text-4xl lg:text-7xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
             >
-              {t('hero.title')}
+              {t('hero.title')}{' '}
               <motion.span
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
