@@ -11,6 +11,7 @@ export async function streamChat({
   onDelta,
   onDone,
   onError,
+  onMeta,
 }: {
   messages: AiMessage[];
   mode?: "chat" | "disease" | "recommendation" | "yield" | "vision";
@@ -20,6 +21,8 @@ export async function streamChat({
   onDelta: (text: string) => void;
   onDone: () => void;
   onError?: (error: string) => void;
+  /** Names the model that produced the answer, when the function reports it. */
+  onMeta?: (meta: { provider?: string; model?: string }) => void;
 }) {
   if (!import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes("<project-ref>")) {
     onError?.(
@@ -98,6 +101,10 @@ export async function streamChat({
 
         try {
           const parsed = JSON.parse(jsonStr);
+          if (parsed.ai_provider || parsed.ai_model) {
+            onMeta?.({ provider: parsed.ai_provider, model: parsed.ai_model });
+            continue;
+          }
           const content = parsed.choices?.[0]?.delta?.content as string | undefined;
           if (content) onDelta(content);
         } catch {
