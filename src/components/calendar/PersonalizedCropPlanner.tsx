@@ -13,6 +13,7 @@ import {
   Trash2,
   TrendingUp,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,8 +45,9 @@ import {
   saveCropPlans,
 } from "@/lib/phase1-storage";
 
-const defaultFieldOptions = ["Field A", "Field B", "Field C", "North Plot", "Canal Side Plot"];
-const defaultPlantingDate = new Date().toISOString().slice(0, 10);
+/** Local calendar day, so the form does not start on yesterday's date for users
+ *  east of UTC (toISOString would give the UTC day). */
+const todayAsInputValue = () => format(new Date(), "yyyy-MM-dd");
 
 const getCurrentSeason = (month: number) => {
   if (month >= 5 && month <= 9) return "kharif";
@@ -181,18 +183,28 @@ const cropPlansSubscribe = (onStoreChange: () => void) => {
 };
 
 export const PersonalizedCropPlanner = () => {
+  const { t } = useTranslation();
   const { user } = useCurrentUser();
   const { toast } = useToast();
   const plans = useSyncExternalStore(cropPlansSubscribe, getCropPlans);
   const [selectedCrop, setSelectedCrop] = useState("");
-  const [fieldName, setFieldName] = useState(defaultFieldOptions[0]);
-  const [plantingDate, setPlantingDate] = useState(defaultPlantingDate);
+  const [fieldName, setFieldName] = useState("");
+  const [plantingDate, setPlantingDate] = useState(todayAsInputValue);
   const [notes, setNotes] = useState("");
   const [currentDate, setCurrentDate] = useState<Date | null>(null);
 
   useEffect(() => {
     setCurrentDate(new Date());
   }, []);
+
+  const fieldSuggestions = useMemo(() => {
+    const seen = new Set<string>();
+    for (const plan of plans) {
+      const name = plan.fieldName?.trim();
+      if (name) seen.add(name);
+    }
+    return Array.from(seen);
+  }, [plans]);
 
   const locationHint = user.location?.split(",")[0]?.trim() || "Punjab";
   const currentSeason = getCurrentSeason(currentDate ? currentDate.getMonth() : 5);
@@ -285,7 +297,6 @@ export const PersonalizedCropPlanner = () => {
     });
 
     saveCropPlans(updatedPlans);
-    saveCropPlans(updatedPlans);
   };
 
   const deletePlan = (planId: string) => {
@@ -306,11 +317,11 @@ export const PersonalizedCropPlanner = () => {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-2">
               <CardTitle className="flex items-center gap-2 text-2xl">
-                <Sparkles className="h-6 w-6 text-primary" />
-                Personalized Crop Planner
+                <Sparkles className="h-6 w-6 text-chakra" />
+                {t('cal.planner.title')}
               </CardTitle>
               <CardDescription className="max-w-2xl text-sm md:text-base">
-                Build crop plans tuned to your season, location, and field goals. The planner saves reminder milestones so your dashboard stays in sync even offline.
+                {t('cal.planner.desc')}
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -319,11 +330,11 @@ export const PersonalizedCropPlanner = () => {
                 {locationHint}
               </Badge>
               <Badge variant="outline" className="capitalize">
-                {currentSeason} season
+                {t('cal.planner.seasonBadge', { season: currentSeason })}
               </Badge>
               <Badge variant="outline" className="gap-1">
                 <CalendarDays className="h-3.5 w-3.5" />
-                {plannerSummary.totalPlans} saved plans
+                {t('cal.planner.savedPlans', { count: plannerSummary.totalPlans })}
               </Badge>
             </div>
           </div>
@@ -332,27 +343,27 @@ export const PersonalizedCropPlanner = () => {
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border bg-background/80 p-4">
               <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <Leaf className="h-4 w-4 text-primary" />
-                Active plans
+                <Leaf className="h-4 w-4 text-chakra" />
+                {t('cal.planner.active')}
               </div>
               <div className="mt-3 text-3xl font-bold">{plannerSummary.totalPlans}</div>
-              <p className="mt-1 text-sm text-muted-foreground">Planned crops across your fields</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t('cal.planner.activeHint')}</p>
             </div>
             <div className="rounded-xl border bg-background/80 p-4">
               <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <Clock3 className="h-4 w-4 text-harvest" />
-                Open reminders
+                {t('cal.planner.openReminders')}
               </div>
               <div className="mt-3 text-3xl font-bold">{plannerSummary.openReminders}</div>
-              <p className="mt-1 text-sm text-muted-foreground">Upcoming irrigation, nutrient, and harvest tasks</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t('cal.planner.openRemindersHint')}</p>
             </div>
             <div className="rounded-xl border bg-background/80 p-4">
               <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <Target className="h-4 w-4 text-earth" />
-                Due this week
+                {t('cal.planner.dueThisWeek')}
               </div>
               <div className="mt-3 text-3xl font-bold">{plannerSummary.dueThisWeek}</div>
-              <p className="mt-1 text-sm text-muted-foreground">Planner tasks that need attention in the next 7 days</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t('cal.planner.dueThisWeekHint')}</p>
             </div>
           </div>
         </CardContent>
@@ -362,11 +373,11 @@ export const PersonalizedCropPlanner = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-primary" />
-              Recommended crops for your next cycle
+              <TrendingUp className="h-5 w-5 text-chakra" />
+              {t('cal.planner.recommended')}
             </CardTitle>
             <CardDescription>
-              Recommendations prioritize {locationHint}, the current {currentSeason} window, profitability, and water efficiency.
+              {t('cal.planner.recommendedDesc', { location: locationHint, season: currentSeason })}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
@@ -378,28 +389,28 @@ export const PersonalizedCropPlanner = () => {
                     <p className="text-sm text-muted-foreground">{crop.description}</p>
                   </div>
                   <Badge variant={crop.profitability === "High" ? "default" : "secondary"}>
-                    {crop.profitability} return
+                    {t('cal.planner.returnBadge', { level: crop.profitability })}
                   </Badge>
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                  {locationMatch && <Badge variant="secondary">Matches your region</Badge>}
-                  {seasonMatch && <Badge variant="outline">Best in this season</Badge>}
-                  <Badge variant="outline">{crop.waterRequirement} water</Badge>
+                  {locationMatch && <Badge variant="secondary">{t('cal.planner.regionMatch')}</Badge>}
+                  {seasonMatch && <Badge variant="outline">{t('cal.planner.seasonMatch')}</Badge>}
+                  <Badge variant="outline">{t('cal.planner.waterBadge', { level: crop.waterRequirement })}</Badge>
                   <Badge variant="outline">{crop.duration}</Badge>
                 </div>
 
                 <div className="mt-4 grid gap-2 text-sm text-muted-foreground">
                   <div className="flex items-center justify-between gap-3">
-                    <span>Planting window</span>
+                    <span>{t('cal.planner.plantingWindow')}</span>
                     <span className="font-medium text-foreground">{crop.plantingTime}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span>Expected yield</span>
+                    <span>{t('cal.planner.expectedYield')}</span>
                     <span className="font-medium text-foreground">{crop.avgYield}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <span>Irrigation profile</span>
+                    <span>{t('cal.planner.irrigationProfile')}</span>
                     <span className="font-medium text-foreground">{crop.waterRequirement}</span>
                   </div>
                 </div>
@@ -409,7 +420,7 @@ export const PersonalizedCropPlanner = () => {
                   handleCreatePlan(crop.name);
                 }}>
                   <PlusCircle className="mr-2 h-4 w-4" />
-                  Add plan for {crop.name}
+                  {t('cal.planner.addPlanFor', { crop: crop.name })}
                 </Button>
               </div>
             ))}
@@ -419,7 +430,7 @@ export const PersonalizedCropPlanner = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <PlusCircle className="h-5 w-5 text-primary" />
+              <PlusCircle className="h-5 w-5 text-chakra" />
               Create a custom field plan
             </CardTitle>
             <CardDescription>
@@ -431,7 +442,7 @@ export const PersonalizedCropPlanner = () => {
               <Label htmlFor="planner-crop">Crop</Label>
               <Select value={selectedCrop} onValueChange={setSelectedCrop}>
                 <SelectTrigger id="planner-crop">
-                  <SelectValue placeholder="Select a crop" />
+                  <SelectValue placeholder={t('cal.planner.selectCrop')} />
                 </SelectTrigger>
                 <SelectContent>
                   {cropsData.map((crop) => (
@@ -445,22 +456,24 @@ export const PersonalizedCropPlanner = () => {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="planner-field">Field / plot</Label>
+                <Label htmlFor="planner-field">{t('cal.planner.fieldLabel')}</Label>
                 <Input
                   id="planner-field"
                   list="planner-field-options"
                   value={fieldName}
                   onChange={(event) => setFieldName(event.target.value)}
-                  placeholder="Enter field name"
+                  placeholder={t('cal.planner.fieldPlaceholder')}
                 />
-                <datalist id="planner-field-options">
-                  {defaultFieldOptions.map((option) => (
-                    <option key={option} value={option} />
-                  ))}
-                </datalist>
+                {fieldSuggestions.length > 0 && (
+                  <datalist id="planner-field-options">
+                    {fieldSuggestions.map((option) => (
+                      <option key={option} value={option} />
+                    ))}
+                  </datalist>
+                )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="planner-date">Planting date</Label>
+                <Label htmlFor="planner-date">{t('cal.planner.plantingDate')}</Label>
                 <Input
                   id="planner-date"
                   type="date"
@@ -471,12 +484,12 @@ export const PersonalizedCropPlanner = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="planner-notes">Notes</Label>
+              <Label htmlFor="planner-notes">{t('cal.planner.notes')}</Label>
               <Textarea
                 id="planner-notes"
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
-                placeholder="Mention variety, soil prep, irrigation source, or target market."
+                placeholder={t('cal.planner.notesPlaceholder')}
                 rows={4}
               />
             </div>
@@ -491,7 +504,7 @@ export const PersonalizedCropPlanner = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Leaf className="h-5 w-5 text-primary" />
+            <Leaf className="h-5 w-5 text-chakra" />
             Saved crop plans
           </CardTitle>
           <CardDescription>
@@ -502,7 +515,7 @@ export const PersonalizedCropPlanner = () => {
           {plans.length === 0 ? (
             <div className="rounded-xl border border-dashed p-8 text-center">
               <CalendarDays className="mx-auto h-10 w-10 text-muted-foreground" />
-              <h3 className="mt-4 text-lg font-semibold">No crop plans yet</h3>
+              <h3 className="mt-4 text-lg font-semibold">{t('cal.planner.noPlans')}</h3>
               <p className="mt-2 text-sm text-muted-foreground">
                 Create your first personalized plan to start tracking reminders and yield goals.
               </p>
@@ -524,17 +537,17 @@ export const PersonalizedCropPlanner = () => {
 
                       <div className="grid gap-2 text-sm text-muted-foreground md:grid-cols-3">
                         <div>
-                          <span className="font-medium text-foreground">Planting:</span>{" "}
+                          <span className="font-medium text-foreground">{t('cal.planner.planting')}</span>{" "}
                           {format(parseISO(plan.plantingDate), "dd MMM yyyy")}
                         </div>
                         {plan.harvestDate && (
                           <div>
-                            <span className="font-medium text-foreground">Harvest target:</span>{" "}
+                            <span className="font-medium text-foreground">{t('cal.planner.harvestTarget')}</span>{" "}
                             {format(parseISO(plan.harvestDate), "dd MMM yyyy")}
                           </div>
                         )}
                         <div>
-                          <span className="font-medium text-foreground">Yield goal:</span> {plan.targetYield}
+                          <span className="font-medium text-foreground">{t('cal.planner.yieldGoal')}</span> {plan.targetYield}
                         </div>
                       </div>
 
@@ -565,7 +578,7 @@ export const PersonalizedCropPlanner = () => {
                           onClick={() => toggleReminder(plan.id, reminder.id)}
                           className="flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:border-primary/40"
                         >
-                          <CheckCircle2 className={`mt-0.5 h-4 w-4 ${reminder.completed ? "text-primary" : "text-muted-foreground"}`} />
+                          <CheckCircle2 className={`mt-0.5 h-4 w-4 ${reminder.completed ? "text-chakra" : "text-muted-foreground"}`} />
                           <div className="flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="font-medium">{reminder.task}</p>

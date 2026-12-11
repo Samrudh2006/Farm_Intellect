@@ -39,6 +39,7 @@ import {
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { backupFilename, buildBackup, readLastExport, rememberExport } from "@/lib/dataExport";
 
 const Settings = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -46,6 +47,7 @@ const Settings = () => {
   const { toast } = useToast();
 
   // Biometric state
+  const [lastExportAt, setLastExportAt] = useState<string | null>(() => readLastExport());
   const [bioSupported, setBioSupported] = useState(false);
   const [bioFingerprintRegistered, setBioFingerprintRegistered] = useState(false);
   const [bioFaceRegistered, setBioFaceRegistered] = useState(false);
@@ -171,12 +173,31 @@ const Settings = () => {
     }));
   };
 
+  const handleExport = (scope: "full" | "records") => {
+    const backup = buildBackup(scope);
+    const filename = backupFilename(scope);
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    rememberExport(backup.exportedAt);
+    setLastExportAt(backup.exportedAt);
+    toast({
+      title: "Backup downloaded",
+      description: `${filename} was saved to your downloads.`,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -185,7 +206,7 @@ const Settings = () => {
         userRole={user.role}
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           {/* Page Header */}
           <div className="flex items-center justify-between">
@@ -223,7 +244,7 @@ const Settings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Globe className="h-5 w-5 text-primary" />
+                      <Globe className="h-5 w-5 text-chakra" />
                       Site Configuration
                     </CardTitle>
                   </CardHeader>
@@ -277,7 +298,7 @@ const Settings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Palette className="h-5 w-5 text-primary" />
+                      <Palette className="h-5 w-5 text-chakra" />
                       Appearance
                     </CardTitle>
                   </CardHeader>
@@ -305,7 +326,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Bell className="h-5 w-5 text-primary" />
+                    <Bell className="h-5 w-5 text-chakra" />
                     Notification Preferences
                   </CardTitle>
                 </CardHeader>
@@ -365,7 +386,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Fingerprint className="h-5 w-5 text-primary" />
+                    <Fingerprint className="h-5 w-5 text-chakra" />
                     Biometric Login
                   </CardTitle>
                 </CardHeader>
@@ -388,7 +409,7 @@ const Settings = () => {
                       {bioPrompt && (
                         <div className="p-4 border-2 border-primary/30 rounded-lg bg-primary/5 space-y-3">
                           <p className="text-sm font-medium flex items-center gap-2">
-                            {bioPrompt.kind === "fingerprint" ? <Fingerprint className="h-4 w-4 text-primary" /> : <ScanFace className="h-4 w-4 text-primary" />}
+                            {bioPrompt.kind === "fingerprint" ? <Fingerprint className="h-4 w-4 text-chakra" /> : <ScanFace className="h-4 w-4 text-chakra" />}
                             Verify your identity to register {bioPrompt.kind === "fingerprint" ? "fingerprint" : "Face ID"}
                           </p>
                           <p className="text-xs text-muted-foreground">Enter your Aadhaar and Passkey to confirm it's you before enrolling your biometric.</p>
@@ -535,7 +556,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Shield className="h-5 w-5 text-primary" />
+                    <Shield className="h-5 w-5 text-chakra" />
                     Security Settings
                   </CardTitle>
                 </CardHeader>
@@ -601,7 +622,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Database className="h-5 w-5 text-primary" />
+                    <Database className="h-5 w-5 text-chakra" />
                     System Configuration
                   </CardTitle>
                 </CardHeader>
@@ -658,7 +679,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <SettingsIcon className="h-5 w-5 text-primary" />
+                    <SettingsIcon className="h-5 w-5 text-chakra" />
                     AI & Machine Learning
                   </CardTitle>
                 </CardHeader>
@@ -709,26 +730,29 @@ const Settings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Download className="h-5 w-5 text-primary" />
+                      <Download className="h-5 w-5 text-chakra" />
                       Data Backup
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <p className="text-sm text-muted-foreground">
-                      Download a complete backup of your system data
+                      Download the records this browser holds for you: crops, polls, forum posts, field history, and in
+                      a full backup your saved location and consultation requests.
                     </p>
                     <div className="space-y-2">
-                      <Button className="w-full">
+                      <Button className="w-full" onClick={() => handleExport("full")}>
                         <Download className="h-4 w-4 mr-2" />
                         Download Full Backup
                       </Button>
-                      <Button variant="outline" className="w-full">
+                      <Button variant="outline" className="w-full" onClick={() => handleExport("records")}>
                         <Download className="h-4 w-4 mr-2" />
-                        Download User Data Only
+                        Download My Records Only
                       </Button>
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      Last backup: 2024-01-15 10:30 AM
+                      {lastExportAt
+                        ? `Last export from this browser: ${new Date(lastExportAt).toLocaleString("en-IN")}`
+                        : "No export has been made from this browser yet."}
                     </div>
                   </CardContent>
                 </Card>
@@ -736,23 +760,15 @@ const Settings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Upload className="h-5 w-5 text-primary" />
+                      <Upload className="h-5 w-5 text-chakra" />
                       Data Restore
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <p className="text-sm text-muted-foreground">
-                      Restore system data from a backup file
+                      Restoring from a backup file is not available yet, so this panel does not offer it. The export
+                      above is the copy to keep.
                     </p>
-                    <div className="space-y-2">
-                      <Button variant="outline" className="w-full">
-                        <Upload className="h-4 w-4 mr-2" />
-                        Select Backup File
-                      </Button>
-                      <Badge variant="destructive" className="w-full justify-center">
-                        ⚠️ This will overwrite existing data
-                      </Badge>
-                    </div>
                   </CardContent>
                 </Card>
               </div>

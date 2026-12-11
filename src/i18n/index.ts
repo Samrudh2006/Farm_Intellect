@@ -37,8 +37,17 @@ export const loadLanguageResources = async (language: Language) => {
   if (loadedLanguages.has(language)) return;
   const loader = localeLoaders[language] ?? localeLoaders[DEFAULT_LANGUAGE];
   const translation = await loader();
-  if (!i18n.hasResourceBundle(language, "translation")) {
-    i18n.addResourceBundle(language, "translation", translation, true, true);
+
+  // i18next only exposes its resource methods (hasResourceBundle,
+  // getResourceBundle, addResourceBundle) after init() has created the store,
+  // and i18next 26 removed hasResourceBundle altogether. Calling them before
+  // init crashed the whole app at load ("getResourceBundle is not a function").
+  // Before init the default language is passed to init() as resources instead.
+  if (i18n.isInitialized) {
+    const alreadyLoaded = Boolean(i18n.getResourceBundle(language, "translation"));
+    if (!alreadyLoaded) {
+      i18n.addResourceBundle(language, "translation", translation, true, true);
+    }
   }
   loadedLanguages.add(language);
 };
@@ -46,17 +55,19 @@ export const loadLanguageResources = async (language: Language) => {
 export const initI18n = async () => {
   if (i18n.isInitialized) return i18n;
 
-  await loadLanguageResources(DEFAULT_LANGUAGE);
+  const defaultTranslation = await localeLoaders[DEFAULT_LANGUAGE]();
 
   await i18n
     .use(LanguageDetector)
     .use(initReactI18next)
     .init({
-      lng: DEFAULT_LANGUAGE,
+      // No fixed `lng`: with caches: ["localStorage"] a fixed value would be
+      // written back over the saved choice on every load, so a visitor who
+      // picked Hindi got English again on the next page load.
       fallbackLng: DEFAULT_LANGUAGE,
       resources: {
         [DEFAULT_LANGUAGE]: {
-          translation: i18n.getResourceBundle(DEFAULT_LANGUAGE, "translation") || {},
+          translation: defaultTranslation,
         },
       },
       interpolation: { escapeValue: false },
@@ -70,6 +81,7 @@ export const initI18n = async () => {
       },
     });
 
+  loadedLanguages.add(DEFAULT_LANGUAGE);
   return i18n;
 };
 

@@ -21,41 +21,6 @@ interface UserWithRole {
   role: string;
 }
 
-const DEFAULT_MOCK_USERS: UserWithRole[] = [
-  {
-    user_id: "mock-user-123412341234",
-    display_name: "Rajesh Kumar",
-    email: "rajesh@farmapp.local.io",
-    location: "Karnal, Haryana",
-    created_at: "2025-06-10T10:00:00Z",
-    role: "farmer"
-  },
-  {
-    user_id: "mock-user-222222222222",
-    display_name: "Dr. Kavita Sharma",
-    email: "kavita@farmapp.local.io",
-    location: "IARI, New Delhi",
-    created_at: "2025-05-15T14:20:00Z",
-    role: "expert"
-  },
-  {
-    user_id: "mock-user-333333333333",
-    display_name: "Anil Gupta",
-    email: "anil@farmapp.local.io",
-    location: "Mandi, Punjab",
-    created_at: "2025-04-12T09:15:00Z",
-    role: "merchant"
-  },
-  {
-    user_id: "mock-user-444444444444",
-    display_name: "System Administrator",
-    email: "admin@farmapp.local.io",
-    location: "New Delhi, Delhi",
-    created_at: "2025-01-01T00:00:00Z",
-    role: "admin"
-  }
-];
-
 const AdminUsers = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useCurrentUser();
@@ -69,12 +34,8 @@ const AdminUsers = () => {
     setLoading(true);
     try {
       if (!hasSupabaseEnv) {
-        let stored = localStorage.getItem("mock_users");
-        if (!stored) {
-          localStorage.setItem("mock_users", JSON.stringify(DEFAULT_MOCK_USERS));
-          stored = JSON.stringify(DEFAULT_MOCK_USERS);
-        }
-        setUsers(JSON.parse(stored));
+        setUsers([]);
+        toast.error("The user directory is not connected on this deployment");
         setLoading(false);
         return;
       }
@@ -103,8 +64,7 @@ const AdminUsers = () => {
     } catch (err) {
       console.error(err);
       toast.error("Failed to load users");
-      // Fallback
-      setUsers(DEFAULT_MOCK_USERS);
+      setUsers([]);
     } finally {
       setLoading(false);
     }
@@ -117,10 +77,7 @@ const AdminUsers = () => {
   const handleRoleChange = async (targetUserId: string, newRole: string) => {
     setChangingRole(targetUserId);
     if (!hasSupabaseEnv) {
-      const updated = users.map((u) => (u.user_id === targetUserId ? { ...u, role: newRole } : u));
-      localStorage.setItem("mock_users", JSON.stringify(updated));
-      setUsers(updated);
-      toast.success(`Role updated to ${newRole} (Mock)`);
+      toast.error("Role changes need the backend connection, which is not set up on this deployment");
       setChangingRole(null);
       return;
     }
@@ -163,8 +120,8 @@ const AdminUsers = () => {
 
   const getRoleBadge = (role: string) => {
     const styles: Record<string, string> = {
-      farmer: "bg-primary/15 text-primary border-primary/30",
-      merchant: "bg-accent/15 text-accent border-accent/30",
+      farmer: "bg-primary/15 text-chakra border-primary/30",
+      merchant: "bg-accent/15 text-chakra border-accent/30",
       expert: "bg-navy/15 text-navy border-navy/30",
       admin: "bg-destructive/15 text-destructive border-destructive/30",
     };
@@ -186,7 +143,7 @@ const AdminUsers = () => {
       <Header user={{ name: user.name, role: "admin" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="admin" />
 
-      <main className="md:ml-64 pt-16 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="max-w-7xl mx-auto space-y-6">
           <div>
             <h1 className="text-3xl font-bold text-gradient-saffron-navy">👥 User Management</h1>
@@ -197,8 +154,8 @@ const AdminUsers = () => {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {[
               { label: "Total", count: roleCounts.total, icon: Users, color: "text-foreground" },
-              { label: "Farmers", count: roleCounts.farmer, icon: UserCheck, color: "text-primary" },
-              { label: "Merchants", count: roleCounts.merchant, icon: Store, color: "text-accent" },
+              { label: "Farmers", count: roleCounts.farmer, icon: UserCheck, color: "text-chakra" },
+              { label: "Merchants", count: roleCounts.merchant, icon: Store, color: "text-chakra" },
               { label: "Experts", count: roleCounts.expert, icon: GraduationCap, color: "text-navy" },
               { label: "Admins", count: roleCounts.admin, icon: Shield, color: "text-destructive" },
             ].map((s) => (
@@ -256,7 +213,7 @@ const AdminUsers = () => {
             <CardContent>
               {loading ? (
                 <div className="flex justify-center py-12">
-                  <RefreshCw className="h-8 w-8 animate-spin text-primary" />
+                  <RefreshCw className="h-8 w-8 animate-spin text-chakra" />
                 </div>
               ) : filteredUsers.length === 0 ? (
                 <p className="text-center text-muted-foreground py-8">No users found</p>
@@ -269,7 +226,7 @@ const AdminUsers = () => {
                     >
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">
-                          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                          <AvatarFallback className="bg-primary/10 text-chakra font-semibold">
                             {u.display_name
                               .split(" ")
                               .map((n) => n[0])

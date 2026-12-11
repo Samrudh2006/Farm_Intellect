@@ -202,87 +202,7 @@ const wizardFields = (profile: SchemeWizardProfile) => [
   Boolean(profile.gender),
 ];
 
-const DEFAULT_MOCK_SCHEMES_CATALOG: Scheme[] = [
-  {
-    id: "scheme-pm-kisan",
-    title: "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
-    description: "An initiative by the Government of India that provides up to ₹6,000 per year in three equal installments as minimum income support to all small and marginal farmers.",
-    category: "subsidy",
-    amount: "₹6,000 / year",
-    eligibility: ["Small & marginal farmers", "Must own cultivable land", "Land holding up to 2 hectares"],
-    deadline: "2026-12-31",
-    status: "active",
-    state: "All India",
-    documents: ["Aadhaar Card", "Land Ownership Papers", "Bank Account Details"],
-    targetFarmerTypes: ["small", "marginal"],
-    interestFocus: ["income", "direct_benefit"],
-    irrigationNeeds: ["low", "medium", "high"],
-    minLandHolding: 0,
-    maxLandHolding: 2,
-    requiresDocuments: true,
-    cropFocus: ["wheat", "rice", "maize", "pulses", "any"],
-    applyUrl: "https://pmkisan.gov.in/",
-    learnMoreUrl: "https://pmkisan.gov.in/"
-  },
-  {
-    id: "scheme-pmfby",
-    title: "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
-    description: "An actuarial premium based crop insurance scheme that yields financial support to farmers suffering crop loss/damage arising out of unforeseen events.",
-    category: "insurance",
-    amount: "Up to ₹50,000 / hectare coverage",
-    eligibility: ["All farmers growing notified crops", "Sharecroppers & tenant farmers are also eligible"],
-    deadline: "2026-07-31",
-    status: "ending_soon",
-    state: "All India",
-    documents: ["Land Records", "Sowing Certificate", "ID Proof", "Bank Passbook"],
-    targetFarmerTypes: ["small", "marginal", "large"],
-    interestFocus: ["insurance", "risk_mitigation"],
-    irrigationNeeds: ["low", "medium", "high"],
-    requiresDocuments: true,
-    cropFocus: ["wheat", "rice", "cotton", "oilseeds", "pulses"],
-    applyUrl: "https://pmfby.gov.in/",
-    learnMoreUrl: "https://pmfby.gov.in/"
-  },
-  {
-    id: "scheme-kcc",
-    title: "Kisan Credit Card (KCC) Loan Scheme",
-    description: "Provides farmers with timely credit support to meet their cultivation and other needs like purchase of inputs, seeds, fertilizers, and pesticides.",
-    category: "loan",
-    amount: "Up to ₹3,00,000 @ 4% interest rate",
-    eligibility: ["Owner cultivators", "Tenant farmers", "Sharecroppers", "Self-help groups of farmers"],
-    deadline: "2026-12-31",
-    status: "active",
-    state: "All India",
-    documents: ["Land Records", "KCC Application Form", "ID & Address Proof", "Panchayat Certificate"],
-    targetFarmerTypes: ["small", "marginal", "large"],
-    interestFocus: ["loan", "credit", "inputs"],
-    irrigationNeeds: ["low", "medium", "high"],
-    minLandHolding: 0,
-    requiresDocuments: true,
-    cropFocus: ["any"],
-    applyUrl: "https://www.sbi.co.in/web/personal-banking/loans/agriculture-loans/kisan-credit-card",
-    learnMoreUrl: "https://www.sbi.co.in/"
-  },
-  {
-    id: "scheme-pmksy",
-    title: "Pradhan Mantri Krishi Sinchayee Yojana (PMKSY)",
-    description: "Focuses on creating sources of assured irrigation, improving on-farm water use efficiency, and promoting micro-irrigation technologies (drip and sprinkler).",
-    category: "equipment",
-    amount: "Up to 80% subsidy on micro-irrigation setups",
-    eligibility: ["Farmers with cultivable land", "Members of water user associations"],
-    deadline: "2026-10-15",
-    status: "active",
-    state: "Punjab",
-    documents: ["Land Patta", "Electricity Bill", "Soil Health Card", "Aadhaar Card"],
-    targetFarmerTypes: ["small", "marginal", "large"],
-    interestFocus: ["irrigation", "equipment", "water_saving"],
-    irrigationNeeds: ["high", "medium"],
-    requiresDocuments: true,
-    cropFocus: ["any", "cotton", "sugarcane", "vegetables"],
-    applyUrl: "https://pmksy.gov.in/",
-    learnMoreUrl: "https://pmksy.gov.in/"
-  }
-];
+
 
 const Schemes = () => {
   const { user } = useCurrentUser();
@@ -328,7 +248,10 @@ const Schemes = () => {
           learnMoreUrl: d.learn_more_url
         })));
       } else {
-        setSchemeCatalog(DEFAULT_MOCK_SCHEMES_CATALOG);
+        // No catalog is better than an invented one. Government scheme terms
+        // that nobody published must not appear on this page.
+        if (error) console.error("[Schemes] could not load the scheme catalog:", error.message);
+        setSchemeCatalog([]);
       }
       setDbLoading(false);
     };
@@ -493,15 +416,14 @@ const Schemes = () => {
       <Header
         user={{ name: user.name, role: "farmer" }}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
 
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="farmer" />
 
-      <main className="space-y-6 p-6 md:ml-64">
+      <main id="main-content" tabIndex={-1} className="space-y-6 p-6 md:ml-64">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h2 className="text-3xl font-bold text-foreground">Government Schemes & Eligibility Wizard</h2>
+            <h1 className="text-3xl font-bold text-foreground">Government Schemes & Eligibility Wizard</h1>
             <p className="text-muted-foreground">
               Match subsidies, insurance, equipment, and credit support to {user.name}&apos;s farm profile, then browse the full scheme catalog.
             </p>
@@ -523,7 +445,7 @@ const Schemes = () => {
           <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-background to-accent/10">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-primary" />
+                <Award className="h-5 w-5 text-chakra" />
                 Run the eligibility wizard
               </CardTitle>
               <CardDescription>
@@ -683,7 +605,7 @@ const Schemes = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-primary" />
+                <ShieldCheck className="h-5 w-5 text-chakra" />
                 Best-fit schemes right now
               </CardTitle>
               <CardDescription>
@@ -693,7 +615,7 @@ const Schemes = () => {
             <CardContent className="space-y-3">
               {aiMatches.length > 0 && (
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <h3 className="font-semibold">AI-matched schemes</h3>
                     <Badge variant="secondary">{aiMatches.length} matches</Badge>
                   </div>
@@ -723,6 +645,13 @@ const Schemes = () => {
                   </div>
                 </div>
               )}
+              {!dbLoading && schemeCatalog.length === 0 && (
+                <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+                  No scheme catalog is loaded yet. Scheme names, amounts and deadlines appear here once the
+                  published catalog is in place. Nothing is shown until then: an invented figure is worse
+                  than a blank one.
+                </div>
+              )}
               {matchedSchemes.length > 0 ? (
                 matchedSchemes.map((scheme) => (
                   <div key={scheme.id} className="rounded-xl border p-4">
@@ -747,7 +676,7 @@ const Schemes = () => {
                       <div className="mt-3 space-y-2">
                         {recommendation.reasons.map((reason) => (
                           <div key={reason} className="flex items-start gap-2 text-sm text-muted-foreground">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-chakra" />
                             <span>{reason}</span>
                           </div>
                         ))}
@@ -776,7 +705,7 @@ const Schemes = () => {
             <div className="grid gap-4 md:grid-cols-4">
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search schemes..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="pl-10" />
+                <Input placeholder="Search schemes..." aria-label="Search schemes" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="pl-10" />
               </div>
 
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
@@ -843,7 +772,7 @@ const Schemes = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-lg font-bold text-primary">{scheme.amount}</div>
+                      <div className="text-lg font-bold text-chakra">{scheme.amount}</div>
                     </div>
                   </div>
 
@@ -878,13 +807,13 @@ const Schemes = () => {
                   {recommendation && recommendation.reasons.length > 0 && (
                     <div className="space-y-2">
                       <h4 className="flex items-center gap-2 text-sm font-medium">
-                        <Info className="h-4 w-4 text-primary" />
+                        <Info className="h-4 w-4 text-chakra" />
                         Why this is recommended
                       </h4>
                       <ul className="space-y-1 text-sm text-muted-foreground">
                         {recommendation.reasons.map((reason) => (
                           <li key={reason} className="flex items-start gap-2">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-chakra" />
                             <span>{reason}</span>
                           </li>
                         ))}

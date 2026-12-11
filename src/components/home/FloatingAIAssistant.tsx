@@ -339,7 +339,7 @@ export const FloatingAIAssistant = () => {
                       <button
                         key={q}
                         onClick={() => { handleSendMessage(q); }}
-                        className="text-xs px-3 py-1.5 rounded-full border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+                        className="text-xs px-3 py-1.5 rounded-full border border-primary/30 text-chakra hover:bg-primary/10 transition-colors"
                       >
                         {q}
                       </button>
@@ -349,7 +349,7 @@ export const FloatingAIAssistant = () => {
                     <p className="text-xs text-muted-foreground mb-2">Try voice commands:</p>
                     <div className="flex flex-wrap gap-1">
                       {getSuggestedCommands().map((cmd) => (
-                        <span key={cmd} className="text-xs px-2 py-1 bg-accent/20 text-accent rounded-full">
+                        <span key={cmd} className="text-xs px-2 py-1 bg-accent/20 text-chakra rounded-full">
                           {cmd}
                         </span>
                       ))}
@@ -384,7 +384,7 @@ export const FloatingAIAssistant = () => {
                         className="absolute -bottom-1 -right-1 p-1 rounded-full bg-card border border-border shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-accent/10"
                         title="Listen to response"
                       >
-                        <Volume2 className={`h-3 w-3 ${isSpeaking ? "text-accent animate-pulse" : "text-muted-foreground"}`} />
+                        <Volume2 className={`h-3 w-3 ${isSpeaking ? "text-chakra animate-pulse" : "text-muted-foreground"}`} />
                       </button>
                     )}
                   </div>
@@ -432,7 +432,7 @@ export const FloatingAIAssistant = () => {
                   <Navigation className="h-3.5 w-3.5" />
                   {t("ai.voice_nav_hint")}
                 </div>
-                <div className="text-[11px] text-accent flex items-center gap-2 mt-2">
+                <div className="text-[11px] text-chakra flex items-center gap-2 mt-2">
                   <Command className="h-3.5 w-3.5" />
                   Commands: "go to crops", "show weather", "add crop"
                 </div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { CommunityForum } from "@/components/forum/CommunityForum";
@@ -8,17 +9,13 @@ const Forum = () => {
   const { t } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const user = {
-    name: "John Farmer",
-    role: "farmer",
-  };
+  const { user } = useCurrentUser();
 
   return (
     <div className="min-h-screen bg-background">
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -27,7 +24,7 @@ const Forum = () => {
         userRole={user.role}
       />
 
-      <main className="md:ml-64 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <CommunityForum />
       </main>
     </div>

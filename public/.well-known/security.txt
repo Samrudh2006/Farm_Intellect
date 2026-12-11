@@ -1,30 +1,20 @@
-# Farm Intellect Platform - Security Policy
-# RFC 9116 Compliant - Updated 2026-05-15
+# Farm Intellect - security.txt (RFC 9116)
 
-# Primary security contact
-Contact: mailto:security@farm-intellect.dev
+# Report a vulnerability through GitHub private advisories on this repository.
+# That is the only reporting channel this project can verify it answers.
+Contact: https://github.com/Samrudh2006/Farm_Intellect/security/advisories/new
 
-# Preferred languages for security reports
 Preferred-Languages: en, hi
 
-# Policy pages
-Policy: https://farm-intellect-65.lovable.app/security-policy
-Acknowledgments: https://farm-intellect-65.lovable.app/security-acknowledgments
+# Canonical location of this file
+Canonical: https://farminggamma.vercel.app/.well-known/security.txt
 
-# Canonical URL for this file
-Canonical: https://farm-intellect-65.lovable.app/.well-known/security.txt
-
-# Expiration date - update annually
 Expires: 2027-05-15T23:59:59.000Z
 
-# Hardware security keys supported (future)
-# Hiring: https://farm-intellect-65.lovable.app/careers
-
-# Key security commitments:
-# - End-to-end TLS encryption (HSTS preload)
-# - Content Security Policy (CSP) enforcement
-# - Row-Level Security (RLS) on all database tables
-# - Automatic dependency scanning via Dependabot
-# - Regular security audits (quarterly)
-# - Responsible vulnerability disclosure program
-# - No unpatched critical CVEs in dependencies
+# What this deployment actually does, each of which can be checked from
+# outside with a single request:
+# - HTTPS only, with Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+# - Content-Security-Policy, X-Content-Type-Options, X-Frame-Options and
+#   Referrer-Policy sent on every response (vercel.json, headers)
+# - Dependabot updates and CodeQL analysis configured in .github/
+# - This file is served at /.well-known/security.txt and at /security.txt

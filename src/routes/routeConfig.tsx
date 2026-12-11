@@ -142,7 +142,10 @@ export const protectedRoutes: ProtectedRouteConfig[] = [
   { path: "/farmers", component: Farmers },
   { path: "/analytics", component: Analytics },
   { path: "/users", component: Users },
-  { path: "/settings", component: Settings },
+  // Platform settings, not personal ones: this page carries maintenance mode,
+  // debug mode and session timeout. It used to sit here with no role guard, so
+  // any signed-in farmer could reach it by URL. Admin only, like /admin/settings.
+  { path: "/settings", component: Settings, allowedRoles: ["admin"] },
   { path: "/forum", component: Forum },
   { path: "/calendar", component: Calendar },
   { path: "/notifications", component: Notifications },

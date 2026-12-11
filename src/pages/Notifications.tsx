@@ -14,7 +14,6 @@ const Notifications = () => {
       <Header 
         user={{ name: user.name, role: user.role }}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -23,9 +22,9 @@ const Notifications = () => {
         userRole={user.role}
       />
 
-      <main className="space-y-6 p-6 md:ml-64">
+      <main id="main-content" tabIndex={-1} className="space-y-6 p-6 md:ml-64">
         <AlertEnginePanel />
-        <NotificationCenter />
+        <NotificationCenter headingLevel="h1" />
       </main>
     </div>
   );

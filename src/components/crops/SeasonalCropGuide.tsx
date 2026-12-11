@@ -23,6 +23,7 @@ export const SeasonalCropGuide = () => {
   const [selectedSeason, setSelectedSeason] = useState("all");
   const [selectedRegion, setSelectedRegion] = useState("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const filteredCrops = cropsData.filter(crop => {
     const matchesSearch = crop.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -68,7 +69,7 @@ export const SeasonalCropGuide = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Leaf className="h-5 w-5 text-primary" />
+            <Leaf className="h-5 w-5 text-chakra" />
             Seasonal Crop Guide
           </CardTitle>
         </CardHeader>
@@ -78,6 +79,7 @@ export const SeasonalCropGuide = () => {
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search crops..."
+                aria-label="Search crops"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -209,12 +211,12 @@ export const SeasonalCropGuide = () => {
 
               {/* Regions */}
               <div className="flex flex-wrap gap-1">
-                {crop.region.slice(0, 3).map((region) => (
+                {(expandedId === crop.id ? crop.region : crop.region.slice(0, 3)).map((region) => (
                   <Badge key={region} variant="outline" className="text-xs">
                     {region}
                   </Badge>
                 ))}
-                {crop.region.length > 3 && (
+                {expandedId !== crop.id && crop.region.length > 3 && (
                   <Badge variant="outline" className="text-xs">
                     +{crop.region.length - 3} more
                   </Badge>
@@ -222,14 +224,53 @@ export const SeasonalCropGuide = () => {
               </div>
 
               {/* Description */}
-              <p className="text-sm text-muted-foreground line-clamp-2">
+              <p className={`text-sm text-muted-foreground ${expandedId === crop.id ? "" : "line-clamp-2"}`}>
                 {crop.description}
               </p>
 
+              {/* Details, only once the farmer asks for them */}
+              {expandedId === crop.id && (
+                <div className="space-y-2 rounded-md border bg-muted/40 p-3 text-sm">
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">Soil</span>
+                    <span className="text-right font-medium">{crop.soilType}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">Climate</span>
+                    <span className="text-right font-medium">{crop.climate}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">Typical diseases</span>
+                    <span className="text-right font-medium">{crop.diseases.join(", ")}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">Fertilizers</span>
+                    <span className="text-right font-medium">{crop.fertilizers.join(", ")}</span>
+                  </div>
+                </div>
+              )}
+
               {/* Action Button */}
-              <Button className="w-full" size="sm">
-                View Details
-              </Button>
+              {/* isExpanded is computed once and used for the attribute, the
+                  label and the handler, and the label sits in a keyed span:
+                  live, the button's aria-expanded flipped to true while its
+                  text stayed "View Details", so the two must not be able to
+                  drift apart. */}
+              {(() => {
+                const isExpanded = expandedId === crop.id;
+                return (
+                  <Button
+                    className="w-full"
+                    size="sm"
+                    aria-expanded={isExpanded}
+                    onClick={() => setExpandedId(isExpanded ? null : crop.id)}
+                  >
+                    <span key={isExpanded ? "open" : "closed"}>
+                      {isExpanded ? "Hide Details" : "View Details"}
+                    </span>
+                  </Button>
+                );
+              })()}
             </CardContent>
           </Card>
         ))}

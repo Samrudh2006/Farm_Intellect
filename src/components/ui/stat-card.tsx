@@ -24,7 +24,7 @@ const variantStyles = {
 
 const iconStyles = {
   default: "text-muted-foreground",
-  primary: "text-primary",
+  primary: "text-chakra",
   earth: "text-earth",
   water: "text-water", 
   harvest: "text-harvest",
@@ -53,7 +53,7 @@ export const StatCard = ({
         {change && (
           <p className={cn(
             "text-xs",
-            change.trend === "up" && "text-primary",
+            change.trend === "up" && "text-chakra",
             change.trend === "down" && "text-destructive",
             change.trend === "neutral" && "text-muted-foreground"
           )}>

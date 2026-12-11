@@ -40,7 +40,6 @@ export const internalLinkingMap: InternalLinkMap = {
     { url: '/farmer/dashboard', title: 'Dashboard', keywords: ['dashboard'], priority: 0.9 },
     { url: '/farmer/weather', title: 'Weather Insights', keywords: ['weather'], priority: 0.9 },
     { url: '/farmer/crops', title: 'Crop Management', keywords: ['crops', 'management'], priority: 0.9 },
-    { url: '/farmer/market-prices', title: 'Market Prices', keywords: ['market', 'prices'], priority: 0.8 },
   ],
 
   '/merchant': [

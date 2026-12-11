@@ -10,6 +10,11 @@ export const InstallPrompt = () => {
   const { language } = useLanguage();
   const [dismissed, setDismissed] = useState(false);
   const [showOffline, setShowOffline] = useState(false);
+  // A floating card that lands on the hero headline is the first thing a phone
+  // visitor sees, so the prompt waits until the headline has scrolled out of
+  // view. Nothing is hidden or removed: the same card appears, just not on top
+  // of the copy it is competing with.
+  const [heroCleared, setHeroCleared] = useState(false);
 
   useEffect(() => {
     if (!isOnline) {
@@ -19,6 +24,35 @@ export const InstallPrompt = () => {
     }
     setShowOffline(false);
   }, [isOnline]);
+
+  useEffect(() => {
+    // The heading does not exist yet when this component mounts, so a one-shot
+    // query would find nothing and let the card cover the copy it is meant to
+    // stay off. Poll briefly instead: while a heading exists the card waits
+    // until it has scrolled past, and on pages with no hero at all the card
+    // appears after a short grace period as before.
+    let missingTicks = 0;
+    const check = () => {
+      const heading = document.querySelector('[data-landing-hero-heading]');
+      if (!heading) {
+        missingTicks += 1;
+        if (missingTicks > 4) setHeroCleared(true);
+        return;
+      }
+      missingTicks = 0;
+      setHeroCleared(heading.getBoundingClientRect().bottom < 0);
+    };
+
+    check();
+    const timer = window.setInterval(check, 500);
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, []);
 
   const handleInstall = async () => {
     const result = await installApp();
@@ -58,18 +92,18 @@ export const InstallPrompt = () => {
 
       {/* Install prompt */}
       <AnimatePresence>
-        {canInstall && !isInstalled && !dismissed && (
+        {canInstall && !isInstalled && !dismissed && heroCleared && (
           <motion.div
             initial={{ y: 100, opacity: 0, scale: 0.9 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 100, opacity: 0, scale: 0.9 }}
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-sm z-50"
+            className="fixed bottom-20 left-4 right-4 z-50 md:left-auto md:right-6 md:w-[384px] md:max-w-[calc(100vw-3rem)]"
           >
-            <div className="bg-card border border-border rounded-2xl shadow-xl p-4 tricolor-bar-top">
+            <div className="bg-card border border-border rounded-2xl shadow-xl p-4">
               <div className="flex items-start gap-3">
                 <div className="p-2 rounded-xl bg-primary/10 flex-shrink-0">
-                  <Smartphone className="h-6 w-6 text-primary" />
+                  <Smartphone className="h-6 w-6 text-chakra" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="font-semibold text-foreground text-sm">
@@ -82,7 +116,7 @@ export const InstallPrompt = () => {
                     <Button
                       size="sm"
                       onClick={handleInstall}
-                      className="bg-accent text-accent-foreground hover:bg-accent/90 glow-saffron text-xs gap-1.5"
+                      className="bg-accent text-accent-foreground hover:bg-accent/90 glow-saffron text-xs gap-1.5 max-md:min-h-[44px]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       Install App
@@ -91,7 +125,7 @@ export const InstallPrompt = () => {
                       size="sm"
                       variant="ghost"
                       onClick={() => setDismissed(true)}
-                      className="text-xs text-muted-foreground"
+                      className="text-xs text-muted-foreground max-md:min-h-[44px]"
                     >
                       Not now
                     </Button>
@@ -99,7 +133,7 @@ export const InstallPrompt = () => {
                 </div>
                 <button
                   onClick={() => setDismissed(true)}
-                  className="text-muted-foreground hover:text-foreground p-1"
+                  className="text-muted-foreground hover:text-foreground p-1 max-md:h-11 max-md:w-11"
                 >
                   <X className="h-4 w-4" />
                 </button>

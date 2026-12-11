@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getForumPosts, saveForumPosts, type StoredForumPost } from "@/lib/phase1-storage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,8 +51,32 @@ interface Comment {
   createdAt: string;
 }
 
+const storedToPost = (row: StoredForumPost): Post => ({
+  id: row.id,
+  title: row.title,
+  content: row.content,
+  category: row.category,
+  author: { id: "current-user", name: "You", role: "Farmer" },
+  likes: row.likes,
+  views: row.views,
+  comments: 0,
+  createdAt: row.createdAt,
+  tags: row.tags,
+});
+
+const postToStored = (post: Post): StoredForumPost => ({
+  id: post.id,
+  title: post.title,
+  content: post.content,
+  category: post.category,
+  tags: post.tags,
+  createdAt: post.createdAt,
+  likes: post.likes,
+  views: post.views,
+});
+
 export const CommunityForum = () => {
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<Post[]>(() => getForumPosts().map(storedToPost));
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [showCreatePost, setShowCreatePost] = useState(false);
@@ -62,7 +87,7 @@ export const CommunityForum = () => {
   const [newPost, setNewPost] = useState({
     title: "",
     content: "",
-    category: "",
+    category: "general-discussion",
     tags: ""
   });
 
@@ -75,66 +100,6 @@ export const CommunityForum = () => {
     { value: "weather", label: "Weather" },
     { value: "government-schemes", label: "Government Schemes" },
     { value: "general-discussion", label: "General Discussion" }
-  ];
-
-  const mockPosts: Post[] = [
-    {
-      id: "1",
-      title: "Best practices for wheat cultivation in winter season",
-      content: "I'm planning to grow wheat this winter season. Can anyone share their experiences with different varieties and best practices?",
-      category: "crop-management",
-      author: {
-        id: "1",
-        name: "Rajesh Kumar",
-        role: "Farmer"
-      },
-      likes: 15,
-      views: 128,
-      comments: 8,
-      createdAt: "2024-01-15T10:30:00Z",
-      tags: ["wheat", "winter", "cultivation"]
-    },
-    {
-      id: "2", 
-      title: "Dealing with aphid infestation in cotton crops",
-      content: "My cotton fields are showing signs of aphid infestation. Looking for organic and chemical solutions that have worked for others.",
-      category: "pest-control",
-      author: {
-        id: "2",
-        name: "Dr. Priya Sharma",
-        role: "Expert"
-      },
-      likes: 23,
-      views: 195,
-      comments: 12,
-      createdAt: "2024-01-14T14:20:00Z",
-      tags: ["cotton", "aphids", "pest-control", "organic"]
-    }
-  ];
-
-  const mockComments: Comment[] = [
-    {
-      id: "1",
-      content: "I've had great success with HD-2967 wheat variety. Make sure to maintain proper spacing and use balanced fertilizers.",
-      author: {
-        id: "3",
-        name: "Suresh Patel",
-        role: "Farmer"
-      },
-      likes: 5,
-      createdAt: "2024-01-15T11:00:00Z"
-    },
-    {
-      id: "2",
-      content: "Consider soil testing before planting. Wheat requires good drainage and pH between 6.0-7.5 for optimal growth.",
-      author: {
-        id: "4",
-        name: "Dr. Amit Singh",
-        role: "Expert"
-      },
-      likes: 8,
-      createdAt: "2024-01-15T11:30:00Z"
-    }
   ];
 
   const handleCreatePost = () => {
@@ -160,7 +125,8 @@ export const CommunityForum = () => {
     };
 
     setPosts(prev => [post, ...prev]);
-    setNewPost({ title: "", content: "", category: "", tags: "" });
+    saveForumPosts([postToStored(post), ...getForumPosts()]);
+    setNewPost({ title: "", content: "", category: "general-discussion", tags: "" });
     setShowCreatePost(false);
   };
 
@@ -204,7 +170,7 @@ export const CommunityForum = () => {
     return date.toLocaleDateString() + " " + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
-  const filteredPosts = [...mockPosts, ...posts].filter(post => {
+  const filteredPosts = posts.filter(post => {
     const matchesSearch = post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          post.content.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = !selectedCategory || post.category === selectedCategory;
@@ -272,41 +238,13 @@ export const CommunityForum = () => {
         {/* Comments */}
         <Card>
           <CardHeader>
-            <CardTitle>Comments ({mockComments.length})</CardTitle>
+            <CardTitle>Comments (0)</CardTitle>
           </CardHeader>
           
           <CardContent className="space-y-4">
-            {mockComments.map(comment => (
-              <div key={comment.id} className="border-l-2 border-muted pl-4 space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium">{comment.author.name}</span>
-                  {getRoleBadge(comment.author.role)}
-                  <span className="text-muted-foreground">•</span>
-                  <span className="text-muted-foreground">{formatDate(comment.createdAt)}</span>
-                </div>
-                <p className="text-sm">{comment.content}</p>
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="sm">
-                    <ThumbsUp className="h-3 w-3 mr-1" />
-                    {comment.likes}
-                  </Button>
-                  <Button variant="ghost" size="sm">
-                    <Reply className="h-3 w-3 mr-1" />
-                    Reply
-                  </Button>
-                </div>
-              </div>
-            ))}
-            
-            {/* Add Comment */}
-            <div className="space-y-2">
-              <Label>Add a comment</Label>
-              <Textarea placeholder="Share your thoughts..." />
-              <Button size="sm">
-                <Send className="h-4 w-4 mr-2" />
-                Post Comment
-              </Button>
-            </div>
+            <p className="text-sm text-muted-foreground">
+              No comments yet. Replies are not stored yet, so nothing appears here.
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -316,11 +254,12 @@ export const CommunityForum = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-3xl font-bold">Community Forum</h2>
+          <h1 className="text-3xl font-bold">Community Forum</h1>
           <p className="text-muted-foreground">
-            Connect with fellow farmers, experts, and agricultural professionals
+            Posts you write stay in this browser. They are not shared with other farmers yet, so there is no
+            community feed to read.
           </p>
         </div>
         <Button onClick={() => setShowCreatePost(true)}>
@@ -338,6 +277,7 @@ export const CommunityForum = () => {
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search discussions..."
+                  aria-label="Search discussions"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
@@ -345,7 +285,7 @@ export const CommunityForum = () => {
               </div>
             </div>
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-48" aria-label="Filter by category">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
@@ -433,7 +373,7 @@ export const CommunityForum = () => {
             <CardContent className="pt-6" onClick={() => setSelectedPost(post)}>
               <div className="space-y-3">
                 <div className="flex items-start justify-between">
-                  <h3 className="font-semibold text-lg hover:text-primary">{post.title}</h3>
+                  <h3 className="font-semibold text-lg hover:text-chakra">{post.title}</h3>
                   {getCategoryBadge(post.category)}
                 </div>
                 
@@ -484,9 +424,13 @@ export const CommunityForum = () => {
           <CardContent className="pt-6">
             <div className="text-center py-12">
               <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-medium mb-2">No posts found</h3>
+              <h3 className="text-lg font-medium mb-2">
+                {posts.length === 0 ? "No posts yet" : "No posts match this search"}
+              </h3>
               <p className="text-muted-foreground mb-4">
-                Be the first to start a discussion in this category!
+                {posts.length === 0
+                  ? "Nothing is shown here until you write a post. Your posts stay on this device."
+                  : "Try a different search or category."}
               </p>
               <Button onClick={() => setShowCreatePost(true)}>
                 <Plus className="h-4 w-4 mr-2" />

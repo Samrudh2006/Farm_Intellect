@@ -16,42 +16,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
-const DEFAULT_MOCK_ORDERS = [
-  {
-    id: "ord-1",
-    crop_name: "Premium Basmati Rice",
-    quantity_kg: 5000,
-    price_per_kg: 75,
-    total_amount: 375000,
-    status: "in_transit",
-    delivery_date: "2026-06-25",
-    notes: "Requires dry transport. High quality grade A.",
-    created_at: "2026-06-15T10:00:00Z"
-  },
-  {
-    id: "ord-2",
-    crop_name: "Sharbati Wheat",
-    quantity_kg: 10000,
-    price_per_kg: 28,
-    total_amount: 280000,
-    status: "pending",
-    delivery_date: "2026-06-30",
-    notes: "Direct procurement from Karnal farmers.",
-    created_at: "2026-06-18T14:30:00Z"
-  },
-  {
-    id: "ord-3",
-    crop_name: "Organic Mustard Seeds",
-    quantity_kg: 2500,
-    price_per_kg: 60,
-    total_amount: 150000,
-    status: "delivered",
-    delivery_date: "2026-06-10",
-    notes: "Delivered in full, payment processed.",
-    created_at: "2026-06-05T09:15:00Z"
-  }
-];
-
 const MerchantOrders = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useCurrentUser();
@@ -66,12 +30,8 @@ const MerchantOrders = () => {
     setLoading(true);
     try {
       if (!hasSupabaseEnv) {
-        let stored = localStorage.getItem("mock_orders");
-        if (!stored) {
-          localStorage.setItem("mock_orders", JSON.stringify(DEFAULT_MOCK_ORDERS));
-          stored = JSON.stringify(DEFAULT_MOCK_ORDERS);
-        }
-        setOrders(JSON.parse(stored));
+        setOrders([]);
+        toast({ title: "Orders are not connected on this deployment", variant: "destructive" });
         setLoading(false);
         return;
       }
@@ -80,8 +40,9 @@ const MerchantOrders = () => {
       if (error) throw error;
       setOrders(data || []);
     } catch (err) {
-      console.warn("Failed to fetch orders, using mock fallback:", err);
-      setOrders(DEFAULT_MOCK_ORDERS);
+      console.warn("Failed to fetch orders:", err);
+      setOrders([]);
+      toast({ title: "Could not load orders", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -96,24 +57,7 @@ const MerchantOrders = () => {
     const price = parseFloat(form.price_per_kg);
     
     if (!hasSupabaseEnv) {
-      const newOrder = {
-        id: `ord-${Date.now()}`,
-        crop_name: form.crop_name,
-        quantity_kg: quantity,
-        price_per_kg: price,
-        total_amount: quantity * price,
-        status: "pending",
-        delivery_date: form.delivery_date || null,
-        notes: form.notes || null,
-        created_at: new Date().toISOString()
-      };
-      const current = [...orders];
-      const updated = [newOrder, ...current];
-      localStorage.setItem("mock_orders", JSON.stringify(updated));
-      setOrders(updated);
-      toast({ title: "Order created (Mock)!" });
-      setForm({ crop_name: "", quantity_kg: "", price_per_kg: "", delivery_date: "", notes: "" });
-      setDialogOpen(false);
+      toast({ title: "Orders are not connected on this deployment, so this order was not saved", variant: "destructive" });
       return;
     }
 
@@ -135,23 +79,25 @@ const MerchantOrders = () => {
 
   const updateStatus = async (id: string, status: string) => {
     if (!hasSupabaseEnv) {
-      const updated = orders.map(o => o.id === id ? { ...o, status, updated_at: new Date().toISOString() } : o);
-      localStorage.setItem("mock_orders", JSON.stringify(updated));
-      setOrders(updated);
-      toast({ title: `Order status updated to ${status}!` });
+      toast({ title: "Orders are not connected on this deployment", variant: "destructive" });
       return;
     }
 
-    await supabase.from("orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    const { error: statusError } = await supabase.from("orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+    if (statusError) {
+      toast({ title: "Could not update the order status", description: statusError.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: `Order status updated to ${status}` });
     fetchOrders();
   };
 
   const statusBadge = (status: string) => {
     const map: Record<string, string> = {
-      pending: "bg-accent/10 text-accent",
-      accepted: "bg-primary/10 text-primary",
+      pending: "bg-accent/10 text-chakra",
+      accepted: "bg-primary/10 text-chakra",
       in_transit: "bg-navy/10 text-navy",
-      delivered: "bg-primary/20 text-primary",
+      delivered: "bg-primary/20 text-chakra",
       cancelled: "bg-destructive/10 text-destructive",
     };
     return map[status] || "bg-muted text-muted-foreground";
@@ -168,7 +114,7 @@ const MerchantOrders = () => {
     <div className="min-h-screen bg-background">
       <Header user={{ name: user.name, role: "merchant" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="merchant" />
-      <main className="md:ml-64 pt-16 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <h1 className="text-3xl font-bold text-gradient-tricolor">📦 Orders & Purchases</h1>

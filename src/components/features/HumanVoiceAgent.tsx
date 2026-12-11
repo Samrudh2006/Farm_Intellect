@@ -169,7 +169,7 @@ export const HumanVoiceAgent = () => {
 
         {agent.reply && (
           <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-            <p className="text-xs font-medium text-primary mb-1">Assistant</p>
+            <p className="text-xs font-medium text-chakra mb-1">Assistant</p>
             <p className="text-sm whitespace-pre-wrap">{agent.reply}</p>
           </div>
         )}

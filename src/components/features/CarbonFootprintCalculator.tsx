@@ -3,40 +3,49 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Leaf, 
-  Droplets, 
-  Zap, 
-  Recycle,
-  Award,
-  TrendingUp,
-  Calculator,
-  Target,
-  CheckCircle,
-  Trees,
-  Wind,
-  Sun
-} from "lucide-react";
+import { Leaf, Calculator, Info } from "lucide-react";
 
-interface CarbonCalculation {
+interface EmissionLine {
   category: string;
-  current: number;
-  optimized: number;
-  savings: number;
+  factorLabel: string;
+  factorValue: number;
+  quantity: number;
   unit: string;
+  emissions: number;
 }
 
-interface CarbonReport {
-  totalFootprint: number;
-  reductionPotential: number;
-  carbonCredits: number;
-  sustainabilityScore: number;
-  recommendations: string[];
-  calculations: CarbonCalculation[];
-}
+// Emissions factors, in tonnes CO2e per hectare (or per 100 km for transport).
+// They are round defaults typical of published farm-carbon inventories, used
+// here to turn the inputs into an order-of-magnitude estimate. They are not a
+// field measurement and no sample was taken.
+const CROP_FACTORS: Record<string, number> = {
+  wheat: 2.8,
+  rice: 4.2,
+  maize: 2.4,
+  cotton: 5.1,
+  soybean: 1.9,
+};
+
+const IRRIGATION_FACTORS: Record<string, number> = {
+  drip: 0.4,
+  sprinkler: 0.8,
+  flood: 1.2,
+};
+
+const FERTILIZER_FACTORS: Record<string, number> = {
+  low: 0.5,
+  medium: 1.0,
+  high: 1.8,
+};
+
+const POWER_FACTORS: Record<string, number> = {
+  solar: 0.2,
+  grid: 1.5,
+  diesel: 2.1,
+};
+
+const TRANSPORT_FACTOR_PER_100KM = 0.12;
 
 export const CarbonFootprintCalculator = () => {
   const [farmSize, setFarmSize] = useState("5");
@@ -45,158 +54,79 @@ export const CarbonFootprintCalculator = () => {
   const [fertilizerUsage, setFertilizerUsage] = useState("medium");
   const [powerSource, setPowerSource] = useState("grid");
   const [transportDistance, setTransportDistance] = useState("50");
-  const [report, setReport] = useState<CarbonReport | null>(null);
-  const [isCalculating, setIsCalculating] = useState(false);
+  const [lines, setLines] = useState<EmissionLine[] | null>(null);
 
-  const farmingPractices = {
-    organic: { factor: 0.7, label: "Organic Farming" },
-    conventional: { factor: 1.0, label: "Conventional" },
-    precision: { factor: 0.8, label: "Precision Agriculture" },
-    conservation: { factor: 0.6, label: "Conservation Tillage" }
+  const calculate = () => {
+    const fieldSize = Math.max(0.1, parseFloat(farmSize) || 0);
+    const transport = Math.max(0, parseFloat(transportDistance) || 0);
+
+    const next: EmissionLine[] = [
+      {
+        category: "Crop production",
+        factorLabel: `${cropType} baseline`,
+        factorValue: CROP_FACTORS[cropType],
+        quantity: fieldSize,
+        unit: "ha",
+        emissions: CROP_FACTORS[cropType] * fieldSize,
+      },
+      {
+        category: "Irrigation",
+        factorLabel: `${irrigationType} irrigation`,
+        factorValue: IRRIGATION_FACTORS[irrigationType],
+        quantity: fieldSize,
+        unit: "ha",
+        emissions: IRRIGATION_FACTORS[irrigationType] * fieldSize,
+      },
+      {
+        category: "Fertilizer",
+        factorLabel: `${fertilizerUsage} fertilizer use`,
+        factorValue: FERTILIZER_FACTORS[fertilizerUsage],
+        quantity: fieldSize,
+        unit: "ha",
+        emissions: FERTILIZER_FACTORS[fertilizerUsage] * fieldSize,
+      },
+      {
+        category: "Power",
+        factorLabel: `${powerSource} power`,
+        factorValue: POWER_FACTORS[powerSource],
+        quantity: fieldSize,
+        unit: "ha",
+        emissions: POWER_FACTORS[powerSource] * fieldSize,
+      },
+      {
+        category: "Transport",
+        factorLabel: "per 100 km",
+        factorValue: TRANSPORT_FACTOR_PER_100KM,
+        quantity: transport,
+        unit: "km",
+        emissions: (TRANSPORT_FACTOR_PER_100KM * transport * fieldSize) / 100,
+      },
+    ];
+
+    setLines(next);
   };
 
-  const calculateCarbonFootprint = () => {
-    setIsCalculating(true);
-    
-    setTimeout(() => {
-      const fieldSize = parseFloat(farmSize);
-      const transport = parseFloat(transportDistance);
-      
-      // Base emissions per hectare (tons CO2e)
-      const baseEmissions = {
-        wheat: 2.8,
-        rice: 4.2,
-        maize: 2.4,
-        cotton: 5.1,
-        soybean: 1.9
-      };
-      
-      const cropEmissions = baseEmissions[cropType as keyof typeof baseEmissions] * fieldSize;
-      
-      // Irrigation emissions
-      const irrigationEmissions = {
-        flood: 1.2,
-        sprinkler: 0.8,
-        drip: 0.4
-      };
-      const waterEmissions = irrigationEmissions[irrigationType as keyof typeof irrigationEmissions] * fieldSize;
-      
-      // Fertilizer emissions
-      const fertilizerEmissions = {
-        low: 0.5,
-        medium: 1.0,
-        high: 1.8
-      };
-      const nutrientEmissions = fertilizerEmissions[fertilizerUsage as keyof typeof fertilizerEmissions] * fieldSize;
-      
-      // Energy emissions
-      const energyEmissions = {
-        solar: 0.2,
-        grid: 1.5,
-        diesel: 2.1
-      };
-      const powerEmissions = energyEmissions[powerSource as keyof typeof energyEmissions] * fieldSize;
-      
-      // Transportation emissions
-      const transportEmissions = (transport * 0.12 * fieldSize) / 100; // kg CO2 per km per ton
-      
-      const calculations: CarbonCalculation[] = [
-        {
-          category: "Crop Production",
-          current: cropEmissions,
-          optimized: cropEmissions * 0.8,
-          savings: cropEmissions * 0.2,
-          unit: "tons CO2e"
-        },
-        {
-          category: "Irrigation",
-          current: waterEmissions,
-          optimized: waterEmissions * 0.6,
-          savings: waterEmissions * 0.4,
-          unit: "tons CO2e"
-        },
-        {
-          category: "Fertilizers",
-          current: nutrientEmissions,
-          optimized: nutrientEmissions * 0.5,
-          savings: nutrientEmissions * 0.5,
-          unit: "tons CO2e"
-        },
-        {
-          category: "Energy Use",
-          current: powerEmissions,
-          optimized: powerEmissions * 0.3,
-          savings: powerEmissions * 0.7,
-          unit: "tons CO2e"
-        },
-        {
-          category: "Transportation",
-          current: transportEmissions,
-          optimized: transportEmissions * 0.7,
-          savings: transportEmissions * 0.3,
-          unit: "tons CO2e"
-        }
-      ];
-      
-      const totalCurrent = calculations.reduce((sum, calc) => sum + calc.current, 0);
-      const totalOptimized = calculations.reduce((sum, calc) => sum + calc.optimized, 0);
-      const totalSavings = totalCurrent - totalOptimized;
-      
-      const carbonCredits = Math.round(totalSavings * 1.2); // Credits per ton CO2e saved
-      const sustainabilityScore = Math.min(100, Math.max(0, 100 - (totalOptimized / fieldSize) * 10));
-      
-      setReport({
-        totalFootprint: Math.round(totalCurrent * 100) / 100,
-        reductionPotential: Math.round(totalSavings * 100) / 100,
-        carbonCredits,
-        sustainabilityScore: Math.round(sustainabilityScore),
-        recommendations: [
-          "Switch to drip irrigation to reduce water emissions by 60%",
-          "Adopt precision agriculture for 20% fertilizer reduction",
-          "Install solar panels to cut energy emissions by 70%",
-          "Implement cover cropping for soil carbon sequestration",
-          "Use organic fertilizers to reduce chemical emissions"
-        ],
-        calculations
-      });
-      
-      setIsCalculating(false);
-    }, 2500);
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-green-600";
-    if (score >= 60) return "text-yellow-600";
-    if (score >= 40) return "text-orange-600";
-    return "text-red-600";
-  };
-
-  const getScoreLabel = (score: number) => {
-    if (score >= 80) return "Excellent";
-    if (score >= 60) return "Good";
-    if (score >= 40) return "Fair";
-    return "Needs Improvement";
-  };
+  const total = lines ? lines.reduce((sum, line) => sum + line.emissions, 0) : 0;
 
   return (
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Leaf className="h-5 w-5 text-primary" />
-          Carbon Footprint Calculator & Optimizer
+          <Leaf className="h-5 w-5 text-chakra" />
+          Carbon footprint estimate
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Calculate your farm's carbon footprint and earn carbon credits
+          An order-of-magnitude estimate from the inputs below and the factors shown with it. This is
+          not a verified inventory, and the app cannot issue, verify or sell carbon credits.
         </p>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="calculator" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="calculator">Calculator</TabsTrigger>
-            <TabsTrigger value="report">Carbon Report</TabsTrigger>
-            <TabsTrigger value="credits">Carbon Credits</TabsTrigger>
+            <TabsTrigger value="estimate">Estimate</TabsTrigger>
           </TabsList>
-          
+
           <TabsContent value="calculator" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="space-y-2">
@@ -210,10 +140,10 @@ export const CarbonFootprintCalculator = () => {
                   step="0.1"
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="cropType">Primary Crop</Label>
-                <select 
+                <select
                   id="cropType"
                   className="w-full p-2 border rounded"
                   value={cropType}
@@ -226,10 +156,10 @@ export const CarbonFootprintCalculator = () => {
                   <option value="soybean">Soybean</option>
                 </select>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="irrigation">Irrigation Type</Label>
-                <select 
+                <select
                   id="irrigation"
                   className="w-full p-2 border rounded"
                   value={irrigationType}
@@ -240,10 +170,10 @@ export const CarbonFootprintCalculator = () => {
                   <option value="flood">Flood Irrigation</option>
                 </select>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="fertilizer">Fertilizer Usage</Label>
-                <select 
+                <select
                   id="fertilizer"
                   className="w-full p-2 border rounded"
                   value={fertilizerUsage}
@@ -254,10 +184,10 @@ export const CarbonFootprintCalculator = () => {
                   <option value="high">High (Intensive)</option>
                 </select>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="power">Power Source</Label>
-                <select 
+                <select
                   id="power"
                   className="w-full p-2 border rounded"
                   value={powerSource}
@@ -268,7 +198,7 @@ export const CarbonFootprintCalculator = () => {
                   <option value="diesel">Diesel Generator</option>
                 </select>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="transport">Transport Distance (km)</Label>
                 <Input
@@ -280,233 +210,66 @@ export const CarbonFootprintCalculator = () => {
                 />
               </div>
             </div>
-            
-            <Button 
-              onClick={calculateCarbonFootprint}
-              disabled={isCalculating}
-              className="w-full"
-              size="lg"
-            >
-              {isCalculating ? (
-                <>
-                  <Calculator className="h-4 w-4 mr-2 animate-spin" />
-                  Calculating Carbon Footprint...
-                </>
-              ) : (
-                <>
-                  <Calculator className="h-4 w-4 mr-2" />
-                  Calculate Carbon Footprint
-                </>
-              )}
+
+            <Button onClick={calculate} className="w-full" size="lg">
+              <Calculator className="h-4 w-4 mr-2" />
+              Estimate emissions
             </Button>
-            
-            {isCalculating && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Leaf className="h-4 w-4 text-green-500" />
-                  <span className="text-sm">Analyzing farming practices...</span>
-                </div>
-                <Progress value={33} className="w-full" />
-                
-                <div className="flex items-center gap-2">
-                  <Droplets className="h-4 w-4 text-blue-500" />
-                  <span className="text-sm">Calculating water and irrigation impact...</span>
-                </div>
-                <Progress value={66} className="w-full" />
-                
-                <div className="flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-yellow-500" />
-                  <span className="text-sm">Processing energy consumption data...</span>
-                </div>
-                <Progress value={90} className="w-full" />
-              </div>
-            )}
           </TabsContent>
-          
-          <TabsContent value="report" className="space-y-6">
-            {report && (
+
+          <TabsContent value="estimate" className="space-y-6">
+            {lines ? (
               <div className="space-y-6">
-                {/* Summary Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <Card>
-                    <CardContent className="p-4 text-center">
-                      <Leaf className="h-6 w-6 mx-auto mb-2 text-red-500" />
-                      <p className="text-sm text-muted-foreground">Current Footprint</p>
-                      <p className="text-xl font-bold text-red-600">{report.totalFootprint} tons CO2e</p>
-                    </CardContent>
-                  </Card>
-                  
-                  <Card>
-                    <CardContent className="p-4 text-center">
-                      <TrendingUp className="h-6 w-6 mx-auto mb-2 text-green-500" />
-                      <p className="text-sm text-muted-foreground">Reduction Potential</p>
-                      <p className="text-xl font-bold text-green-600">{report.reductionPotential} tons CO2e</p>
-                    </CardContent>
-                  </Card>
-                  
-                  <Card>
-                    <CardContent className="p-4 text-center">
-                      <Award className="h-6 w-6 mx-auto mb-2 text-blue-500" />
-                      <p className="text-sm text-muted-foreground">Carbon Credits</p>
-                      <p className="text-xl font-bold text-blue-600">{report.carbonCredits} credits</p>
-                    </CardContent>
-                  </Card>
-                  
-                  <Card>
-                    <CardContent className="p-4 text-center">
-                      <Target className="h-6 w-6 mx-auto mb-2 text-purple-500" />
-                      <p className="text-sm text-muted-foreground">Sustainability Score</p>
-                      <p className={`text-xl font-bold ${getScoreColor(report.sustainabilityScore)}`}>
-                        {report.sustainabilityScore}/100
-                      </p>
-                      <p className={`text-xs ${getScoreColor(report.sustainabilityScore)}`}>
-                        {getScoreLabel(report.sustainabilityScore)}
-                      </p>
-                    </CardContent>
-                  </Card>
+                <div className="rounded-lg border p-4">
+                  <p className="text-sm text-muted-foreground">Estimated total</p>
+                  <p className="text-2xl font-bold">{total.toFixed(2)} t CO2e</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {farmSize} ha of {cropType}, {irrigationType} irrigation, {fertilizerUsage} fertilizer,
+                    {" "}{powerSource} power, {transportDistance} km transport.
+                  </p>
                 </div>
-                
-                {/* Detailed Breakdown */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Emissions Breakdown</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {report.calculations.map((calc, index) => (
-                        <div key={index} className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">{calc.category}</span>
-                            <Badge variant="outline">
-                              -{Math.round((calc.savings / calc.current) * 100)}% potential reduction
-                            </Badge>
-                          </div>
-                          
-                          <div className="grid grid-cols-3 gap-4 text-sm">
-                            <div>
-                              <p className="text-muted-foreground">Current</p>
-                              <p className="font-semibold text-red-600">
-                                {calc.current.toFixed(2)} {calc.unit}
-                              </p>
-                            </div>
-                            <div>
-                              <p className="text-muted-foreground">Optimized</p>
-                              <p className="font-semibold text-green-600">
-                                {calc.optimized.toFixed(2)} {calc.unit}
-                              </p>
-                            </div>
-                            <div>
-                              <p className="text-muted-foreground">Savings</p>
-                              <p className="font-semibold text-blue-600">
-                                {calc.savings.toFixed(2)} {calc.unit}
-                              </p>
-                            </div>
-                          </div>
-                          
-                          <Progress 
-                            value={(calc.savings / calc.current) * 100} 
-                            className="w-full h-2"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-                
-                {/* Recommendations */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Optimization Recommendations</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {report.recommendations.map((rec, index) => (
-                        <div key={index} className="flex items-start gap-3">
-                          <CheckCircle className="h-5 w-5 text-green-500 mt-0.5" />
-                          <p className="text-sm">{rec}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
-          </TabsContent>
-          
-          <TabsContent value="credits" className="space-y-6">
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Carbon Credit Program</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="text-center">
-                      <Award className="h-8 w-8 mx-auto mb-2 text-gold-500" />
-                      <p className="font-semibold">Verified Credits</p>
-                      <p className="text-2xl font-bold text-green-600">
-                        {report?.carbonCredits || 0}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Available for trading</p>
-                    </div>
-                    
-                    <div className="text-center">
-                      <TrendingUp className="h-8 w-8 mx-auto mb-2 text-blue-500" />
-                      <p className="font-semibold">Market Value</p>
-                      <p className="text-2xl font-bold text-blue-600">
-                        ₹{report ? (report.carbonCredits * 120).toLocaleString() : 0}
-                      </p>
-                      <p className="text-sm text-muted-foreground">₹120 per credit</p>
-                    </div>
-                    
-                    <div className="text-center">
-                      <Recycle className="h-8 w-8 mx-auto mb-2 text-purple-500" />
-                      <p className="font-semibold">CO2 Offset</p>
-                      <p className="text-2xl font-bold text-purple-600">
-                        {report ? report.reductionPotential.toFixed(1) : 0}
-                      </p>
-                      <p className="text-sm text-muted-foreground">tons CO2 equivalent</p>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-                    <Button className="w-full">
-                      <Award className="h-4 w-4 mr-2" />
-                      Apply for Credits
-                    </Button>
-                    <Button variant="outline" className="w-full">
-                      <TrendingUp className="h-4 w-4 mr-2" />
-                      Trade Credits
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-              
-              <Card>
-                <CardHeader>
-                  <CardTitle>Sustainable Practices</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[
-                      { icon: Trees, title: "Agroforestry", credits: "2-5 credits/hectare", desc: "Tree planting and forest conservation" },
-                      { icon: Droplets, title: "Water Conservation", credits: "1-3 credits/hectare", desc: "Efficient irrigation and rainwater harvesting" },
-                      { icon: Leaf, title: "Organic Farming", credits: "3-7 credits/hectare", desc: "Reduced chemical inputs and soil health" },
-                      { icon: Sun, title: "Renewable Energy", credits: "5-10 credits/system", desc: "Solar panels and wind energy adoption" }
-                    ].map((practice, index) => (
-                      <div key={index} className="p-4 border rounded-lg">
-                        <div className="flex items-center gap-3 mb-2">
-                          <practice.icon className="h-5 w-5 text-green-500" />
-                          <span className="font-medium">{practice.title}</span>
-                        </div>
-                        <p className="text-sm text-muted-foreground mb-1">{practice.desc}</p>
-                        <p className="text-sm font-medium text-blue-600">{practice.credits}</p>
+
+                <div className="space-y-3">
+                  {lines.map((line) => (
+                    <div key={line.category} className="rounded-lg border p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">{line.category}</span>
+                        <span className="font-semibold">{line.emissions.toFixed(2)} t CO2e</span>
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {line.factorValue} t CO2e per {line.category === "Transport" ? "100 km" : "hectare"} ×{" "}
+                        {line.quantity} {line.unit} ({line.factorLabel})
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-lg border p-4 text-sm text-muted-foreground space-y-2">
+                  <p className="flex items-center gap-2 font-medium text-foreground">
+                    <Info className="h-4 w-4" />
+                    What this estimate is and is not
+                  </p>
+                  <p>
+                    The factors are round defaults typical of published farm-carbon inventories. They
+                    are applied to what you typed, so changing an input changes the total.
+                  </p>
+                  <p>
+                    It is not a measured inventory: no soil sample, fuel record or meter reading is
+                    behind it. It does not tell you how much your emissions would fall, and it does not
+                    create a carbon credit or a rupee value.
+                  </p>
+                  <p>
+                    Practices worth considering, without a promised saving attached: drip or sprinkler
+                    irrigation, soil testing before fertilizer, solar or grid power instead of diesel,
+                    and shorter transport hauls.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Fill the calculator and press Estimate emissions to see the breakdown.
+              </p>
+            )}
           </TabsContent>
         </Tabs>
       </CardContent>

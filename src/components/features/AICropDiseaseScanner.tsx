@@ -21,8 +21,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 interface DiseaseResult {
   disease: string;
-  confidence: string;
-  severity: "low" | "medium" | "high";
+  confidence?: string;
+  severity?: "low" | "medium" | "high";
   treatment: string;
   prevention: string;
   fullAnalysis: string;
@@ -41,10 +41,15 @@ export const AICropDiseaseScanner = () => {
     setIsScanning(true);
     setResult(null);
 
+    if (!symptoms.trim()) {
+      toast.error("Describe the symptoms you can see. The assistant diagnoses from your description, not from the photo.");
+      return;
+    }
+
     const prompt = `Analyze the following crop disease symptoms and provide diagnosis:
 
-Crop Type: ${cropType || "Unknown"}
-Symptoms described: ${symptoms || "Yellowing leaves, brown spots on stems, wilting"}
+Crop Type: ${cropType || "not given"}
+Symptoms described: ${symptoms}
 
 Provide your response in this exact format:
 DISEASE: [name]
@@ -71,12 +76,13 @@ ANALYSIS: [detailed analysis in markdown]`;
       const analysisIdx = response.indexOf("ANALYSIS:");
       const fullAnalysis = analysisIdx >= 0 ? response.slice(analysisIdx + 9).trim() : response;
 
+      const severity = getValue("SEVERITY").toLowerCase();
       setResult({
-        disease: getValue("DISEASE") || "Analysis Complete",
-        confidence: getValue("CONFIDENCE") || "85%",
-        severity: (getValue("SEVERITY") as "low" | "medium" | "high") || "medium",
-        treatment: getValue("TREATMENT") || "See full analysis below",
-        prevention: getValue("PREVENTION") || "See full analysis below",
+        disease: getValue("DISEASE") || "The model did not name a disease",
+        confidence: getValue("CONFIDENCE") || undefined,
+        severity: ["low", "medium", "high"].includes(severity) ? (severity as "low" | "medium" | "high") : undefined,
+        treatment: getValue("TREATMENT"),
+        prevention: getValue("PREVENTION"),
         fullAnalysis,
       });
       toast.success("AI Analysis Complete!");
@@ -112,7 +118,7 @@ ANALYSIS: [detailed analysis in markdown]`;
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Scan className="h-5 w-5 text-primary" />
+          <Scan className="h-5 w-5 text-chakra" />
           AI Crop Disease Scanner
         </CardTitle>
         <p className="text-sm text-muted-foreground">
@@ -176,21 +182,27 @@ ANALYSIS: [detailed analysis in markdown]`;
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">{result.disease}</h3>
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className={getSeverityColor(result.severity)}>
-                  {result.severity.toUpperCase()}
-                </Badge>
-                <Badge variant="secondary">{result.confidence} confident</Badge>
+                {result.severity && (
+                  <Badge variant="outline" className={getSeverityColor(result.severity)}>
+                    {result.severity.toUpperCase()}
+                  </Badge>
+                )}
+                {result.confidence && <Badge variant="secondary">{result.confidence} confident</Badge>}
               </div>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2"><Droplets className="h-4 w-4 text-blue-500" /><span className="font-medium">Treatment</span></div>
-              <p className="text-sm text-muted-foreground pl-6">{result.treatment}</p>
+              <p className="text-sm text-muted-foreground pl-6">
+                {result.treatment || "The model returned no treatment for this description."}
+              </p>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-green-500" /><span className="font-medium">Prevention</span></div>
-              <p className="text-sm text-muted-foreground pl-6">{result.prevention}</p>
+              <p className="text-sm text-muted-foreground pl-6">
+                {result.prevention || "The model returned no prevention advice for this description."}
+              </p>
             </div>
 
             {result.fullAnalysis && (
@@ -209,7 +221,8 @@ ANALYSIS: [detailed analysis in markdown]`;
             <Camera className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
             <h3 className="text-lg font-medium mb-2">AI Disease Detection</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Upload a photo and describe symptoms for real AI-powered disease detection
+              Describe the symptoms you can see and the assistant will suggest a diagnosis. The photo
+              stays in your browser and is not sent: the diagnosis comes from your description.
             </p>
             <div className="flex justify-center gap-4 text-xs text-muted-foreground">
               <span>• Real AI Analysis</span>

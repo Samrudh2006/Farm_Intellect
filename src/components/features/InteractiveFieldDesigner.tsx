@@ -152,7 +152,7 @@ export const InteractiveFieldDesigner = () => {
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Layers className="h-5 w-5 text-primary" />
+          <Layers className="h-5 w-5 text-chakra" />
           Interactive Field Designer
         </CardTitle>
         <p className="text-sm text-muted-foreground">

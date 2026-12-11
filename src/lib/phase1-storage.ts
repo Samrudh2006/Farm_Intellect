@@ -19,6 +19,24 @@ export interface StoredCropEntry {
   reminders: StoredCropReminder[];
 }
 
+export interface StoredCalendarReminder {
+  id: string;
+  date: string;
+  task: string;
+  priority: "low" | "medium" | "high";
+  completed: boolean;
+}
+
+export interface StoredCalendarEntry {
+  id: string;
+  cropType: string;
+  plantingDate: string;
+  harvestDate?: string;
+  stage: string;
+  notes: string;
+  reminders: StoredCalendarReminder[];
+}
+
 export interface FieldHistoryEntry {
   id: string;
   fieldId: number;
@@ -71,6 +89,7 @@ import { getSecureItem, setSecureItem } from "./secure-storage";
 
 const CROP_PLANS_KEY = "phase1-crop-plans";
 const FIELD_HISTORY_KEY = "phase1-field-history";
+const CALENDAR_ENTRIES_KEY = "phase1-calendar-entries";
 const SCHEME_WIZARD_KEY = "phase1-scheme-wizard";
 const GEO_PREFERENCE_KEY = "phase1-geo-preference";
 const EXPERT_BOOKINGS_KEY = "phase1-expert-bookings";
@@ -81,6 +100,20 @@ const readFromStorage = <T,>(key: string, fallback: T): T => {
   return getSecureItem<T>(key, fallback);
 };
 
+// useSyncExternalStore compares snapshots by reference, so a getter that parses
+// the stored JSON on every call returns a new array each time and React reports
+// "Maximum update depth exceeded" (error #185) instead of rendering. These
+// getters hand back the same object until the stored value actually changes.
+const snapshotCache = new Map<string, { raw: string; value: unknown }>();
+const readStable = <T,>(key: string, fallback: T): T => {
+  const fresh = getSecureItem<T>(key, fallback);
+  const raw = JSON.stringify(fresh);
+  const cached = snapshotCache.get(key);
+  if (cached && cached.raw === raw) return cached.value as T;
+  snapshotCache.set(key, { raw, value: fresh });
+  return fresh;
+};
+
 let cachedSummary: any = null;
 
 const writeToStorage = <T,>(key: string, value: T) => {
@@ -89,69 +122,39 @@ const writeToStorage = <T,>(key: string, value: T) => {
   window.dispatchEvent(new Event(PHASE1_STORAGE_EVENT));
 };
 
-const defaultFieldHistory: FieldHistoryEntry[] = [
-  {
-    id: "field-1-baseline",
-    fieldId: 1,
-    date: "2024-09-02T08:30:00.000Z",
-    type: "soil",
-    title: "Soil test baseline recorded",
-    detail: "Organic carbon improved after compost application. Nitrogen still needs a top-up before tillering.",
-    health: 78,
-    source: "Lab report",
-  },
-  {
-    id: "field-1-irrigation",
-    fieldId: 1,
-    date: "2024-09-10T06:15:00.000Z",
-    type: "irrigation",
-    title: "Protective irrigation completed",
-    detail: "Applied one irrigation cycle after a 5-day dry spell. Moisture stress indicators returned to normal.",
-    health: 84,
-    source: "Farmer log",
-  },
-  {
-    id: "field-2-warning",
-    fieldId: 2,
-    date: "2024-09-11T11:00:00.000Z",
-    type: "weather",
-    title: "Heat stress watch issued",
-    detail: "Afternoon canopy temperature crossed threshold. Field requires closer irrigation monitoring for the next 72 hours.",
-    health: 64,
-    source: "Weather alert",
-  },
-  {
-    id: "field-2-nutrient",
-    fieldId: 2,
-    date: "2024-09-14T09:45:00.000Z",
-    type: "fertilizer",
-    title: "Corrective nutrient spray applied",
-    detail: "Foliar spray completed for pH-linked nutrient uptake issue. Follow-up reading scheduled after 4 days.",
-    health: 70,
-    source: "Expert advisory",
-  },
-  {
-    id: "field-3-observation",
-    fieldId: 3,
-    date: "2024-09-16T07:20:00.000Z",
-    type: "observation",
-    title: "Canopy vigor above seasonal benchmark",
-    detail: "NDVI and plant stand count indicate strong vegetative performance compared with last week.",
-    health: 91,
-    source: "Satellite insight",
-  },
-];
 
-export const getCropPlans = () => readFromStorage<StoredCropEntry[]>(CROP_PLANS_KEY, []);
+export const getCropPlans = () => readStable<StoredCropEntry[]>(CROP_PLANS_KEY, []);
 
 export const saveCropPlans = (plans: StoredCropEntry[]) => {
   writeToStorage(CROP_PLANS_KEY, plans);
 };
 
-export const getFieldHistoryEntries = () => {
-  const stored = readFromStorage<FieldHistoryEntry[]>(FIELD_HISTORY_KEY, []);
-  return stored.length > 0 ? stored : defaultFieldHistory;
+export interface StoredPoll {
+  id: string;
+  title: string;
+  description: string;
+  category: "crop_selection" | "pricing" | "technique" | "market_trend";
+  options: { id: string; text: string }[];
+  endDate: string | null;
+  createdAt: string;
+  voteOptionId: string | null;
+}
+
+const POLLS_KEY = "phase1-polls";
+
+export const getPolls = () => readFromStorage<StoredPoll[]>(POLLS_KEY, []);
+
+export const savePolls = (polls: StoredPoll[]) => {
+  writeToStorage(POLLS_KEY, polls);
 };
+
+export const getCalendarEntries = () => readStable<StoredCalendarEntry[]>(CALENDAR_ENTRIES_KEY, []);
+
+export const saveCalendarEntries = (entries: StoredCalendarEntry[]) => {
+  writeToStorage(CALENDAR_ENTRIES_KEY, entries);
+};
+
+export const getFieldHistoryEntries = () => readStable<FieldHistoryEntry[]>(FIELD_HISTORY_KEY, []);
 
 export const saveFieldHistoryEntries = (entries: FieldHistoryEntry[]) => {
   writeToStorage(FIELD_HISTORY_KEY, entries);
@@ -174,11 +177,11 @@ export const saveSchemeWizardState = (state: SchemeWizardState) => {
 
 export const getGeoPreference = () =>
   readFromStorage<GeoPreference>(GEO_PREFERENCE_KEY, {
-    state: "Punjab",
-    district: "Ludhiana",
-    village: "Doraha",
-    preferredMarket: "Khanna",
-    primaryCrop: "Wheat",
+    state: "",
+    district: "",
+    village: "",
+    preferredMarket: "",
+    primaryCrop: "",
     languageCode: "en",
   });
 
@@ -186,19 +189,7 @@ export const saveGeoPreference = (preference: GeoPreference) => {
   writeToStorage(GEO_PREFERENCE_KEY, preference);
 };
 
-export const getExpertBookings = () =>
-  readFromStorage<ExpertBooking[]>(EXPERT_BOOKINGS_KEY, [
-    {
-      id: "booking-1",
-      expertName: "Dr. Kavita Sharma",
-      expertise: "Plant pathology",
-      slot: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-      mode: "video",
-      issue: "Recurring leaf spot symptoms after irrigation swings",
-      status: "confirmed",
-      notes: "Keep recent scanner images and field history ready for review.",
-    },
-  ]);
+export const getExpertBookings = () => readFromStorage<ExpertBooking[]>(EXPERT_BOOKINGS_KEY, []);
 
 export const saveExpertBookings = (bookings: ExpertBooking[]) => {
   writeToStorage(EXPERT_BOOKINGS_KEY, bookings);
@@ -206,6 +197,66 @@ export const saveExpertBookings = (bookings: ExpertBooking[]) => {
 
 export const appendExpertBooking = (booking: ExpertBooking) => {
   saveExpertBookings([booking, ...getExpertBookings()]);
+};
+
+export interface StoredForumPost {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  tags: string[];
+  createdAt: string;
+  likes: number;
+  views: number;
+}
+
+export interface StoredForumComment {
+  id: string;
+  postId: string;
+  content: string;
+  createdAt: string;
+}
+
+const FORUM_KEY = "phase1-forum-posts";
+const FORUM_COMMENTS_KEY = "phase1-forum-comments";
+const FORUM_LIKES_KEY = "phase1-forum-liked-posts";
+
+export const getForumPosts = () => readFromStorage<StoredForumPost[]>(FORUM_KEY, []);
+
+export const saveForumPosts = (posts: StoredForumPost[]) => {
+  writeToStorage(FORUM_KEY, posts);
+};
+
+export const getForumComments = (postId?: string) => {
+  const comments = readFromStorage<StoredForumComment[]>(FORUM_COMMENTS_KEY, []);
+  return postId ? comments.filter((comment) => comment.postId === postId) : comments;
+};
+
+export const appendForumComment = (comment: StoredForumComment) => {
+  writeToStorage(FORUM_COMMENTS_KEY, [...getForumComments(), comment]);
+};
+
+export const getLikedForumPostIds = () => readFromStorage<string[]>(FORUM_LIKES_KEY, []);
+
+/** Adds or removes the reader's like on a stored post, and keeps the post's like count in step. */
+export const toggleForumPostLike = (postId: string) => {
+  const liked = getLikedForumPostIds();
+  const alreadyLiked = liked.includes(postId);
+  const posts = getForumPosts();
+  const target = posts.find((post) => post.id === postId);
+  if (!target) return posts;
+
+  const updated = posts.map((post) =>
+    post.id === postId
+      ? { ...post, likes: Math.max(0, post.likes + (alreadyLiked ? -1 : 1)) }
+      : post
+  );
+  writeToStorage(FORUM_KEY, updated);
+  writeToStorage(
+    FORUM_LIKES_KEY,
+    alreadyLiked ? liked.filter((id) => id !== postId) : [...liked, postId]
+  );
+  return updated;
 };
 
 export const getDismissedAlertIds = () => readFromStorage<string[]>(DISMISSED_ALERTS_KEY, []);

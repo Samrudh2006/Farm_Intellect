@@ -29,36 +29,44 @@ if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-s
   document.documentElement.classList.add("dark");
 }
 
-// Register service worker
+// Register service worker.
+//
+// The worker URL carries the build id, so every deploy installs a different
+// worker: its cache names change with it, the activate handler drops the old
+// caches, and a stale worker cannot keep serving the previous index.html.
+//
+// This registers public/sw.js, the versioned worker. public/service-worker.js
+// is the older unversioned worker (it hardcodes the farm-intellect-v1 cache);
+// it stays in the repo for reference but nothing registers it any more.
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`).then((registration) => {
-      console.log("[v0] Service Worker registered successfully", registration);
-      
-      // Check for updates periodically
-      setInterval(() => {
-        registration.update();
-      }, 60000); // Check every 60 seconds
-      
-      // Listen for new service worker
-      registration.addEventListener("updatefound", () => {
-        const newWorker = registration.installing;
-        if (newWorker) {
+    navigator.serviceWorker
+      .register(`${import.meta.env.BASE_URL}sw.js?v=${__BUILD_ID__}`)
+      .then((registration) => {
+        setInterval(() => registration.update(), 60 * 1000);
+
+        registration.addEventListener("updatefound", () => {
+          const newWorker = registration.installing;
+          if (!newWorker) return;
           newWorker.addEventListener("statechange", () => {
-            if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-              // New service worker is ready, notify user
-              console.log("[v0] New service worker available - app will update on next reload");
-              // Optionally show notification to user
-              if (window.confirm("A new version of Farm Intellect is available. Reload to update?")) {
-                newWorker.postMessage({ type: "SKIP_WAITING" });
-                window.location.reload();
-              }
+            if (newWorker.state === "installed") {
+              // Take over immediately instead of waiting for a second visit.
+              newWorker.postMessage({ type: "SKIP_WAITING" });
             }
           });
-        }
+        });
+      })
+      .catch((error) => {
+        console.error("Service worker registration failed:", error);
       });
-    }).catch((error) => {
-      console.error("[v0] Service worker registration failed:", error);
+
+    // One reload when a new worker takes control, so the page never stays on the
+    // old build after the update. Guarded so it cannot loop.
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
     });
   });
 }

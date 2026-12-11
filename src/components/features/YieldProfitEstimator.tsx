@@ -41,36 +41,33 @@ export const YieldProfitEstimator = () => {
     }
 
     setLoading(true);
+
+    const crop = cropPrices[formData.crop as keyof typeof cropPrices];
+    const area = parseFloat(formData.area);
+    const customPrice = parseFloat(formData.mandiPrice) || crop.price;
     
-    // Mock AI calculation with realistic farming data
-    setTimeout(() => {
-      const crop = cropPrices[formData.crop as keyof typeof cropPrices];
-      const area = parseFloat(formData.area);
-      const customPrice = parseFloat(formData.mandiPrice) || crop.price;
-      
-      // Apply multipliers based on conditions
-      let yieldMultiplier = 1;
-      if (formData.soilType === "fertile") yieldMultiplier *= 1.2;
-      if (formData.irrigation === "drip") yieldMultiplier *= 1.15;
-      if (formData.season === "optimal") yieldMultiplier *= 1.1;
-      
-      const estimatedYield = crop.yield * area * yieldMultiplier;
-      const grossIncome = estimatedYield * customPrice;
-      const estimatedCosts = area * 15000; // ₹15,000 per acre average
-      const netProfit = grossIncome - estimatedCosts;
-      
-      setResult({
-        crop: formData.crop,
-        area,
-        estimatedYield: estimatedYield.toFixed(2),
-        grossIncome: grossIncome.toFixed(0),
-        estimatedCosts: estimatedCosts.toFixed(0),
-        netProfit: netProfit.toFixed(0),
-        profitPerAcre: (netProfit / area).toFixed(0)
-      });
-      
-      setLoading(false);
-    }, 2000);
+    // Apply multipliers based on conditions
+    let yieldMultiplier = 1;
+    if (formData.soilType === "fertile") yieldMultiplier *= 1.2;
+    if (formData.irrigation === "drip") yieldMultiplier *= 1.15;
+    if (formData.season === "optimal") yieldMultiplier *= 1.1;
+    
+    const estimatedYield = crop.yield * area * yieldMultiplier;
+    const grossIncome = estimatedYield * customPrice;
+    const estimatedCosts = area * 15000; // ₹15,000 per acre average
+    const netProfit = grossIncome - estimatedCosts;
+    
+    setResult({
+      crop: formData.crop,
+      area,
+      estimatedYield: estimatedYield.toFixed(2),
+      grossIncome: grossIncome.toFixed(0),
+      estimatedCosts: estimatedCosts.toFixed(0),
+      netProfit: netProfit.toFixed(0),
+      profitPerAcre: (netProfit / area).toFixed(0)
+    });
+    
+    setLoading(false);
   };
 
   return (
@@ -79,7 +76,7 @@ export const YieldProfitEstimator = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calculator className="h-5 w-5" />
-            AI Yield & Profit Estimator
+            Crop Yield & Profit Calculator
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

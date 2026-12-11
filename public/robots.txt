@@ -1,5 +1,5 @@
 # Farm Intellect Platform - robots.txt
-# Last updated: 2026-05-15
+# Last updated: 2026-12-10
 
 # Search engines - allow public pages only
 User-agent: Googlebot
@@ -9,7 +9,6 @@ Disallow: /merchant/
 Disallow: /expert/
 Disallow: /api/
 Disallow: /private/
-Disallow: /.well-known/
 Disallow: /debug/
 
 User-agent: Bingbot
@@ -19,7 +18,6 @@ Disallow: /merchant/
 Disallow: /expert/
 Disallow: /api/
 Disallow: /private/
-Disallow: /.well-known/
 
 User-agent: Twitterbot
 Allow: /
@@ -35,7 +33,6 @@ Disallow: /merchant/
 Disallow: /expert/
 Disallow: /api/
 Disallow: /private/
-Disallow: /.well-known/
 Disallow: /debug/
 
 # Crawl-delay for general bots
@@ -49,5 +46,4 @@ User-agent: AhrefsBot
 Crawl-delay: 10
 
 # Sitemap declaration
-Sitemap: https://farm-intellect-65.lovable.app/sitemap.xml
-Sitemap: https://farm-intellect-65.lovable.app/sitemap-index.xml
+Sitemap: https://samrudh2006.github.io/Farm_Intellect/sitemap.xml

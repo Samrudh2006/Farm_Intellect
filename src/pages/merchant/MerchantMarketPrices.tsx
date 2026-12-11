@@ -7,88 +7,102 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TrendingUp, TrendingDown, Minus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase, hasSupabaseEnv } from "@/integrations/supabase/client";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 
-interface MandiPrice {
+// These are retail vegetable prices per kilogram from a retail price site.
+// They are not mandi rates and this page does not call them mandi rates.
+interface RetailPrice {
   crop: string;
-  market: string;
-  minPrice: number;
-  maxPrice: number;
-  modalPrice: number;
+  retailPricePerKg: number | null;
+  retailRange: string | null;
   unit: string;
+  state: string;
   date?: string;
 }
 
-const DEFAULT_MOCK_PRICES: MandiPrice[] = [
-  { crop: "Wheat (गेहूं)", market: "Ludhiana Mandi", modalPrice: 2275, minPrice: 2150, maxPrice: 2350, unit: "per quintal (100 kg)" },
-  { crop: "Paddy/Rice (धान)", market: "Ludhiana Mandi", modalPrice: 2183, minPrice: 2050, maxPrice: 2250, unit: "per quintal (100 kg)" },
-  { crop: "Potato (आलू)", market: "Ludhiana Mandi", modalPrice: 1250, minPrice: 1000, maxPrice: 1500, unit: "per quintal (100 kg)" },
-  { crop: "Onion (प्याज)", market: "Ludhiana Mandi", modalPrice: 2800, minPrice: 2500, maxPrice: 3200, unit: "per quintal (100 kg)" },
-  { crop: "Cotton (कपास)", market: "Ludhiana Mandi", modalPrice: 6800, minPrice: 6500, maxPrice: 7100, unit: "per quintal (100 kg)" },
-  { crop: "Mustard (सरसों)", market: "Ludhiana Mandi", modalPrice: 5450, minPrice: 5200, maxPrice: 5650, unit: "per quintal (100 kg)" }
-];
+const unitLabel = (unit?: string) => {
+  const value = (unit || "kg").trim();
+  return value === "1kg" ? "kg" : value;
+};
 
 const MerchantMarketPrices = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [prices, setPrices] = useState<MandiPrice[]>([]);
+  const [prices, setPrices] = useState<RetailPrice[]>([]);
   const [loading, setLoading] = useState(true);
   const [source, setSource] = useState<string>("");
   const { toast } = useToast();
 
-  const user = { name: "Merchant User", role: "merchant" };
+  const { user: currentUser } = useCurrentUser();
+  const user = { name: currentUser.name || "Merchant User", role: "merchant" };
+  const state = (currentUser.location || "").split(",").pop()?.trim() || "";
 
   const fetchPrices = useCallback(async () => {
     setLoading(true);
+    if (!state) {
+      // No state on the profile means no local prices. Punjab prices are not
+      // this merchant's prices.
+      setPrices([]);
+      setSource("needs-state");
+      setLoading(false);
+      return;
+    }
     try {
       const { data, error } = await supabase.functions.invoke("market-prices", {
-        body: { state: "Punjab", district: "Ludhiana" },
+        body: { state },
       });
       if (error) throw error;
       if (data && data.prices) {
         setPrices(data.prices);
-        setSource(data.source || "live");
+        // Never claim a source the function did not name.
+        setSource(data.source || "unknown");
       } else {
         setPrices([]);
-        setSource("live");
+        setSource("unavailable");
       }
     } catch (e) {
       console.warn("Could not fetch market prices:", e);
-      if (!hasSupabaseEnv) {
-        setPrices(DEFAULT_MOCK_PRICES);
-        setSource("cache");
-      } else {
-        setPrices([]);
-      }
+      setPrices([]);
+      setSource("");
+      toast({ title: "Could not load market prices", description: "Please try Refresh Prices again in a moment.", variant: "destructive" });
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [state]);
 
   useEffect(() => { fetchPrices(); }, [fetchPrices]);
 
   const sourceBadge = source === "live"
-    ? { label: "Live Agmarknet", variant: "default" as const }
+    ? { label: "Live retail prices, vegetablemarketprice.com", variant: "default" as const }
     : source === "cache"
-    ? { label: "Cached (fresh)", variant: "secondary" as const }
-    : source === "cache-stale"
-    ? { label: "Cached (stale — Agmarknet slow)", variant: "outline" as const }
-    : source === "ai-fallback"
-    ? { label: "AI estimate (Agmarknet unavailable)", variant: "outline" as const }
+    ? { label: "Cached retail prices, vegetablemarketprice.com", variant: "secondary" as const }
+    : source === "unavailable"
+    ? { label: "Retail feed unavailable", variant: "outline" as const }
+    : source
+    ? { label: `Source: ${source}`, variant: "outline" as const }
     : null;
 
   return (
     <div className="min-h-screen bg-background">
-      <Header user={user} onMenuClick={() => setSidebarOpen(!sidebarOpen)} notificationCount={3} />
+      <Header user={user} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole={user.role} />
 
-      <main className="md:ml-64 p-4 sm:p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-4 sm:p-6">
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="min-w-0">
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gradient-saffron-navy">📈 Market Price Analytics</h1>
-              <p className="text-muted-foreground text-sm sm:text-base mt-1 sm:mt-2">Live mandi prices for smart purchasing decisions</p>
+              <p className="text-muted-foreground text-sm sm:text-base mt-1 sm:mt-2">
+                {source === "live"
+                  ? `Retail vegetable prices per kilogram in ${state}. These are retail prices, not mandi rates.`
+                  : source === "cache"
+                  ? `Last retail vegetable prices we hold for ${state}. These are retail prices, not mandi rates.`
+                  : source === "needs-state"
+                  ? "Add your state in your profile to see retail vegetable prices for your area."
+                  : "Retail vegetable prices are unavailable right now."}
+              </p>
               {sourceBadge && (
-                <span className={`inline-block mt-2 text-xs px-2 py-1 rounded-md border ${source === "cache-stale" || source === "ai-fallback" ? "bg-accent/10 text-accent border-accent/30" : "bg-primary/10 text-primary border-primary/30"}`}>
+                <span className={`inline-block mt-2 text-xs px-2 py-1 rounded-md border ${source === "cache-stale" || source === "ai-fallback" ? "bg-accent/10 text-chakra border-accent/30" : "bg-primary/10 text-chakra border-primary/30"}`}>
                   {sourceBadge.label}
                 </span>
               )}
@@ -106,7 +120,11 @@ const MerchantMarketPrices = () => {
           ) : prices.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground space-y-3">
-                <p>Agmarknet feed is currently unavailable and we have no cached data for this region.</p>
+                <p>
+                  {source === "needs-state"
+                    ? "Add your state in your profile to see retail vegetable prices for your area."
+                    : "The retail price feed is unavailable and we have no cached data for this state."}
+                </p>
                 <Button variant="outline" size="sm" onClick={fetchPrices}>Try again</Button>
               </CardContent>
             </Card>
@@ -118,51 +136,26 @@ const MerchantMarketPrices = () => {
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-lg">{item.crop}</CardTitle>
                     </div>
-                    <p className="text-sm text-muted-foreground">{item.market}</p>
+                    <p className="text-sm text-muted-foreground">{item.state}</p>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div>
                       <div className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                        ₹{item.modalPrice.toLocaleString("en-IN")}
+                        {item.retailPricePerKg != null ? `₹${item.retailPricePerKg.toLocaleString("en-IN")}` : "Not published"}
                       </div>
-                      <p className="text-xs text-muted-foreground">{item.unit}</p>
+                      <p className="text-xs text-muted-foreground">per {unitLabel(item.unit)}</p>
                     </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Min: ₹{item.minPrice.toLocaleString("en-IN")}</span>
-                      <span className="text-muted-foreground">Max: ₹{item.maxPrice.toLocaleString("en-IN")}</span>
-                    </div>
+                    {item.retailRange ? (
+                      <p className="text-sm text-muted-foreground">Retail range: {item.retailRange}</p>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">Retail range not published</p>
+                    )}
                   </CardContent>
                 </Card>
               ))}
             </div>
           )}
 
-          {/* Market Insights — dark-mode safe */}
-          <Card>
-            <CardHeader><CardTitle>Market Insights</CardTitle></CardHeader>
-            <CardContent>
-              <div className="space-y-4 text-sm">
-                <div className="p-4 rounded-lg border border-primary/20 bg-primary/5">
-                  <h4 className="font-medium text-primary mb-2">📈 Rising Trends</h4>
-                  <p className="text-muted-foreground">
-                    Onion prices showing strong upward momentum due to reduced supply from key growing regions. Wheat maintaining steady growth with consistent demand.
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg border border-destructive/20 bg-destructive/5">
-                  <h4 className="font-medium text-destructive mb-2">📉 Declining Trends</h4>
-                  <p className="text-muted-foreground">
-                    Potato prices under pressure due to increased harvest from northern states. Monitor closely for potential buying opportunities.
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg border border-accent/20 bg-accent/5">
-                  <h4 className="font-medium text-accent-foreground mb-2">💡 Trading Recommendations</h4>
-                  <p className="text-muted-foreground">
-                    Consider increasing wheat and onion inventory. Wait for further price corrections in potato market. Cotton prices stable — good time for consistent procurement.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </main>
     </div>

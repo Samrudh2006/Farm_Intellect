@@ -61,7 +61,7 @@ export const FarmerConsultationForm = ({ onSubmitted }: { onSubmitted?: () => vo
     <Card className="tricolor-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-primary" />
+          <MessageSquare className="h-5 w-5 text-chakra" />
           Ask an Expert
         </CardTitle>
       </CardHeader>
@@ -74,18 +74,18 @@ export const FarmerConsultationForm = ({ onSubmitted }: { onSubmitted?: () => vo
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Category</Label>
+              <Label htmlFor="consult-category">Category</Label>
               <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="consult-category"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {categories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Priority</Label>
+              <Label htmlFor="consult-priority">Priority</Label>
               <Select value={priority} onValueChange={setPriority}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="consult-priority"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {priorities.map(p => <SelectItem key={p} value={p} className="capitalize">{p}</SelectItem>)}
                 </SelectContent>

@@ -16,7 +16,6 @@ const Calendar = () => {
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -25,7 +24,7 @@ const Calendar = () => {
         userRole="farmer"
       />
 
-      <main className="md:ml-64 p-6 space-y-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 p-6 space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-foreground">{t("calendar.title") || "Crop Calendar"}</h1>
           <p className="mt-1 text-muted-foreground">

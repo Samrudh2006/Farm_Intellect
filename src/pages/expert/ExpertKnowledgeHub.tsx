@@ -31,31 +31,6 @@ interface Article {
   author_id: string;
 }
 
-const DEFAULT_MOCK_ARTICLES: Article[] = [
-  {
-    id: "art-1",
-    title: "Understanding Soil pH for Better Yields",
-    content: "Soil pH is a crucial factor in crop production as it directly affects nutrient availability. Most crops prefer a slightly acidic to neutral pH (6.0 - 7.0). If your soil is too acidic, you can add lime. If it's too alkaline, elemental sulfur can help lower the pH.",
-    category: "Soil Health",
-    tags: ["soil", "pH", "nutrients"],
-    status: "published",
-    published_at: new Date(Date.now() - 86400000).toISOString(),
-    created_at: new Date(Date.now() - 86400000).toISOString(),
-    author_id: "mock-expert-1"
-  },
-  {
-    id: "art-2",
-    title: "Managing Fall Armyworm in Maize",
-    content: "Early detection is key to controlling Fall Armyworm (FAW). Look for window-pane damage on leaves. For chemical control, use recommended insecticides when 5-10% of plants are infested. Biological controls like Trichogramma wasps can also be effective.",
-    category: "Pest Control",
-    tags: ["maize", "pests", "FAW"],
-    status: "draft",
-    published_at: null,
-    created_at: new Date(Date.now() - 172800000).toISOString(),
-    author_id: "mock-expert-1"
-  }
-];
-
 const ExpertKnowledgeHub = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user: authUser } = useAuth();
@@ -77,12 +52,8 @@ const ExpertKnowledgeHub = () => {
     setLoading(true);
     try {
       if (!hasSupabaseEnv) {
-        let stored = localStorage.getItem("mock_knowledge_articles");
-        if (!stored) {
-          localStorage.setItem("mock_knowledge_articles", JSON.stringify(DEFAULT_MOCK_ARTICLES));
-          stored = JSON.stringify(DEFAULT_MOCK_ARTICLES);
-        }
-        setArticles(JSON.parse(stored));
+        setArticles([]);
+        toast({ title: "The knowledge hub is not connected on this deployment", variant: "destructive" });
         setLoading(false);
         return;
       }
@@ -92,11 +63,8 @@ const ExpertKnowledgeHub = () => {
       setArticles(data || []);
     } catch (err) {
       console.warn("Failed to fetch articles:", err);
-      if (!hasSupabaseEnv) {
-        setArticles(DEFAULT_MOCK_ARTICLES);
-      } else {
-        setArticles([]);
-      }
+      setArticles([]);
+      toast({ title: "Could not load articles", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -132,22 +100,8 @@ const ExpertKnowledgeHub = () => {
     };
 
     if (!hasSupabaseEnv) {
-      let updatedArticles = [...articles];
-      if (editingId) {
-        updatedArticles = updatedArticles.map(a => a.id === editingId ? { ...a, ...payload } : a);
-        toast({ title: publish ? "Article published (Mock)!" : "Draft saved (Mock)" });
-      } else {
-        payload.id = `art-${Date.now()}`;
-        payload.author_id = authUser?.id || "mock-expert-1";
-        payload.created_at = new Date().toISOString();
-        updatedArticles = [payload, ...updatedArticles];
-        toast({ title: publish ? "Article published (Mock)!" : "Draft created (Mock)" });
-      }
-      localStorage.setItem("mock_knowledge_articles", JSON.stringify(updatedArticles));
-      setArticles(updatedArticles);
+      toast({ title: "The knowledge hub is not connected on this deployment, so nothing was saved", variant: "destructive" });
       setSaving(false);
-      setDialogOpen(false);
-      resetForm();
       return;
     }
 
@@ -156,12 +110,21 @@ const ExpertKnowledgeHub = () => {
       return;
     }
 
+    let saveError;
     if (editingId) {
-      await supabase.from("knowledge_articles").update(payload).eq("id", editingId);
-      toast({ title: publish ? "Article published!" : "Draft saved" });
+      ({ error: saveError } = await supabase.from("knowledge_articles").update(payload).eq("id", editingId));
     } else {
       payload.author_id = authUser.id;
-      await supabase.from("knowledge_articles").insert(payload);
+      ({ error: saveError } = await supabase.from("knowledge_articles").insert(payload));
+    }
+    if (saveError) {
+      toast({ title: "Could not save the article", description: saveError.message, variant: "destructive" });
+      setSaving(false);
+      return;
+    }
+    if (editingId) {
+      toast({ title: publish ? "Article published!" : "Draft saved" });
+    } else {
       toast({ title: publish ? "Article published!" : "Draft created" });
     }
     setSaving(false);
@@ -172,14 +135,15 @@ const ExpertKnowledgeHub = () => {
 
   const handleDelete = async (id: string) => {
     if (!hasSupabaseEnv) {
-      const updated = articles.filter(a => a.id !== id);
-      localStorage.setItem("mock_knowledge_articles", JSON.stringify(updated));
-      setArticles(updated);
-      toast({ title: "Article deleted (Mock)" });
+      toast({ title: "The knowledge hub is not connected on this deployment", variant: "destructive" });
       return;
     }
 
-    await supabase.from("knowledge_articles").delete().eq("id", id);
+    const { error: deleteError } = await supabase.from("knowledge_articles").delete().eq("id", id);
+    if (deleteError) {
+      toast({ title: "Could not delete the article", description: deleteError.message, variant: "destructive" });
+      return;
+    }
     toast({ title: "Article deleted" });
     fetchArticles();
   };
@@ -189,18 +153,19 @@ const ExpertKnowledgeHub = () => {
     const publishedAt = newStatus === "published" ? new Date().toISOString() : null;
 
     if (!hasSupabaseEnv) {
-      const updated = articles.map(art => art.id === a.id ? { ...art, status: newStatus, published_at: publishedAt, updated_at: new Date().toISOString() } : art);
-      localStorage.setItem("mock_knowledge_articles", JSON.stringify(updated));
-      setArticles(updated);
-      toast({ title: newStatus === "published" ? "Published (Mock)!" : "Unpublished (Mock)" });
+      toast({ title: "The knowledge hub is not connected on this deployment", variant: "destructive" });
       return;
     }
 
-    await supabase.from("knowledge_articles").update({
+    const { error: toggleError } = await supabase.from("knowledge_articles").update({
       status: newStatus,
       published_at: publishedAt,
       updated_at: new Date().toISOString(),
     }).eq("id", a.id);
+    if (toggleError) {
+      toast({ title: "Could not change the article status", description: toggleError.message, variant: "destructive" });
+      return;
+    }
     toast({ title: newStatus === "published" ? "Published!" : "Unpublished" });
     fetchArticles();
   };
@@ -215,7 +180,7 @@ const ExpertKnowledgeHub = () => {
     <div className="min-h-screen bg-background">
       <Header user={{ name: user.name, role: "expert" }} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole="expert" />
-      <main className="md:ml-64 pt-16 p-6">
+      <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <h1 className="text-3xl font-bold text-gradient-tricolor">📚 Knowledge Hub</h1>

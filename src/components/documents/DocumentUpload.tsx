@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,7 +53,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
       const response = await apiFetch<{ documents: Document[] }>("/api/documents/my-documents");
       setDocuments(response.documents);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load documents");
+      setError(describeApiFailure(err, "The document library"));
     } finally {
       setLoadingDocuments(false);
     }
@@ -137,7 +138,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
         fileInputRef.current.value = "";
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
+      setError(describeApiFailure(err, "The upload"));
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
@@ -146,21 +147,19 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
 
   const downloadDocument = async (id: string, originalName: string) => {
     try {
-      let blob: Blob;
-      
       if (!hasSupabaseEnv) {
-        blob = new Blob(["Mock content for document: " + originalName], { type: "text/plain" });
-      } else {
-        const { data: { session } } = await supabase.auth.getSession();
-        const response = await fetch(`${apiBaseUrl}/api/documents/download/${id}`, {
-          headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined,
-        });
-
-        if (!response.ok) {
-          throw new Error("Failed to download document");
-        }
-        blob = await response.blob();
+        throw new Error("Downloads are not available on this deployment.");
       }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch(`${apiBaseUrl}/api/documents/download/${id}`, {
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to download document");
+      }
+      const blob = await response.blob();
 
       const url = URL.createObjectURL(blob);
       const anchor = window.document.createElement("a");
@@ -169,15 +168,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      console.warn("Real download failed, falling back to mock download:", err);
-      // Fallback download
-      const blob = new Blob(["Mock content for document (offline/fallback): " + originalName], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
-      const anchor = window.document.createElement("a");
-      anchor.href = url;
-      anchor.download = originalName;
-      anchor.click();
-      URL.revokeObjectURL(url);
+      setError(describeApiFailure(err, "The download"));
     }
   };
 
@@ -238,7 +229,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
           <div className="space-y-2">
             <Label htmlFor="document-type">Document Type</Label>
             <Select value={documentType} onValueChange={setDocumentType}>
-              <SelectTrigger>
+              <SelectTrigger id="document-type">
                 <SelectValue placeholder="Select document type" />
               </SelectTrigger>
               <SelectContent>

@@ -26,6 +26,39 @@ interface Message {
   imageUrl?: string;
 }
 
+// Reply ratings stay on this device. They are deliberately not sent anywhere:
+// the farmer_feedback table is a bug/complaint intake whose insert trigger runs
+// an AI classification and can open a GitHub issue, which a thumbs-up is not
+// consent to. This only makes the control register visibly and honestly.
+type ReplyRating = "up" | "down";
+
+const REPLY_FEEDBACK_KEY = "farm-intellect:reply-feedback";
+
+// Message ids are timestamps and change on every render pass, so a rating is
+// keyed by the reply text itself.
+const replyKey = (content: string): string => {
+  let hash = 5381;
+  for (let i = 0; i < content.length; i++) hash = ((hash << 5) + hash + content.charCodeAt(i)) | 0;
+  return (hash >>> 0).toString(36) + ":" + content.length;
+};
+
+const readReplyFeedback = (): Record<string, ReplyRating> => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(REPLY_FEEDBACK_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+const writeReplyFeedback = (value: Record<string, ReplyRating>) => {
+  try {
+    localStorage.setItem(REPLY_FEEDBACK_KEY, JSON.stringify(value));
+  } catch {
+    // Private mode or a full quota: keep the rating in memory for this session.
+  }
+};
+
 // Convert file to base64
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -47,6 +80,7 @@ export const AIAssistantHub = () => {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [replyFeedback, setReplyFeedback] = useState<Record<string, ReplyRating>>(() => readReplyFeedback());
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Image upload state
@@ -209,6 +243,17 @@ export const AIAssistantHub = () => {
     }
   };
 
+  const rateReply = (content: string, rating: ReplyRating) => {
+    setReplyFeedback((prev) => {
+      const key = replyKey(content);
+      const next = { ...prev };
+      if (next[key] === rating) delete next[key];
+      else next[key] = rating;
+      writeReplyFeedback(next);
+      return next;
+    });
+  };
+
   const quickQuestions = [
     t('ai.quick_crop_season') || "Which crops should I grow this season?",
     t('ai.quick_pest_control') || "How to control fall armyworm in maize?",
@@ -254,10 +299,28 @@ export const AIAssistantHub = () => {
             {message.id !== "streaming" && message.type === "assistant" && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span>{message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                <Button variant="ghost" size="sm" onClick={() => speakText(message.content)} className="h-6 w-6 p-0"><Volume2 className="h-3 w-3" /></Button>
-                <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} className="h-6 w-6 p-0"><Copy className="h-3 w-3" /></Button>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0"><ThumbsUp className="h-3 w-3" /></Button>
-                <Button variant="ghost" size="sm" className="h-6 w-6 p-0"><ThumbsDown className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="sm" onClick={() => speakText(message.content)} aria-label="Read this reply aloud" className="h-6 w-6 p-0"><Volume2 className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="sm" onClick={() => copyMessage(message.content)} aria-label="Copy this reply" className="h-6 w-6 p-0"><Copy className="h-3 w-3" /></Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => rateReply(message.content, "up")}
+                  aria-pressed={replyFeedback[replyKey(message.content)] === "up"}
+                  aria-label={replyFeedback[replyKey(message.content)] === "up" ? "Helpful, saved on this device" : "This reply was helpful"}
+                  className={`h-6 w-6 p-0 ${replyFeedback[replyKey(message.content)] === "up" ? "text-primary" : ""}`}
+                >
+                  <ThumbsUp className={`h-3 w-3 ${replyFeedback[replyKey(message.content)] === "up" ? "fill-current" : ""}`} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => rateReply(message.content, "down")}
+                  aria-pressed={replyFeedback[replyKey(message.content)] === "down"}
+                  aria-label={replyFeedback[replyKey(message.content)] === "down" ? "Not helpful, saved on this device" : "This reply was not helpful"}
+                  className={`h-6 w-6 p-0 ${replyFeedback[replyKey(message.content)] === "down" ? "text-destructive" : ""}`}
+                >
+                  <ThumbsDown className={`h-3 w-3 ${replyFeedback[replyKey(message.content)] === "down" ? "fill-current" : ""}`} />
+                </Button>
               </div>
             )}
           </div>
@@ -293,6 +356,7 @@ export const AIAssistantHub = () => {
               variant="ghost"
               size="sm"
               onClick={removeImage}
+              aria-label="Remove the attached photo"
               className="h-6 w-6 p-0 shrink-0"
             >
               <X className="h-3 w-3" />
@@ -323,6 +387,7 @@ export const AIAssistantHub = () => {
             onChange={e => setInputMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={uploadedImage ? "Describe the crop issue..." : t('ai.placeholder') || "Ask Farm Intellect..."}
+            aria-label={t('ai.placeholder') || "Message the farm assistant"}
             disabled={isLoading}
             className="pr-12"
           />
@@ -336,7 +401,7 @@ export const AIAssistantHub = () => {
             />
           </div>
         </div>
-        <Button onClick={uploadedImageFile ? sendWithImage : () => sendMessage()} disabled={(!inputMessage.trim() && !uploadedImage) || isLoading} size="sm">
+        <Button onClick={uploadedImageFile ? sendWithImage : () => sendMessage()} disabled={(!inputMessage.trim() && !uploadedImage) || isLoading} size="sm" aria-label="Send message">
           {isLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </Button>
       </div>
@@ -374,10 +439,11 @@ export const AIAssistantHub = () => {
               size="sm"
               onClick={() => { if (voiceEnabled) stopSpeaking(); setVoiceEnabled(!voiceEnabled); }}
               className="h-8 w-8 p-0"
+              aria-label={voiceEnabled ? "Turn off spoken replies" : "Turn on spoken replies"}
             >
               {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </Button>
-            <Button variant="ghost" size="sm" onClick={clearChat} className="h-8 w-8 p-0">
+            <Button variant="ghost" size="sm" onClick={clearChat} aria-label="Clear this conversation" className="h-8 w-8 p-0">
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>
