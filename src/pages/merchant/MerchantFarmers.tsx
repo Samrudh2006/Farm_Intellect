@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Star, Users, Phone, Mail, Calendar } from "lucide-react";
+import { MapPin, Users, Phone, Mail, Calendar } from "lucide-react";
 import { supabase, hasSupabaseEnv } from "@/integrations/supabase/client";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 interface FarmerProfile {
   user_id: string;
@@ -25,7 +26,7 @@ const MerchantFarmers = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const user = { name: "Merchant User", role: "merchant" };
+  const { user } = useCurrentUser();
 
   useEffect(() => {
     const fetchFarmers = async () => {
@@ -65,14 +66,16 @@ const MerchantFarmers = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header user={user} onMenuClick={() => setSidebarOpen(!sidebarOpen)} notificationCount={3} />
+      <Header user={user} onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole={user.role} />
 
       <main className="md:ml-64 p-6">
         <div className="space-y-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gradient-saffron-navy">🤝 Partner Farmers Network</h1>
-            <p className="text-muted-foreground text-lg mt-2">Connect with verified farmers and build lasting partnerships</p>
+            <p className="text-muted-foreground text-lg mt-2">
+              Farmers registered on this platform, with the contact details they chose to share
+            </p>
           </div>
 
           {loading ? (
@@ -119,10 +122,16 @@ const MerchantFarmers = () => {
                           <span className="truncate">{farmer.email}</span>
                         </div>
                       )}
-                      <div className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        Since {new Date(farmer.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}
-                      </div>
+                      {farmer.created_at && !Number.isNaN(new Date(farmer.created_at).getTime()) && (
+                        <div className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          Since{" "}
+                          {new Date(farmer.created_at).toLocaleDateString("en-IN", {
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex gap-2">
