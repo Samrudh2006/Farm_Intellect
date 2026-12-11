@@ -83,7 +83,7 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "carbon-calculator",
       title: "Carbon Footprint Calculator",
-      description: "Calculate emissions, earn carbon credits, optimize sustainability",
+      description: "Estimate emissions from your inputs, with the factors shown",
       component: <CarbonFootprintCalculator />,
       badge: "SUSTAINABLE",
       icon: <Award className="h-5 w-5" />
