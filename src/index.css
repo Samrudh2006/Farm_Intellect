@@ -271,6 +271,8 @@
 
   .tricolor-bar {
     background: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%);
+    border-top: 1px solid hsl(var(--border));
+    border-bottom: 1px solid hsl(var(--border));
   }
   .tricolor-bar-vertical {
     background: linear-gradient(180deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%);

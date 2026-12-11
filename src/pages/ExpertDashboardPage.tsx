@@ -23,7 +23,7 @@ const ExpertDashboardPage = () => {
             <div>
               <h1 className="text-3xl font-bold text-white">{t('dashboard.welcome')}, {user.name}! 🌾</h1>
               <p className="text-white/80 text-lg mt-1">Ready to share your wisdom and help farmers thrive?</p>
-              <div className="tricolor-bar h-0.5 max-w-xs mt-3 rounded-full" />
+              <div className="tricolor-bar h-1 max-w-xs mt-3 rounded-full" />
             </div>
           </div>
         </div>
