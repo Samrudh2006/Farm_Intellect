@@ -233,7 +233,7 @@
   "forum.posted_by": "Posted by",
   "calendar.title": "Crop Calendar",
   "calendar.subtitle": "Personalized seasonal planning",
-  "calendar.planner": "Crop Planner",
+  "calendar.planner": "ফসল পরিকল্পনা",
   "calendar.add_reminder": "Add Reminder",
   "calendar.today": "Today",
   "calendar.this_month": "This Month",
@@ -285,11 +285,11 @@
   "auth.invalid_phone": "Invalid phone number",
   "auth.enter_otp": "Enter OTP",
   "auth.otp_sent": "OTP sent",
-  "dashboard.quick_actions": "Quick Actions",
-  "dashboard.recent_activity": "Recent Activity",
-  "dashboard.no_activity": "No recent activity",
+  "dashboard.quick_actions": "দ্রুত কাজ",
+  "dashboard.recent_activity": "সাম্প্রতিক কার্যকলাপ",
+  "dashboard.no_activity": "সাম্প্রতিক কোনো কার্যকলাপ নেই",
   "dashboard.scheme_matches": "Scheme matches",
-  "dashboard.field_events": "Field events",
+  "dashboard.field_events": "খেতের ঘটনা",
   "landing.get_started": "Get Started",
   "landing.sms_banner.cta": "Register for SMS Alerts",
   "landing.know_more": "Know More",
@@ -440,5 +440,6 @@
   "page.play_ambient_farm_sounds": "খেতের আশপাশের শব্দ শুনুন",
   "page.next_ambient_track": "পরের শব্দ ট্র্যাক",
   "page.next_track": "পরের ট্র্যাক",
-  "page.farm_landscape": "খেতের দৃশ্য"
+  "page.farm_landscape": "খেতের দৃশ্য",
+  "page.__2026_samrudh__all_rights_reserved": "© 2026 Samrudh. সর্বস্বত্ব সংরক্ষিত।"
 }

@@ -455,6 +455,7 @@ const en: Record<string, string> = {
  'page.next_ambient_track': "Next ambient track",
  'page.next_track': "Next track",
  'page.farm_landscape': "Farm landscape",
+ 'page.__2026_samrudh__all_rights_reserved': "© 2026 Samrudh. All Rights Reserved.",
 };
 
 // Helper: create full translation by merging with English fallback
@@ -1159,7 +1160,7 @@ const bn: Record<string, string> = full('bn', {
  'forum.posted_by': "Posted by",
  'calendar.title': "Crop Calendar",
  'calendar.subtitle': "Personalized seasonal planning",
- 'calendar.planner': "Crop Planner",
+ 'calendar.planner': "ফসল পরিকল্পনা",
  'calendar.add_reminder': "Add Reminder",
  'calendar.today': "Today",
  'calendar.this_month': "This Month",
@@ -1211,11 +1212,11 @@ const bn: Record<string, string> = full('bn', {
  'auth.invalid_phone': "Invalid phone number",
  'auth.enter_otp': "Enter OTP",
  'auth.otp_sent': "OTP sent",
- 'dashboard.quick_actions': "Quick Actions",
- 'dashboard.recent_activity': "Recent Activity",
- 'dashboard.no_activity': "No recent activity",
+ 'dashboard.quick_actions': "দ্রুত কাজ",
+ 'dashboard.recent_activity': "সাম্প্রতিক কার্যকলাপ",
+ 'dashboard.no_activity': "সাম্প্রতিক কোনো কার্যকলাপ নেই",
  'dashboard.scheme_matches': "Scheme matches",
- 'dashboard.field_events': "Field events",
+ 'dashboard.field_events': "খেতের ঘটনা",
  'landing.get_started': "Get Started",
  'landing.sms_banner.cta': "Register for SMS Alerts",
  'landing.know_more': "Know More",
@@ -1367,6 +1368,7 @@ const bn: Record<string, string> = full('bn', {
  'page.next_ambient_track': "পরের শব্দ ট্র্যাক",
  'page.next_track': "পরের ট্র্যাক",
  'page.farm_landscape': "খেতের দৃশ্য",
+ 'page.__2026_samrudh__all_rights_reserved': "© 2026 Samrudh. সর্বস্বত্ব সংরক্ষিত।",
 });
 
 const te: Record<string, string> = full('te', {
