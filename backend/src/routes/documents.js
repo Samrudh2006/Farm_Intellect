@@ -46,6 +46,18 @@ const safeFilePath = path.join(DOCUMENT_UPLOADS_ROOT, path.basename(filePath));
   }
 }
 
+// The upload path arrives on the request. path.basename is what makes the
+// result safe, not a check afterwards: the name is reduced to a bare file name
+// and re-joined to the documents directory, so no directory part a client sent
+// survives into the filesystem call (CodeQL js/path-injection).
+function resolveUploadedFile(filePath) {
+  const fileName = path.basename(String(filePath || ''));
+  if (!fileName || fileName === '.' || fileName === '..') {
+    return null;
+  }
+  return path.join(DOCUMENT_UPLOADS_ROOT, fileName);
+}
+
 function resolveSafeDocumentPath(filePath) {
   if (!filePath || !isPathInside(DOCUMENT_UPLOADS_ROOT, filePath)) {
     return null;
@@ -111,8 +123,8 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
     // that resolved value (CodeQL js/path-injection). Multer generates the
     // name, but this route should not depend on that to stay inside the
     // directory.
-    const uploadedPath = resolveSafeDocumentPath(req.file.path);
     const uploadedName = path.basename(String(req.file.filename || ''));
+    const uploadedPath = resolveUploadedFile(req.file.path);
     if (!uploadedPath || !/^doc-\d+-\d+\.[A-Za-z0-9]+$/.test(uploadedName)) {
       if (uploadedPath) {
         safeUnlink(uploadedPath);
@@ -178,7 +190,7 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
     
     // Clean up uploaded file if database operation failed
     if (req.file) {
-      safeUnlink(resolveSafeDocumentPath(req.file.path));
+      safeUnlink(resolveUploadedFile(req.file.path));
     }
     
     res.status(500).json({ error: 'Failed to upload document' });
