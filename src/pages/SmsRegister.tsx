@@ -173,9 +173,9 @@ const SmsRegister = () => {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <Label>State</Label>
+                      <Label id="state-label">State</Label>
                       <Select value={form.state} onValueChange={(v) => { setForm({ ...form, state: v, district: "" }); clearError("state"); }}>
-                        <SelectTrigger aria-invalid={!!errors.state} aria-describedby={errors.state ? "state-error" : undefined}><SelectValue placeholder="Select state" /></SelectTrigger>
+                        <SelectTrigger aria-labelledby="state-label" aria-invalid={!!errors.state} aria-describedby={errors.state ? "state-error" : undefined}><SelectValue placeholder="Select state" /></SelectTrigger>
                         <SelectContent>
                           {indianStates.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                         </SelectContent>
@@ -183,9 +183,9 @@ const SmsRegister = () => {
                       {errors.state && <p id="state-error" role="alert" className="text-xs text-destructive">{errors.state}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label>District / City</Label>
+                      <Label id="district-label">District / City</Label>
                       <Select value={form.district} onValueChange={(v) => { setForm({ ...form, district: v }); clearError("district"); }} disabled={!form.state}>
-                        <SelectTrigger aria-invalid={!!errors.district} aria-describedby={errors.district ? "district-error" : undefined}><SelectValue placeholder={form.state ? "Select district" : "Choose state first"} /></SelectTrigger>
+                        <SelectTrigger aria-labelledby="district-label" aria-invalid={!!errors.district} aria-describedby={errors.district ? "district-error" : undefined}><SelectValue placeholder={form.state ? "Select district" : "Choose state first"} /></SelectTrigger>
                         <SelectContent>
                           {districts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                         </SelectContent>
@@ -196,9 +196,9 @@ const SmsRegister = () => {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <Label>Registration type</Label>
+                      <Label id="regtype-label">Registration type</Label>
                       <Select value={form.farmerType} onValueChange={(v) => setForm({ ...form, farmerType: v as "self" | "sevak_registered" })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-labelledby="regtype-label"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="self">Self registration</SelectItem>
                           <SelectItem value="sevak_registered">Registered by Sevak/Sarpanch</SelectItem>
@@ -206,9 +206,9 @@ const SmsRegister = () => {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Primary crop</Label>
+                      <Label id="crop-label">Primary crop</Label>
                       <Select value={form.crop} onValueChange={(v) => { setForm({ ...form, crop: v }); clearError("crop"); }}>
-                        <SelectTrigger aria-invalid={!!errors.crop} aria-describedby={errors.crop ? "crop-error" : undefined}><SelectValue placeholder="Select crop" /></SelectTrigger>
+                        <SelectTrigger aria-labelledby="crop-label" aria-invalid={!!errors.crop} aria-describedby={errors.crop ? "crop-error" : undefined}><SelectValue placeholder="Select crop" /></SelectTrigger>
                         <SelectContent>
                           {COMMON_CROPS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                         </SelectContent>
@@ -216,9 +216,9 @@ const SmsRegister = () => {
                       {errors.crop && <p id="crop-error" role="alert" className="text-xs text-destructive">{errors.crop}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label>Language</Label>
+                      <Label id="language-label">Language</Label>
                       <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-labelledby="language-label"><SelectValue /></SelectTrigger>
                         <SelectContent className="max-h-72">
                           {languageOptions.map((l) => (
                             <SelectItem key={l.code} value={l.code}>{l.nativeName} ({l.name})</SelectItem>
