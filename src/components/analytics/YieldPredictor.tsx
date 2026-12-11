@@ -38,6 +38,8 @@ import {
 const YieldPredictor = () => {
   const [selectedCrop, setSelectedCrop] = useState('wheat');
   const [farmSize, setFarmSize] = useState("5");
+  const [soilQuality, setSoilQuality] = useState("");
+  const [irrigation, setIrrigation] = useState("");
   const [prediction, setPrediction] = useState<any | null>(null);
   const [forecast, setForecast] = useState<Array<{ month: string; price: number }>>([]);
   const [loading, setLoading] = useState(false);
@@ -50,13 +52,11 @@ const YieldPredictor = () => {
         body: JSON.stringify({
           cropType: selectedCrop,
           farmSize,
-          soilQuality: "good",
-          irrigation: "adequate",
-          irrigationMethod: "tube-well",
-          fertilizer: "optimal",
-          fertilizerTiming: "correct",
-          weather: { temperature: 28, humidity: 65, rainfall: 800 },
-          pestPressure: "low",
+          // Only the two fields the farmer actually chose. Anything left on
+          // "Not sure" is left out, so the model uses its own baseline instead
+          // of a condition the page made up on the farmer's behalf.
+          ...(soilQuality ? { soilQuality } : {}),
+          ...(irrigation ? { irrigation } : {}),
         }),
       });
       setPrediction(result);
@@ -70,62 +70,45 @@ const YieldPredictor = () => {
     } finally {
       setLoading(false);
     }
-  }, [selectedCrop, farmSize]);
+  }, [selectedCrop, farmSize, soilQuality, irrigation]);
 
   useEffect(() => {
     fetchPrediction();
   }, [fetchPrediction]);
 
   const yieldPerHectare = prediction?.yieldPerHectare ? prediction.yieldPerHectare / 100 : 0;
-  const yieldProgression = useMemo(() => {
-    const months = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr"];
-    return months.map((month, index) => ({
-      month,
-      expected: Math.round(yieldPerHectare * (0.6 + index * 0.08)),
-      actual: 0,
-      weather: prediction?.factors?.weather?.score ? Math.round(prediction.factors.weather.score) : 80,
-    }));
-  }, [yieldPerHectare, prediction]);
-
-  const historicalYield = useMemo(() => {
-    const base = yieldPerHectare || 45;
-    const multipliers = [0.85, 0.92, 0.96, 1.0, 1.04];
-    return ["2020", "2021", "2022", "2023", "2024"].map((year, index) => ({
-      year,
-      wheat: Math.round(base * multipliers[index]),
-      rice: Math.round(base * 1.4 * multipliers[index]),
-      cotton: Math.round(base * 0.45 * multipliers[index]),
-      mustard: Math.round(base * 0.4 * multipliers[index]),
-    }));
-  }, [yieldPerHectare]);
-
+  const hasPrediction = Boolean(prediction);
   const pricePerKg = forecast.length > 0
     ? Math.round(forecast.reduce((sum, item) => sum + item.price, 0) / forecast.length) / 100
-    : 22;
+    : null;
 
+  // Only the crop the farmer asked about, and only when both the predicted
+  // yield and a real forecast price exist. No rows for crops they never chose.
   const profitAnalysis = useMemo(() => {
-    const revenue = Math.round((prediction?.yieldPerHectare || 4000) * pricePerKg);
+    if (!prediction?.yieldPerHectare || pricePerKg === null) return [];
+    const revenue = Math.round(prediction.yieldPerHectare * pricePerKg);
     const cost = Math.round(revenue * 0.55);
     return [
-      { crop: selectedCrop.charAt(0).toUpperCase() + selectedCrop.slice(1), cost, revenue, profit: revenue - cost },
-      { crop: "Rice", cost: Math.round(cost * 1.2), revenue: Math.round(revenue * 1.15), profit: Math.round(revenue * 1.15) - Math.round(cost * 1.2) },
-      { crop: "Cotton", cost: Math.round(cost * 1.05), revenue: Math.round(revenue * 1.4), profit: Math.round(revenue * 1.4) - Math.round(cost * 1.05) },
-      { crop: "Mustard", cost: Math.round(cost * 0.7), revenue: Math.round(revenue * 0.9), profit: Math.round(revenue * 0.9) - Math.round(cost * 0.7) },
+      {
+        crop: selectedCrop.charAt(0).toUpperCase() + selectedCrop.slice(1),
+        cost,
+        revenue,
+        profit: revenue - cost,
+      },
     ];
   }, [prediction, pricePerKg, selectedCrop]);
 
+  // Risk shares exist only where the model returned a factor score.
   const riskFactors = useMemo(() => {
-    const weatherRisk = prediction?.factors?.weather?.score ? 100 - prediction.factors.weather.score : 25;
-    const pestRisk = prediction?.factors?.pestManagement?.score ? 100 - prediction.factors.pestManagement.score : 20;
-    const soilRisk = prediction?.factors?.soilQuality?.score ? 100 - prediction.factors.soilQuality.score : 20;
-    const marketRisk = forecast.length === 0 ? 35 : Math.max(10, Math.round((forecast[forecast.length - 1]?.price || 0) / 100));
-    return [
-      { name: "Weather Risk", value: Math.round(weatherRisk), color: "#ef4444" },
-      { name: "Market Risk", value: Math.round(marketRisk), color: "#f59e0b" },
-      { name: "Disease Risk", value: Math.round(pestRisk), color: "#8b5cf6" },
-      { name: "Resource Risk", value: Math.round(soilRisk), color: "#06b6d4" },
-    ];
-  }, [prediction, forecast]);
+    const rows: Array<{ name: string; value: number; color: string }> = [];
+    const weatherScore = prediction?.factors?.weather?.score;
+    const soilScore = prediction?.factors?.soilQuality?.score;
+    const pestScore = prediction?.factors?.pestManagement?.score;
+    if (typeof weatherScore === "number") rows.push({ name: "Weather Risk", value: 100 - weatherScore, color: "#ef4444" });
+    if (typeof soilScore === "number") rows.push({ name: "Resource Risk", value: 100 - soilScore, color: "#06b6d4" });
+    if (typeof pestScore === "number") rows.push({ name: "Disease Risk", value: 100 - pestScore, color: "#8b5cf6" });
+    return rows;
+  }, [prediction]);
 
   const riskColor = {
     low: 'text-green-600 bg-green-50',
@@ -163,8 +146,8 @@ const YieldPredictor = () => {
             )}
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold capitalize ${riskColor[prediction?.riskLevel || 'medium']}`}>
-              {prediction?.riskLevel || 'medium'}
+            <div className={`text-2xl font-bold capitalize ${prediction?.riskLevel ? riskColor[prediction.riskLevel] : "text-muted-foreground"}`}>
+              {prediction?.riskLevel ?? "--"}
             </div>
             <p className="text-xs text-muted-foreground">
               Overall production risk
@@ -214,6 +197,32 @@ const YieldPredictor = () => {
             <Label>Farm Size (acres)</Label>
             <Input value={farmSize} onChange={(e) => setFarmSize(e.target.value)} type="number" min="1" />
           </div>
+          <div className="space-y-2">
+            <Label>Soil quality</Label>
+            <select
+              className="w-full p-2 border rounded"
+              value={soilQuality}
+              onChange={(e) => setSoilQuality(e.target.value)}
+            >
+              <option value="">Not sure</option>
+              <option value="good">Good</option>
+              <option value="fair">Fair</option>
+              <option value="poor">Poor</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label>Irrigation</Label>
+            <select
+              className="w-full p-2 border rounded"
+              value={irrigation}
+              onChange={(e) => setIrrigation(e.target.value)}
+            >
+              <option value="">Not sure</option>
+              <option value="adequate">Adequate</option>
+              <option value="limited">Limited</option>
+              <option value="abundant">Abundant</option>
+            </select>
+          </div>
           <div className="flex items-end">
             <Button onClick={fetchPrediction} disabled={loading} className="w-full">
               {loading ? "Updating..." : "Refresh Prediction"}
@@ -221,6 +230,13 @@ const YieldPredictor = () => {
           </div>
         </CardContent>
       </Card>
+
+      {(!soilQuality || !irrigation) && (
+        <p className="text-xs text-muted-foreground">
+          Anything left on "Not sure" is not sent, so the model works from its own baseline for that condition instead of
+          one this page picked for you.
+        </p>
+      )}
 
       <Tabs defaultValue="prediction" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
@@ -273,26 +289,13 @@ const YieldPredictor = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Yield Progression Forecast</CardTitle>
-                <CardDescription>
-                  Expected yield development over crop season
-                </CardDescription>
+                <CardDescription>Expected yield development over the season</CardDescription>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <AreaChart data={yieldProgression}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis />
-                    <Tooltip />
-                    <Area 
-                      type="monotone" 
-                      dataKey="expected" 
-                      stroke="#22c55e" 
-                      fill="#22c55e" 
-                      fillOpacity={0.3} 
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <p className="text-sm text-muted-foreground">
+                  A month-by-month progression needs yields recorded through the season. None are recorded yet, so no
+                  curve is drawn here.
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -325,23 +328,13 @@ const YieldPredictor = () => {
           <Card>
             <CardHeader>
               <CardTitle>Historical Yield Trends</CardTitle>
-              <CardDescription>
-                5-year yield performance comparison across major crops
-              </CardDescription>
+              <CardDescription>Yield performance over past seasons</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={400}>
-                <LineChart data={historicalYield}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="year" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="wheat" stroke="#22c55e" strokeWidth={2} />
-                  <Line type="monotone" dataKey="rice" stroke="#3b82f6" strokeWidth={2} />
-                  <Line type="monotone" dataKey="cotton" stroke="#f59e0b" strokeWidth={2} />
-                  <Line type="monotone" dataKey="mustard" stroke="#8b5cf6" strokeWidth={2} />
-                </LineChart>
-              </ResponsiveContainer>
+              <p className="text-sm text-muted-foreground">
+                No past yields are recorded for your crops, so there is no history to chart. Record a harvest and its
+                yield, and the seasons you have behind you appear here.
+              </p>
             </CardContent>
           </Card>
         </TabsContent>
@@ -355,6 +348,12 @@ const YieldPredictor = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              {profitAnalysis.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  A profit estimate needs a predicted yield and a market price forecast. Run a prediction to get both.
+                </p>
+              )}
+              {profitAnalysis.length > 0 && (
               <ResponsiveContainer width="100%" height={400}>
                 <BarChart data={profitAnalysis}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -366,6 +365,7 @@ const YieldPredictor = () => {
                   <Bar dataKey="profit" fill="#3b82f6" name="Profit" />
                 </BarChart>
               </ResponsiveContainer>
+              )}
             </CardContent>
           </Card>
 
@@ -376,6 +376,9 @@ const YieldPredictor = () => {
                   <CardTitle className="text-lg">{crop.crop}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
+                  <p className="text-xs text-muted-foreground">
+                    Estimate from the predicted yield and the forecast price, at an assumed cost of 55% of revenue.
+                  </p>
                   <div className="flex justify-between">
                     <span>Production Cost:</span>
                     <span className="font-medium text-red-600">₹{crop.cost.toLocaleString()}</span>
@@ -407,6 +410,12 @@ const YieldPredictor = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
+                {riskFactors.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    The model did not return factor scores for this crop, so no risk split is shown.
+                  </p>
+                )}
+                {riskFactors.length > 0 && (
                 <ResponsiveContainer width="100%" height={300}>
                   <PieChart>
                     <Pie
@@ -425,6 +434,7 @@ const YieldPredictor = () => {
                     <Tooltip />
                   </PieChart>
                 </ResponsiveContainer>
+                )}
               </CardContent>
             </Card>
 
