@@ -11,9 +11,10 @@ import { ScrollReveal, CountUp, ParallaxFloat } from "@/components/home/ScrollRe
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
-  Wheat, Brain, CloudSun, TrendingUp, Shield, Users,
+  Wheat, Brain, CloudSun, Shield,
   ArrowRight, CheckCircle, Sparkles, Zap, BarChart3, Leaf, Play, X
 } from "lucide-react";
+import { getLandingStats, type LandingStatId } from "@/lib/landingStats";
 
 import aiRecommendationsImg from "@/assets/icons/ai-recommendations.webp";
 import weatherIntegrationImg from "@/assets/icons/weather-integration.webp";
@@ -153,11 +154,23 @@ const Index = () => {
     },
   ];
 
-  const stats = [
-    { icon: Users, value: 10000, suffix: "+", label: t('landing.stats.active_farmers'), color: "text-primary", bg: "bg-primary/10" },
-    { icon: TrendingUp, value: 35, suffix: "%", label: t('landing.stats.yield_increase'), color: "text-accent-strong", bg: "bg-accent/10" },
-    { icon: Shield, value: 98, suffix: "%", label: t('landing.stats.detection_rate'), color: "text-navy", bg: "bg-navy/10" },
-  ];
+  // Counts come from the stored reference datasets, never from a marketing figure.
+  const statIcons: Record<LandingStatId, typeof Wheat> = {
+    crops: Wheat,
+    mandi: BarChart3,
+    diseases: Shield,
+  };
+  const statStyles: Record<LandingStatId, { color: string; bg: string }> = {
+    crops: { color: "text-primary", bg: "bg-primary/10" },
+    mandi: { color: "text-accent-strong", bg: "bg-accent/10" },
+    diseases: { color: "text-navy", bg: "bg-navy/10" },
+  };
+  const stats = getLandingStats().map((stat) => ({
+    ...stat,
+    icon: statIcons[stat.id],
+    ...statStyles[stat.id],
+    label: t(stat.labelKey),
+  }));
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden font-sans">
@@ -478,8 +491,8 @@ const Index = () => {
               <Card className="p-8 border-border shadow-lg tricolor-card">
                 <div className="space-y-6">
                   {stats.map((stat, index) => (
-                    <ScrollReveal key={index} delay={index * 0.15} direction="right">
-                      <div className="flex items-center gap-4">
+                    <ScrollReveal key={stat.id} delay={index * 0.15} direction="right">
+                      <div className="flex items-start gap-4">
                         <ParallaxFloat>
                           <div className={`p-3 rounded-lg ${stat.bg}`}>
                             <stat.icon className={`h-8 w-8 ${stat.color}`} />
@@ -488,14 +501,17 @@ const Index = () => {
                         <div>
                           <CountUp
                             target={stat.value}
-                            suffix={stat.suffix}
                             className="text-3xl font-bold text-foreground"
                           />
-                          <div className="text-muted-foreground">{stat.label}</div>
+                          <div className="text-foreground font-medium">{stat.label}</div>
+                          <div className="text-sm text-muted-foreground">{stat.note}</div>
                         </div>
                       </div>
                     </ScrollReveal>
                   ))}
+                  <p className="text-xs text-muted-foreground border-t border-border pt-4">
+                    {t('landing.stats.note')}
+                  </p>
                 </div>
               </Card>
             </ScrollReveal>
