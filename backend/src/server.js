@@ -29,15 +29,27 @@ import { scheduleIngestionJobs } from './jobs/ingestion.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { metricsHandler, metricsMiddleware } from './middleware/metrics.js';
 import { logger } from './utils/logger.js';
+import { isDatabaseConfigured, databaseUrlSource } from './config/database.js';
 
 dotenv.config();
 
 const app = express();
 app.disable('x-powered-by');
 const server = createServer(app);
+// FRONTEND_URL is a comma-separated list of allowed origins (the Vercel site and
+// the GitHub Pages mirror). Passing the raw string to cors() matched nothing,
+// because cors compares whole origins, not substrings.
+const parseOrigins = (value) =>
+  String(value || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+const configuredOrigins = process.env.NODE_ENV === 'production' ? parseOrigins(process.env.FRONTEND_URL) : ['http://localhost:5173'];
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.NODE_ENV === 'production' ? process.env.FRONTEND_URL : "http://localhost:5173",
+    origin: configuredOrigins.length ? configuredOrigins : false,
     methods: ["GET", "POST"]
   }
 });
@@ -70,7 +82,7 @@ const chatLimiter = rateLimit({
 });
 
 const allowedOrigin = process.env.NODE_ENV === 'production'
-  ? process.env.FRONTEND_URL
+  ? (configuredOrigins.length ? configuredOrigins : false)
   : 'http://localhost:5173';
 
 // Middleware
@@ -135,6 +147,17 @@ if (FORCE_HTTPS) {
 }
 
 app.use(cors({ origin: allowedOrigin, credentials: true }));
+
+// A missing database URL must not look like a broken deployment: answer with the
+// reason, and keep the health and metrics endpoints reachable.
+const DATABASE_FREE_PATHS = new Set(['/health', '/api/health', '/metrics', '/api/metrics']);
+app.use((req, res, next) => {
+  if (isDatabaseConfigured || DATABASE_FREE_PATHS.has(req.path)) return next();
+  return res.status(503).json({
+    error: 'Database is not configured',
+    detail: `Set DATABASE_URL_${process.env.APP_ENV || process.env.NODE_ENV || 'production'} (or DATABASE_URL) in the deployment environment.`,
+  });
+});
 app.use(limiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
