@@ -216,6 +216,7 @@ const Index = () => {
             </motion.div>
 
             <motion.h1
+              data-landing-hero-heading=""
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.6 }}

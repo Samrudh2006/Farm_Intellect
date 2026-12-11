@@ -10,6 +10,11 @@ export const InstallPrompt = () => {
   const { language } = useLanguage();
   const [dismissed, setDismissed] = useState(false);
   const [showOffline, setShowOffline] = useState(false);
+  // A floating card that lands on the hero headline is the first thing a phone
+  // visitor sees, so the prompt waits until the headline has scrolled out of
+  // view. Nothing is hidden or removed: the same card appears, just not on top
+  // of the copy it is competing with.
+  const [heroCleared, setHeroCleared] = useState(false);
 
   useEffect(() => {
     if (!isOnline) {
@@ -19,6 +24,20 @@ export const InstallPrompt = () => {
     }
     setShowOffline(false);
   }, [isOnline]);
+
+  useEffect(() => {
+    const heading = document.querySelector('[data-landing-hero-heading]');
+    if (!heading || typeof IntersectionObserver === 'undefined') {
+      setHeroCleared(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroCleared(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, []);
 
   const handleInstall = async () => {
     const result = await installApp();
@@ -58,7 +77,7 @@ export const InstallPrompt = () => {
 
       {/* Install prompt */}
       <AnimatePresence>
-        {canInstall && !isInstalled && !dismissed && (
+        {canInstall && !isInstalled && !dismissed && heroCleared && (
           <motion.div
             initial={{ y: 100, opacity: 0, scale: 0.9 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
