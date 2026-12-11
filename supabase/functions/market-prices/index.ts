@@ -7,6 +7,7 @@ const corsHeaders = {
 };
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
+const SOURCE_NAME = "vegetablemarketprice.com (retail vegetable prices)";
 const cache = new Map<string, { at: number; prices: any[] }>();
 
 async function fetchWithTimeout(url: string, ms = 5000) {
@@ -44,22 +45,25 @@ serve(async (req) => {
       });
     }
 
-    const { state, district } = await req.json();
-    const queryState = (state || "punjab").toLowerCase();
+    const { state } = await req.json();
 
-    // Validate inputs
-    if (state && (typeof state !== "string" || state.length > 100)) {
-      return new Response(JSON.stringify({ error: "Invalid state parameter" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    if (!state || typeof state !== "string" || state.length > 100) {
+      return new Response(JSON.stringify({ error: "State is required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const cacheKey = `${queryState}`;
+    // The upstream feed is a retail vegetable price site. It keys a state by a
+    // slug of lower-case letters and digits: "Andhra Pradesh" is /andhrapradesh
+    // there, and "andhra pradesh" returns 404.
+    const slug = state.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const cacheKey = slug;
     const cached = cache.get(cacheKey);
     const now = Date.now();
 
     if (cached && now - cached.at < CACHE_TTL_MS) {
-      return new Response(JSON.stringify({ prices: cached.prices, source: "cache" }), {
+      return new Response(JSON.stringify({ prices: cached.prices, source: "cache", sourceName: SOURCE_NAME, basis: "retail" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -69,31 +73,27 @@ serve(async (req) => {
 
     try {
       const today = new Date().toISOString().split('T')[0];
-      const url = `https://vegetablemarketprice.com/api/dataapi/market/${encodeURIComponent(queryState)}/daywisedata?date=${today}`;
+      const url = `https://vegetablemarketprice.com/api/dataapi/market/${slug}/daywisedata?date=${today}`;
       const res = await fetchWithTimeout(url, 8000);
-      
+
       if (res.ok) {
         const data = await res.json();
         if (data.data && Array.isArray(data.data)) {
           prices = data.data.slice(0, 20).map((r: any) => {
-            const basePrice = parseInt(r.price) || 0;
-            // The API provides per kg price. Convert to quintal (100kg)
-            const pricePerQuintal = basePrice * 100;
-            
-            // The source publishes one price per vegetable. It does not publish a
-            // mandi minimum or maximum, so those stay null rather than a made-up
-            // spread around the published figure.
+            // The feed publishes a retail price per kilogram and a published
+            // retail range. It publishes no mandi price and no market name, so
+            // this response carries neither.
+            const perKg = Number(r.price);
             return {
               crop: r.vegetablename,
-              market: `${state || "Punjab"}, ${district || "Local Market"}`,
-              minPrice: null,
-              maxPrice: null,
-              modalPrice: pricePerQuintal,
-              unit: "per quintal",
+              retailPricePerKg: Number.isFinite(perKg) && perKg > 0 ? perKg : null,
+              retailRange: typeof r.retailprice === "string" && r.retailprice.trim() ? r.retailprice.trim() : null,
+              unit: typeof r.units === "string" && r.units.trim() ? r.units.trim() : "1kg",
               date: today,
+              state,
             };
           });
-          
+
           if (prices.length > 0) {
             source = "live";
             cache.set(cacheKey, { at: now, prices });
@@ -104,9 +104,10 @@ serve(async (req) => {
       console.error("vegetablemarketprice API fetch error/timeout:", e);
     }
 
-    // No live data means no data. An empty list is honest; invented wheat, rice
-    // and cotton rates would change what a farmer decides to sell at.
-    return new Response(JSON.stringify({ prices, source }), {
+    // No live data means no data. These are retail prices per kilogram from a
+    // retail price site, and they are labelled as that. They are not mandi
+    // rates; mandi rates need the official AGMARKNET feed.
+    return new Response(JSON.stringify({ prices, source, sourceName: SOURCE_NAME, basis: "retail" }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
