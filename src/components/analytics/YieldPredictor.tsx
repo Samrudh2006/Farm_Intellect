@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { estimateYield, estimatePrice, type YieldEstimate, type PriceEstimate } from "@/lib/localCropEstimate";
 import {
   LineChart,
   Line,
@@ -43,6 +44,11 @@ const YieldPredictor = () => {
   const [prediction, setPrediction] = useState<any | null>(null);
   const [forecast, setForecast] = useState<Array<{ month: string; price: number }>>([]);
   const [loading, setLoading] = useState(false);
+  // When the AI service is not answering, these carry the figures computed from
+  // the DES and AGMARKNET data the app already holds, with their basis line.
+  const [localYield, setLocalYield] = useState<YieldEstimate | null>(null);
+  const [localPrice, setLocalPrice] = useState<PriceEstimate | null>(null);
+  const [apiUnavailable, setApiUnavailable] = useState(false);
 
   const fetchPrediction = useCallback(async () => {
     setLoading(true);
@@ -60,6 +66,9 @@ const YieldPredictor = () => {
         }),
       });
       setPrediction(result);
+      setApiUnavailable(false);
+      setLocalYield(null);
+      setLocalPrice(null);
       const { forecast: forecastResult } = await apiFetch<{ forecast: { forecasts: Array<{ month: string; price: number }> } }>("/api/ai/forecast-price", {
         method: "POST",
         body: JSON.stringify({ commodity: selectedCrop, months: 6 }),
@@ -67,6 +76,19 @@ const YieldPredictor = () => {
       setForecast(forecastResult?.forecasts?.map((item) => ({ month: item.month, price: item.price })) || []);
     } catch (error) {
       console.error("Yield prediction error:", error);
+      // The service is not answering. Rather than leave the page empty, show what
+      // can be computed here, and label exactly where each number came from.
+      const hectares = Number(farmSize);
+      setApiUnavailable(true);
+      setPrediction(null);
+      setForecast([]);
+      setLocalYield(
+        estimateYield({
+          crop: selectedCrop,
+          hectares: Number.isFinite(hectares) && hectares > 0 ? hectares : null,
+        }),
+      );
+      setLocalPrice(estimatePrice(selectedCrop));
     } finally {
       setLoading(false);
     }
@@ -118,6 +140,46 @@ const YieldPredictor = () => {
 
   return (
     <div className="space-y-6">
+      {apiUnavailable && (localYield || localPrice) && (
+        <Card className="border-amber-500/40 bg-amber-50/50 dark:bg-amber-950/10">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <AlertCircle className="h-4 w-4 text-amber-600" />
+              The yield service is not answering, so these figures are computed here
+            </CardTitle>
+            <CardDescription>
+              Nothing below is a model prediction. Each number comes from data this app already holds, and the
+              line under it says exactly which records it used.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            {localYield && (
+              <div>
+                <p className="font-medium">
+                  {localYield.perHectareKg.toLocaleString("en-IN")} kg/ha
+                  {localYield.totalTonnes !== null ? `, about ${localYield.totalTonnes} t on ${farmSize} ha` : ""}
+                </p>
+                <p className="text-xs text-muted-foreground">{localYield.basis}</p>
+              </div>
+            )}
+            {localPrice && (
+              <div>
+                <p className="font-medium">
+                  Rs {localPrice.modalMedian.toLocaleString("en-IN")}/quintal median
+                  {localPrice.msp ? `, MSP Rs ${localPrice.msp.toLocaleString("en-IN")}` : ""}
+                </p>
+                <p className="text-xs text-muted-foreground">{localPrice.basis}</p>
+              </div>
+            )}
+            {!localYield && !localPrice && (
+              <p className="text-muted-foreground">
+                There is no data in this app for that crop, so no figure is shown.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Yield Prediction Overview */}
        <div className="grid gap-6 md:grid-cols-3">
         <Card>
