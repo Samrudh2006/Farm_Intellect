@@ -12,7 +12,7 @@ const localeFiles = import.meta.glob<Record<string, string>>("/src/locales/*/tra
   import: "default",
 });
 
-const CLAIM_KEYS = /^(landing\.|hero\.|features\.)/;
+const CLAIM_KEYS = /^(landing\.|hero\.|features\.|phase1\.|page\.)/;
 
 const BANNED: Array<{ label: string; pattern: RegExp }> = [
   { label: "35% yield claim", pattern: /35\s*%/ },
