@@ -101,7 +101,7 @@ export default defineConfig(({ mode }) => ({
         }
         return html
           .replace(/%ROBOTS_POLICY%/g, robotsPolicy)
-          .replace(/%CANONICAL_URL%/g, process.env.VITE_SITE_URL || "https://farminggamma.vercel.app/");
+          .replace(/%CANONICAL_URL%/g, process.env.VITE_SITE_URL || "https://samrudh2006.github.io/Farm_Intellect/");
       },
     },
     mode === "development" && componentTagger(),

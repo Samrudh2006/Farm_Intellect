@@ -25,7 +25,7 @@ export interface SocialMetaTags {
 }
 
 const SITE_NAME = "Farm Intellect";
-const SITE_URL = typeof window !== "undefined" ? window.location.origin : "https://farminggamma.vercel.app";
+const SITE_URL = typeof window !== "undefined" ? window.location.origin : "https://samrudh2006.github.io/Farm_Intellect";
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 
 /**

@@ -7,7 +7,7 @@
 > languages; the interface itself is fully translated in Hindi and partly
 > translated in the other 21.
 
-Canonical site: https://farminggamma.vercel.app/
+Canonical site: https://samrudh2006.github.io/Farm_Intellect/
 
 ## What the product does
 
@@ -27,9 +27,9 @@ Canonical site: https://farminggamma.vercel.app/
 
 ## Pages
 
-- https://farminggamma.vercel.app/ — landing page: what the platform does
-- https://farminggamma.vercel.app/login — sign-in and role selection
-- https://farminggamma.vercel.app/sms-register — free SMS alert signup
+- https://samrudh2006.github.io/Farm_Intellect/ — landing page: what the platform does
+- https://samrudh2006.github.io/Farm_Intellect/login — sign-in and role selection
+- https://samrudh2006.github.io/Farm_Intellect/sms-register — free SMS alert signup
 
 Pages behind sign-in (not public): /dashboard, /crops, /advisory,
 /ai-advisory, /ai-crop-scanner, /field-map, /sensors, /merchants, /schemes,

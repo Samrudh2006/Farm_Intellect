@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const SITE_ORIGIN = 'https://farminggamma.vercel.app';
+export const SITE_ORIGIN = 'https://samrudh2006.github.io/Farm_Intellect';
 
 export const publicRoutes = [
   {

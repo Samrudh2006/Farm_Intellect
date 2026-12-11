@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://farminggamma.vercel.app/</loc>
+    <loc>https://samrudh2006.github.io/Farm_Intellect/</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://farminggamma.vercel.app/login</loc>
+    <loc>https://samrudh2006.github.io/Farm_Intellect/login</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://farminggamma.vercel.app/sms-register</loc>
+    <loc>https://samrudh2006.github.io/Farm_Intellect/sms-register</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

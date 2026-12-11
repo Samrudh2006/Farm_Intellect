@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = new Set([
+  "https://samrudh2006.github.io",
   "https://farminggamma.vercel.app",
   "http://localhost:5173",
   "http://localhost:3000",
@@ -12,7 +13,7 @@ const PREVIEW_ORIGIN = /^https:\/\/farming-gamma-[a-z0-9-]+\.vercel\.app$/;
 const allowedOrigin = (origin: string | null): string =>
   origin && (ALLOWED_ORIGINS.has(origin) || PREVIEW_ORIGIN.test(origin))
     ? origin
-    : "https://farminggamma.vercel.app";
+    : "https://samrudh2006.github.io";
 
 const corsFor = (req: Request) => ({
   "Access-Control-Allow-Origin": allowedOrigin(req.headers.get("Origin")),

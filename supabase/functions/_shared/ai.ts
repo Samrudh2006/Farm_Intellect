@@ -94,7 +94,7 @@ const CHAIN: Provider[] = [
     vision: true,
     jsonMode: false,
     headers: {
-      "HTTP-Referer": "https://farminggamma.vercel.app",
+      "HTTP-Referer": "https://samrudh2006.github.io",
       "X-Title": "Farm Intellect",
     },
   },
@@ -111,7 +111,7 @@ const CHAIN: Provider[] = [
     visionOnly: true,
     jsonMode: false,
     headers: {
-      "HTTP-Referer": "https://farminggamma.vercel.app",
+      "HTTP-Referer": "https://samrudh2006.github.io",
       "X-Title": "Farm Intellect",
     },
   },

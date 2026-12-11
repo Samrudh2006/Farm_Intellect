@@ -53,6 +53,7 @@ jobs:
           # 404 here and break the features silently. When that API is down the
           # app shows its service-status banner rather than a broken page.
           VITE_API_BASE_URL: https://farm-intellect.onrender.com
+          VITE_SITE_URL: https://samrudh2006.github.io/Farm_Intellect/
 
       - name: Setup Pages
         uses: actions/configure-pages@v4

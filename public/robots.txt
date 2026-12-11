@@ -46,4 +46,4 @@ User-agent: AhrefsBot
 Crawl-delay: 10
 
 # Sitemap declaration
-Sitemap: https://farminggamma.vercel.app/sitemap.xml
+Sitemap: https://samrudh2006.github.io/Farm_Intellect/sitemap.xml
