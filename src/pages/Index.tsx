@@ -329,9 +329,6 @@ const Index = () => {
             viewport={{ once: true, margin: "-100px" }}
             className="text-center mb-16"
           >
-            <motion.div variants={fadeUp} custom={0} className="flex justify-center mb-4">
-              <AshokaChakra size={32} animate={false} />
-            </motion.div>
             <motion.h2 variants={fadeUp} custom={1} className="text-3xl lg:text-4xl font-bold mb-4 text-foreground font-heading">
               {t('features.title')} <span>{t('features.highlight')}</span>
             </motion.h2>
@@ -354,7 +351,7 @@ const Index = () => {
                 <Card className={`${feature.borderColor} border text-center p-6 cursor-pointer h-full group hover:shadow-md transition-shadow duration-300`}>
                   <CardContent className="space-y-4 pt-6 flex flex-col items-center h-full">
                     <feature.icon className="h-10 w-10 text-primary" strokeWidth={1.5} aria-hidden="true" />
-                    <h3 className="text-lg font-semibold text-foreground">{feature.title}</h3>
+                    <h3 className="text-lg font-semibold text-foreground leading-snug min-h-[3.5rem] flex items-center justify-center">{feature.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed flex-1">{feature.description}</p>
                     <Button 
                       variant="outline" 
