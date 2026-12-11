@@ -1,3 +1,4 @@
+import { completeLanguageNames } from "@/i18n/translations";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -105,7 +106,7 @@ export const FarmerPhaseOneOverview = () => {
             </Badge>
             <Badge variant="outline" className="border-primary/30 text-chakra">
               <Globe2 className="mr-1 h-3.5 w-3.5" />
-              {t('phase1.languages_badge')}
+              {completeLanguageNames().join(' · ')}
             </Badge>
           </div>
         </div>
