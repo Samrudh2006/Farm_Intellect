@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Sun, Moon, Shield, Mail, Phone, MessageCircle, Eye, EyeOff, KeyRound, ChevronDown, Fingerprint, ScanFace, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Sun, Moon, Shield, Mail, Phone, MessageCircle, Eye, EyeOff, KeyRound, ChevronDown, Fingerprint, ScanFace, AlertTriangle, ArrowRight } from "lucide-react";
 import {
   isBiometricSupported,
   registerBiometric,
@@ -597,7 +597,7 @@ const Login = () => {
                 </div>
                 <CardContent className="p-4">
                   <p className="text-sm text-muted-foreground leading-relaxed mb-3">{card.description}</p>
-                  <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" size="sm">{t("common.continue")} →</Button>
+                  <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" size="sm">{t("common.continue")}<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" /></Button>
                 </CardContent>
               </Card>
             ))}
