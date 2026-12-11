@@ -48,7 +48,13 @@ const CommandCenter = () => {
             LIVE: BHARAT NETWORK
           </div>
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60 drop-shadow-2xl">
-            🇮🇳 INDIA AGRICULTURAL STATUS
+            <svg width="0.9em" height="0.62em" viewBox="0 0 16 11" aria-hidden="true" className="inline-block mr-3 align-baseline rounded-[2px] ring-1 ring-white/30">
+              <rect width="16" height="3.67" y="0" fill="#FF9933" />
+              <rect width="16" height="3.67" y="3.67" fill="#FFFFFF" />
+              <rect width="16" height="3.67" y="7.33" fill="#138808" />
+              <circle cx="8" cy="5.5" r="1.2" fill="none" stroke="#000080" strokeWidth="0.5" />
+            </svg>
+            INDIA AGRICULTURAL STATUS
           </h1>
           <p className="text-xl text-zinc-400 max-w-2xl mx-auto font-light">
             Real-time telemetry and intelligence from the Farm Intellect Network.
