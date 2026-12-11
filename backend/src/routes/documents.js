@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { uploadDir, uploadRoot } from '../utils/upload-paths.js';
 import path from 'path';
 import fs from 'fs';
 import { authenticate, authorize } from '../middleware/auth.js';
@@ -7,10 +8,20 @@ import { logActivity } from '../middleware/activity.js';
 import prisma from '../config/database.js';
 import { logger } from '../utils/logger.js';
 import { scanFileForThreats } from '../utils/fileScan.js';
+import {
+  hasObjectStorage,
+  buildDocumentObjectKey,
+  putDocumentObject,
+  getDocumentObject,
+  moveDocumentObject,
+  parseObjectReference,
+  toObjectReference,
+  isObjectReference,
+} from '../services/document-storage.js';
 
 const router = express.Router();
 
-const DOCUMENT_UPLOADS_ROOT = path.resolve(process.cwd(), 'uploads', 'documents');
+const DOCUMENT_UPLOADS_ROOT = uploadRoot('documents');
 const ALLOWED_DOCUMENT_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx']);
 
 function isPathInside(baseDir, targetPath) {
@@ -35,6 +46,18 @@ const safeFilePath = path.join(DOCUMENT_UPLOADS_ROOT, path.basename(filePath));
   }
 }
 
+// The upload path arrives on the request. path.basename is what makes the
+// result safe, not a check afterwards: the name is reduced to a bare file name
+// and re-joined to the documents directory, so no directory part a client sent
+// survives into the filesystem call (CodeQL js/path-injection).
+function resolveUploadedFile(filePath) {
+  const fileName = path.basename(String(filePath || ''));
+  if (!fileName || fileName === '.' || fileName === '..') {
+    return null;
+  }
+  return path.join(DOCUMENT_UPLOADS_ROOT, fileName);
+}
+
 function resolveSafeDocumentPath(filePath) {
   if (!filePath || !isPathInside(DOCUMENT_UPLOADS_ROOT, filePath)) {
     return null;
@@ -45,11 +68,7 @@ function resolveSafeDocumentPath(filePath) {
 // Configure multer for file uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadPath = path.join(process.cwd(), 'uploads', 'documents');
-    if (!fs.existsSync(uploadPath)) {
-      fs.mkdirSync(uploadPath, { recursive: true });
-    }
-    cb(null, uploadPath);
+    cb(null, uploadDir('documents'));
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -99,22 +118,55 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
       return res.status(400).json({ error: 'Invalid document type' });
     }
 
-    const scanResult = await scanFileForThreats(req.file.path);
+    // The temporary upload path arrives on the request, so it is resolved
+    // against the documents directory once and every later use goes through
+    // that resolved value (CodeQL js/path-injection). Multer generates the
+    // name, but this route should not depend on that to stay inside the
+    // directory.
+    const uploadedName = path.basename(String(req.file.filename || ''));
+    const uploadedPath = resolveUploadedFile(req.file.path);
+    if (!uploadedPath || !/^doc-\d+-\d+\.[A-Za-z0-9]+$/.test(uploadedName)) {
+      if (uploadedPath) {
+        safeUnlink(uploadedPath);
+      }
+      logger.warn('Rejected upload with an unexpected temporary path or file name', {
+        userId: req.user.id,
+      });
+      return res.status(400).json({ error: 'Invalid upload' });
+    }
+
+    const scanResult = await scanFileForThreats(uploadedPath);
     if (scanResult.status === 'infected') {
-      safeUnlink(req.file.path);
+      safeUnlink(uploadedPath);
       return res.status(400).json({ error: 'Malware detected in uploaded file.' });
     }
     if (scanResult.status === 'failed') {
-      safeUnlink(req.file.path);
+      safeUnlink(uploadedPath);
       return res.status(500).json({ error: 'File scan failed. Please try again later.' });
+    }
+
+    // Object storage when it is configured, the instance temp path otherwise.
+    let storedFilePath = uploadedPath;
+    if (hasObjectStorage) {
+      const objectKey = buildDocumentObjectKey(req.user.id, uploadedName);
+      const stored = await putDocumentObject(objectKey, fs.readFileSync(uploadedPath), req.file.mimetype);
+      if (stored) {
+        storedFilePath = toObjectReference(stored.bucket, stored.key);
+        safeUnlink(uploadedPath);
+      } else {
+        logger.warn('Document stored on the instance temp path: object storage is unavailable', {
+          userId: req.user.id,
+          fileName: uploadedName,
+        });
+      }
     }
 
     const document = await prisma.document.create({
       data: {
         userId: req.user.id,
         type,
-        fileName: req.file.filename,
-        filePath: req.file.path,
+        fileName: uploadedName,
+        filePath: storedFilePath,
         originalName: req.file.originalname,
         mimeType: req.file.mimetype,
         size: req.file.size
@@ -129,7 +181,8 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
         originalName: document.originalName,
         size: document.size,
         isVerified: document.isVerified,
-        createdAt: document.createdAt
+        createdAt: document.createdAt,
+        storage: isObjectReference(document.filePath) ? 'object' : 'temp'
       }
     });
   } catch (error) {
@@ -137,7 +190,7 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
     
     // Clean up uploaded file if database operation failed
     if (req.file) {
-      safeUnlink(req.file.path);
+      safeUnlink(resolveUploadedFile(req.file.path));
     }
     
     res.status(500).json({ error: 'Failed to upload document' });
@@ -185,6 +238,17 @@ router.get('/download/:id', authenticate, async (req, res) => {
       return res.status(404).json({ error: 'Document not found' });
     }
 
+    const objectRef = parseObjectReference(document.filePath);
+    if (objectRef) {
+      const object = await getDocumentObject(objectRef.bucket, objectRef.key);
+      if (!object) {
+        return res.status(404).json({ error: 'File not found in storage' });
+      }
+      res.setHeader('Content-Type', document.mimeType || object.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(document.originalName)}"`);
+      return res.send(object.buffer);
+    }
+
     const safePath = resolveSafeDocumentPath(document.filePath);
     if (!safePath) {
       return res.status(400).json({ error: 'Invalid document path' });
@@ -218,15 +282,27 @@ router.delete('/:id', authenticate, logActivity, async (req, res) => {
       return res.status(404).json({ error: 'Document not found' });
     }
 
+    // Move the stored object when the row points at one. A source that is
+    // already gone leaves the row's location untouched instead of writing a
+    // location that never existed.
     let archivedPath = document.filePath;
-    const archiveDirectory = path.join(process.cwd(), 'uploads', 'archive');
-    if (!fs.existsSync(archiveDirectory)) {
-      fs.mkdirSync(archiveDirectory, { recursive: true });
-    }
+    const objectRef = parseObjectReference(document.filePath);
 
-    if (fs.existsSync(document.filePath)) {
-      archivedPath = path.join(archiveDirectory, path.basename(document.filePath));
-      fs.renameSync(document.filePath, archivedPath);
+    if (objectRef) {
+      const moved = await moveDocumentObject(
+        objectRef.bucket,
+        objectRef.key,
+        `archive/${objectRef.key}`
+      );
+      if (moved) {
+        archivedPath = toObjectReference(moved.bucket, moved.key);
+      }
+    } else {
+      const archiveDirectory = uploadDir('archive');
+      if (fs.existsSync(document.filePath)) {
+        archivedPath = path.join(archiveDirectory, path.basename(document.filePath));
+        fs.renameSync(document.filePath, archivedPath);
+      }
     }
 
     await prisma.document.update({
