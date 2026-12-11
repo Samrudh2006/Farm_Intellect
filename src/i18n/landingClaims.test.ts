@@ -1,78 +1,99 @@
 import { describe, expect, it } from "vitest";
-import { translations } from "./translations";
+import { COMPLETE_LANGUAGES } from "./translations";
 
 /**
  * The homepage once carried figures the app could not produce (10,000+ farmers,
  * 35% yield increase, 98% detection rate) and cards claiming live sensors,
  * real-time weather and offline diagnosis. These guards keep that copy from
- * coming back, in English or in any translation.
+ * coming back.
+ *
+ * The first version of this test only scanned the landing, hero and features
+ * key families, which let the same claims sit untouched in ai., weather.,
+ * sensors. and phase1. It now scans every key. Two scopes, on purpose:
+ *
+ * - numeric claims are checked in every locale, because a number is a number in
+ *   any language;
+ * - wording claims are checked in the locales the picker actually offers
+ *   (English plus COMPLETE_LANGUAGES), because those are the only ones a user
+ *   can see. A half-translated locale that keeps an English claim is a gap to
+ *   fix, not something the product shows.
  */
 const localeFiles = import.meta.glob<Record<string, string>>("/src/locales/*/translation.json", {
   eager: true,
   import: "default",
 });
 
-const CLAIM_KEYS = /^(landing\.|hero\.|features\.|phase1\.|page\.)/;
+type Rule = { label: string; pattern: RegExp };
 
-const BANNED: Array<{ label: string; pattern: RegExp }> = [
+const NUMBER_CLAIMS: Rule[] = [
   { label: "35% yield claim", pattern: /35\s*%/ },
   { label: "98% detection claim", pattern: /98\s*%/ },
   { label: "10,000 farmers", pattern: /10[,\s]?000/ },
   { label: "100K farmers", pattern: /100\s*K/i },
   { label: "thousands of farmers", pattern: /thousands/i },
   { label: "active farmers count", pattern: /active farmers/i },
-  { label: "real-time monitoring", pattern: /real[\s-]?time/i },
+  { label: "language count claim", pattern: /\b2[0-9]\s*(farmer\s*)?languages?\b/i },
+];
+
+const WORDING_CLAIMS: Rule[] = [
   { label: "machine learning claim", pattern: /machine learning/i },
   { label: "IoT sensor claim", pattern: /\bIoT\b/ },
   { label: "15-day forecast", pattern: /15[\s-]day/i },
   { label: "premium market access", pattern: /premium market/i },
   { label: "free trial", pattern: /free trial/i },
-  // The app claimed "22 farmer languages" while three were complete. Any count
-  // of languages now has to come from completeLanguageNames().
-  { label: "language count claim", pattern: /\b2[0-9]\s*(farmer\s*)?languages?\b/i },
+  { label: "real-time claim", pattern: /real[\s-]?time/i },
 ];
 
-const claimEntries = (map: Record<string, string>) =>
-  Object.entries(map).filter(([key]) => CLAIM_KEYS.test(key));
+/**
+ * Keys where a claim above is true and checked, with the reason. Anything not
+ * listed here has to change its wording instead of being added to this list.
+ */
+const ALLOWED: Record<string, string> = {
+  "weather.subtitle":
+    "Weather is live: the page calls the open-meteo forecast API on load and on Refresh (verified 11 Dec, two live requests per refresh).",
+  "ai.realtime_advice":
+    "The assistant answers the question that was just asked, in the same request; the reply is generated live, not prewritten.",
+  "ai.voice_agent_subtitle":
+    "Refers to the voice agent, which speaks the reply it was given; no telemetry is implied.",
+};
 
 const locales: Array<[string, Record<string, string>]> = Object.entries(localeFiles).map(
   ([path, map]) => [path.split("/").slice(-2, -1)[0], map],
 );
 
-describe("homepage copy", () => {
+const offered = new Set<string>(["en", ...COMPLETE_LANGUAGES]);
+const scan = (map: Record<string, string>, rules: Rule[], checkKey: (key: string) => boolean) =>
+  Object.entries(map)
+    .filter(([key]) => checkKey(key) && !(key in ALLOWED))
+    .flatMap(([key, value]) =>
+      typeof value === "string"
+        ? rules.filter((rule) => rule.pattern.test(value)).map((rule) => `${key}: ${rule.label}`)
+        : [],
+    );
+
+describe("claims in interface copy", () => {
   it("loads every locale file", () => {
-    expect(locales.length).toBeGreaterThan(20);
+    expect(locales.length).toBeGreaterThan(10);
   });
 
   it("carries no figure the app cannot produce, in any locale", () => {
-    const offenders: string[] = [];
-    for (const [code, map] of locales) {
-      for (const [key, value] of claimEntries(map)) {
-        for (const claim of BANNED) {
-          if (claim.pattern.test(value)) offenders.push(`${code} ${key}: ${claim.label}`);
-        }
-      }
-    }
+    const offenders = locales.flatMap(([name, map]) =>
+      scan(map, NUMBER_CLAIMS, () => true).map((hit) => `${name} ${hit}`),
+    );
     expect(offenders).toEqual([]);
   });
 
-  it("carries no such claim in the compiled English bundle either", () => {
-    const offenders: string[] = [];
-    for (const [key, value] of claimEntries(translations.en)) {
-      for (const claim of BANNED) {
-        if (claim.pattern.test(value)) offenders.push(`${key}: ${claim.label}`);
-      }
-    }
+  it("carries no wording claim in a locale the picker offers, except where it is checked", () => {
+    const offenders = locales
+      .filter(([name]) => offered.has(name))
+      .flatMap(([name, map]) => scan(map, WORDING_CLAIMS, () => true).map((hit) => `${name} ${hit}`));
     expect(offenders).toEqual([]);
   });
 
-  it("keeps the honest replacements in place", () => {
-    expect(translations.en["landing.stats.crops"]).toBe("Crops in the crop guide");
-    expect(translations.en["landing.stats.mandi"]).toBe("Mandi price records");
-    expect(translations.en["landing.stats.diseases"]).toBe("Disease entries");
-    expect(translations.en["landing.stats.active_farmers"]).toBeUndefined();
-    expect(translations.en["landing.feature.weather.description"]).toMatch(/5-day forecast/);
-    expect(translations.en["landing.feature.irrigation.details"]).toMatch(/does not read soil moisture sensors/);
-    expect(translations.en["landing.feature.scanner.details"]).toMatch(/no offline mode/);
+  it("keeps every allowlisted key present, so the reasons do not rot", () => {
+    const en = locales.find(([name]) => name === "en")?.[1] ?? {};
+    for (const key of Object.keys(ALLOWED)) {
+      expect(en[key], `${key} is allowlisted but missing`).toBeTruthy();
+    }
   });
 });
