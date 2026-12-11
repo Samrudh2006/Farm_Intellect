@@ -28,7 +28,7 @@ const ExpertNotifications = () => {
         <div className="space-y-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gradient-tricolor">
-              🔔 Expert Notifications
+              Expert Notifications
             </h1>
             <p className="text-muted-foreground text-lg mt-2">
               Stay informed about research updates and consultation requests

@@ -91,7 +91,7 @@ const MerchantMarketPrices = () => {
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gradient-saffron-navy">📈 Market Price Analytics</h1>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gradient-saffron-navy">Market Price Analytics</h1>
               <p className="text-muted-foreground text-sm sm:text-base mt-1 sm:mt-2">
                 {source === "live"
                   ? `Retail vegetable prices per kilogram in ${state}. These are retail prices, not mandi rates.`

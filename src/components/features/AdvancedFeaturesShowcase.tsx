@@ -128,13 +128,13 @@ export const AdvancedFeaturesShowcase = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-2 mt-4">
             <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
-              🏆 Industry Leading
+              Industry Leading
             </Badge>
             <Badge className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
-              🚀 Next-Gen Tech
+              Next-Gen Tech
             </Badge>
             <Badge className="bg-gradient-to-r from-green-500 to-emerald-500 text-white">
-              🌍 Global Impact
+              Global Impact
             </Badge>
           </div>
         </CardHeader>

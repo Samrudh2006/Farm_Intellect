@@ -159,7 +159,7 @@ export const FloatingAIAssistant = () => {
           if (result.feedback) {
             setMessages(prev => [...prev, {
               role: "assistant",
-              content: `✨ ${result.feedback}`,
+              content: `${result.feedback}`,
               type: "command",
             }]);
             speakText(result.feedback);
@@ -258,7 +258,7 @@ export const FloatingAIAssistant = () => {
         toast({ title: "AI Error", description: err, variant: "destructive" });
         setMessages((prev) => [
           ...prev,
-          { role: "assistant", content: `⚠️ ${err}\n\nPlease try again.` },
+          { role: "assistant", content: `⚠ ${err}\n\nPlease try again.` },
         ]);
       },
     });

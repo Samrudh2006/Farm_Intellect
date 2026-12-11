@@ -546,7 +546,7 @@ const Settings = () => {
                         </div>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        🔒 Biometric data never leaves your device. Credentials are encrypted using AES-256-GCM and stored in your browser's secure IndexedDB.
+                        Biometric data never leaves your device. Credentials are encrypted using AES-256-GCM and stored in your browser's secure IndexedDB.
                       </p>
                     </div>
                   )}

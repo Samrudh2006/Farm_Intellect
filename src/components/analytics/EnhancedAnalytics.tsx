@@ -91,7 +91,7 @@ export const EnhancedAnalytics = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gradient-tricolor">📊 Platform Analytics</h1>
+        <h1 className="text-3xl font-bold text-gradient-tricolor">Platform Analytics</h1>
         <p className="text-sm text-muted-foreground">
           Counts below are read from the database and cover everything recorded, not a date range.
         </p>

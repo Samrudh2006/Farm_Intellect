@@ -28,7 +28,7 @@ const ExpertAICropScanner = () => {
         <div className="space-y-6">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gradient-tricolor">
-              🔬 AI Crop Disease Scanner
+              AI Crop Disease Scanner
             </h1>
             <p className="text-muted-foreground text-lg mt-2">
               Expert-level crop analysis powered by advanced AI technology

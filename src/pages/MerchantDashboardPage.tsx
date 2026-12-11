@@ -21,7 +21,7 @@ const MerchantDashboardPage = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-foreground/70 to-foreground/30" />
           <div className="relative z-10 flex items-center h-full px-8">
             <div>
-              <h1 className="text-3xl font-bold text-white">{t('dashboard.welcome')}, {user.name}! 🤝</h1>
+              <h1 className="text-3xl font-bold text-white">{t('dashboard.welcome')}, {user.name}!</h1>
               <p className="text-white/80 text-lg mt-1">Your marketplace awaits — let's grow together!</p>
               <div className="tricolor-bar h-0.5 max-w-xs mt-3 rounded-full" />
             </div>

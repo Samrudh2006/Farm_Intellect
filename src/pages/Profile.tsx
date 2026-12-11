@@ -27,7 +27,7 @@ const Profile = () => {
       setSaving(true);
       await updateUser(form);
       toast({
-        title: "✅ Profile Updated",
+        title: "Profile Updated",
         description: "Your profile has been saved successfully.",
       });
     } catch (error) {

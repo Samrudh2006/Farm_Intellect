@@ -186,7 +186,7 @@ export const SmartChatbot = () => {
 
     // 5. Default helpful response
     return {
-      content: `I'm your farm assistant, working from a local KCC and ICAR reference. Ask me about:\n\n🌱 **Crop diseases & treatments** (${cropDiseases.length} diseases in the local reference)\n🧪 **Fertilizer & soil management**\n💧 **Irrigation & water conservation**\n🏛️ **Government schemes** (PM-KISAN, PMFBY, KCC)\n📊 **Mandi prices & MSP rates**\n🌿 **Organic & natural farming**\n📸 **Upload image** for AI disease scan\n\nCall KCC helpline: **1800-180-1551** (Toll Free)`,
+      content: `I'm your farm assistant, working from a local KCC and ICAR reference. Ask me about:\n\n**Crop diseases & treatments** (${cropDiseases.length} diseases in the local reference)\n**Fertilizer & soil management**\n**Irrigation & water conservation**\n**Government schemes** (PM-KISAN, PMFBY, KCC)\n**Mandi prices & MSP rates**\n**Organic & natural farming**\n**Upload image** for AI disease scan\n\nCall KCC helpline: **1800-180-1551** (Toll Free)`,
       metadata: {
         suggestions: ["Crop disease identification", "Government schemes", "MSP prices 2024-25"]
       }

@@ -386,7 +386,7 @@ export const SmartIrrigationCalculator = () => {
 
                 <Card>
                   <CardContent className="p-4 text-center">
-                    <div className="h-6 w-6 mx-auto mb-2 text-green-500">🌪️</div>
+                    <div className="h-6 w-6 mx-auto mb-2 text-green-500"></div>
                     <p className="text-sm text-muted-foreground">Wind Speed</p>
                     <p className="text-xl font-bold">{weather.windSpeed} km/h</p>
                   </CardContent>
