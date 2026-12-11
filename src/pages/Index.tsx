@@ -228,7 +228,15 @@ const Index = () => {
           <div className="max-w-4xl mx-auto text-center space-y-3 md:space-y-4">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
               <Badge className="mb-1 md:mb-1 bg-muted text-muted-foreground border-border text-sm px-4 py-1.5" variant="outline">
-                {t('landing.proudly_indian_badge')}
+                <span className="inline-flex items-center gap-2">
+                  <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true" className="shrink-0 rounded-[2px] ring-1 ring-black/10">
+                    <rect width="16" height="3.67" y="0" fill="#FF9933" />
+                    <rect width="16" height="3.67" y="3.67" fill="#FFFFFF" />
+                    <rect width="16" height="3.67" y="7.33" fill="#138808" />
+                    <circle cx="8" cy="5.5" r="1.2" fill="none" stroke="#000080" strokeWidth="0.5" />
+                  </svg>
+                  {t('landing.proudly_indian_badge')}
+                </span>
               </Badge>
             </motion.div>
 
