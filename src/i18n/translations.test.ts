@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { translationCoverage, translations } from './translations';
+import { COMPLETE_LANGUAGES, translationCoverage, translations } from './translations';
 import { languageOptions } from './languages';
 
 describe('translationCoverage', () => {
@@ -24,7 +24,19 @@ describe('translationCoverage', () => {
     const others = Object.entries(translationCoverage).filter(([code]) => code !== 'en');
     const best = others.sort((a, b) => b[1] - a[1])[0];
     expect(best[0]).toBe('hi');
-    expect(best[1]).toBeLessThan(100);
+  });
+
+  it('only calls a language complete when the picker offers it as complete', () => {
+    // The share is catalogue keys only, so 100 here would not mean the screens
+    // render no English: strings still hardcoded in a component never enter the
+    // catalogue. The picker is the one place that decides completeness, from a
+    // hand-set list, so the share must not contradict it.
+    const others = Object.entries(translationCoverage).filter(([code]) => code !== 'en');
+    for (const [code, share] of others) {
+      if (share === 100) {
+        expect(COMPLETE_LANGUAGES, code).toContain(code);
+      }
+    }
   });
 
   it('keeps every language usable even where the share is low', () => {
