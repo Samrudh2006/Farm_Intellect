@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { AshokaChakra } from "@/components/ui/ashoka-chakra";
 import { User, Mail, Phone, MapPin, Save, CheckCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -57,7 +56,6 @@ const Profile = () => {
       <main className="md:ml-64 p-6">
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="text-center mb-8">
-            <AshokaChakra size={48} className="mx-auto mb-4" />
             <h1 className="text-3xl font-bold text-gradient-tricolor">
               {t("auth.fullname")}
             </h1>

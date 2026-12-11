@@ -13,6 +13,7 @@ import { hasSupabaseEnv, supabase } from "@/integrations/supabase/client";
 import { indianStates, getCitiesByState } from "@/data/indianLocations";
 import { languageOptions } from "@/i18n/languages";
 import { ArrowLeft, MessageSquare, PhoneCall, ShieldCheck, Sprout } from "lucide-react";
+import { AshokaChakra } from "@/components/ui/ashoka-chakra";
 
 const COMMON_CROPS = [
   "Wheat", "Rice", "Maize", "Soybean", "Cotton", "Sugarcane",
@@ -108,11 +109,17 @@ const SmsRegister = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 px-4 py-8 sm:py-12">
+    <div className="min-h-screen bg-background">
+      <div className="tricolor-bar" />
+      <div className="bg-gradient-to-b from-background to-muted/30 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-2xl">
         <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back to home
         </Link>
+
+        <div className="mb-5 flex items-center justify-center">
+          <AshokaChakra size={36} animate={false} />
+        </div>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <Card className="border-primary/20 shadow-lg">
@@ -256,6 +263,7 @@ const SmsRegister = () => {
             ))}
           </div>
         </motion.div>
+      </div>
       </div>
     </div>
   );

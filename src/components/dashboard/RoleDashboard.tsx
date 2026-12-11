@@ -10,7 +10,6 @@ import {
   Star, MessageSquare, Eye, Edit3, Settings, AlertTriangle,
   Activity, Building, Award, BarChart3, Plus, Brain, Target, Zap
 } from "lucide-react";
-import { AshokaChakra } from "@/components/ui/ashoka-chakra";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -126,7 +125,6 @@ export const RoleDashboard = ({ userRole }: RoleDashboardProps) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <AshokaChakra size={28} animate={false} />
           <h1 className="text-3xl font-bold text-gradient-tricolor">
             {userRole.charAt(0).toUpperCase() + userRole.slice(1)} Dashboard
           </h1>

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import appLogo from "@/assets/krishi-app-logo.png";
+import { AshokaChakra } from "@/components/ui/ashoka-chakra";
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -55,9 +56,10 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <div className="flex items-center gap-3">
-              <img src={appLogo} alt="Farm Intellect" className="h-9 w-9 object-contain" />
-              <h1 className="text-xl font-bold text-foreground">{t('header.app_title')}</h1>
+            <div className="flex md:hidden min-w-0 items-center gap-2 sm:gap-3">
+              <img src={appLogo} alt="Farm Intellect" className="hidden h-9 w-9 shrink-0 object-contain sm:block" />
+              <AshokaChakra size={22} animate={false} className="shrink-0" />
+              <h1 className="text-lg font-bold leading-tight text-chakra sm:text-xl">{t('header.app_title')}</h1>
             </div>
           </div>
 

@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Bell, Brain, Cloud, Languages, LocateFixed, MapPinned, ShieldAlert, Stethoscope, Waves } from "lucide-react";
-import { AshokaChakra } from "@/components/ui/ashoka-chakra";
 import { WeatherMarketAPI } from "@/components/features/WeatherMarketAPI";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
@@ -61,9 +60,6 @@ const FarmFeatures = () => {
       <main className="md:ml-64 p-6">
         <div className="space-y-6">
           <div className="text-center mb-8">
-            <div className="flex justify-center mb-3">
-              <AshokaChakra size={40} />
-            </div>
             <h1 className="text-4xl font-bold text-gradient-tricolor">Smart Farm Features 🌾</h1>
             <p className="text-muted-foreground text-lg mt-2">Remaining roadmap capabilities are now grouped into one farmer-ready launchpad.</p>
           </div>
