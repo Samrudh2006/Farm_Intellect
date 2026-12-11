@@ -180,6 +180,7 @@ const Index = () => {
           </div>
         </div>
       </motion.header>
+      <main id="main-content">
 
       {/* Hero Section with Background Image */}
       <section className="relative py-20 lg:py-32 overflow-hidden min-h-[85vh] flex items-center">
@@ -479,6 +480,7 @@ const Index = () => {
       {/* Tricolour rule above the footer */}
       <div className="tricolor-bar w-full" aria-hidden="true" />
 
+      </main>
       <footer className="bg-card border-t border-border py-16 lg:py-28">
         <div className="container mx-auto px-4 text-center">
           <motion.div
