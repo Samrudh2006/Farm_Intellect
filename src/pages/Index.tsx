@@ -280,6 +280,10 @@ const Index = () => {
               </Button>
             </motion.div>
 
+          </div>
+        </div>
+        </div>
+        <div className="container mx-auto px-4 pb-2">
             {/* What the app actually holds, counted from its own datasets */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -294,8 +298,6 @@ const Index = () => {
                 </span>
               ))}
             </motion.div>
-          </div>
-        </div>
         </div>
       </section>
 
