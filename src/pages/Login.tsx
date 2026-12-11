@@ -275,10 +275,9 @@ const Login = () => {
         
         const message = error.message || "";
         const isCredentialFailure = /invalid login credentials/i.test(message);
-        const remaining = 5 - newAttempts;
         const description = isCredentialFailure
-          ? `Email or passkey is incorrect. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining.`
-          : message || "Sign-in failed. Please try again.";
+          ? "Email or passkey is incorrect."
+          : "Sign-in failed. Please try again.";
         setFormError(description);
         toast({
           title: "Login Failed",
