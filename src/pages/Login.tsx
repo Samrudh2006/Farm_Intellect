@@ -220,7 +220,7 @@ const Login = () => {
         setIsLogin(true);
       } else {
         console.log("[v0] Signup successful, waiting for profile load...");
-        toast({ title: "🎉 Account Created!", description: "You are now logged in" });
+        toast({ title: "Account Created!", description: "You are now logged in" });
         // Optionally register biometric right after signup
         if (bioRegisterOnSignup.length > 0 && bioSupported) {
           for (const kind of bioRegisterOnSignup) {
@@ -306,7 +306,7 @@ const Login = () => {
       if (error) {
         toast({ title: "Login Failed", description: "Stored credentials no longer valid. Please re-register.", variant: "destructive" });
       } else {
-        toast({ title: kind === "face" ? "Face verified ✓" : "Fingerprint verified ✓", description: t("auth.welcome_back") });
+        toast({ title: kind === "face" ? "Face verified" : "Fingerprint verified", description: t("auth.welcome_back") });
       }
     } catch (err: any) {
       toast({ title: "Biometric login failed", description: err.message, variant: "destructive" });
@@ -337,7 +337,7 @@ const Login = () => {
       if (kind === "fingerprint") setBioFingerprintRegistered(true);
       else setBioFaceRegistered(true);
       toast({
-        title: kind === "face" ? "Face ID registered ✓" : "Fingerprint registered ✓",
+        title: kind === "face" ? "Face ID registered" : "Fingerprint registered",
         description: "Next time, just tap the icon to sign in.",
       });
     } catch (err: any) {
@@ -533,7 +533,7 @@ const Login = () => {
         return;
       }
 
-      toast({ title: "✅ Passkey Reset!", description: "You can now login with your new passkey" });
+      toast({ title: "Passkey Reset!", description: "You can now login with your new passkey" });
       setForgotPasskeyMode(false);
       setForgotStep("phone");
       setNewPasskey("");

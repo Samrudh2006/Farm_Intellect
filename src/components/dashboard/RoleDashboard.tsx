@@ -60,31 +60,31 @@ export const RoleDashboard = ({ userRole }: RoleDashboardProps) => {
     switch (userRole) {
       case "merchant":
         return [
-          { icon: Users, label: "🤝 View Partner Farmers", color: "primary", description: "Connect with your farmer network", route: "/merchant/farmers" },
-          { icon: TrendingUp, label: "📈 Market Prices", color: "secondary", description: "Stay ahead with market insights", route: "/merchant/market-prices" },
-          { icon: Eye, label: "✅ Documents", color: "outline", description: "Review farmer documents", route: "/merchant/documents" },
-          { icon: MessageSquare, label: "💬 Contact Farmers", color: "outline", description: "Build partnerships", route: "/merchant/farmers" }
+          { icon: Users, label: "View Partner Farmers", color: "primary", description: "Connect with your farmer network", route: "/merchant/farmers" },
+          { icon: TrendingUp, label: "Market Prices", color: "secondary", description: "Stay ahead with market insights", route: "/merchant/market-prices" },
+          { icon: Eye, label: "Documents", color: "outline", description: "Review farmer documents", route: "/merchant/documents" },
+          { icon: MessageSquare, label: "Contact Farmers", color: "outline", description: "Build partnerships", route: "/merchant/farmers" }
         ];
       case "expert":
         return [
-          { icon: Activity, label: "🔬 AI Crop Scanner", color: "primary", description: "Diagnose crop diseases", route: "/expert/ai-crop-scanner" },
-          { icon: Brain, label: "🧠 AI Advisory", color: "secondary", description: "Expert recommendations", route: "/expert/ai-advisory" },
-          { icon: MessageSquare, label: "🤖 AI Assistant", color: "outline", description: "Answer farmer questions", route: "/expert/chat" },
-          { icon: BarChart3, label: "📊 Analytics", color: "outline", description: "Track AI performance", route: "/expert/dashboard" }
+          { icon: Activity, label: "AI Crop Scanner", color: "primary", description: "Diagnose crop diseases", route: "/expert/ai-crop-scanner" },
+          { icon: Brain, label: "AI Advisory", color: "secondary", description: "Expert recommendations", route: "/expert/ai-advisory" },
+          { icon: MessageSquare, label: "AI Assistant", color: "outline", description: "Answer farmer questions", route: "/expert/chat" },
+          { icon: BarChart3, label: "Analytics", color: "outline", description: "Track AI performance", route: "/expert/dashboard" }
         ];
       case "admin":
         return [
-          { icon: Users, label: "👥 Manage Users", color: "primary", description: "Oversee platform community", route: "/admin/users" },
-          { icon: Settings, label: "⚙️ Configuration", color: "secondary", description: "Platform settings", route: "/admin/settings" },
-          { icon: Award, label: "✅ Verifications", color: "outline", description: "Review approvals", route: "/admin/users" },
-          { icon: BarChart3, label: "📊 Reports", color: "outline", description: "Generate analytics", route: "/admin/analytics" }
+          { icon: Users, label: "Manage Users", color: "primary", description: "Oversee platform community", route: "/admin/users" },
+          { icon: Settings, label: "Configuration", color: "secondary", description: "Platform settings", route: "/admin/settings" },
+          { icon: Award, label: "Verifications", color: "outline", description: "Review approvals", route: "/admin/users" },
+          { icon: BarChart3, label: "Reports", color: "outline", description: "Generate analytics", route: "/admin/analytics" }
         ];
       default:
         return [
-          { icon: Calendar, label: "🧭 Crop Planner", color: "primary", description: "Build season-wise crop plans", route: "/farmer/calendar" },
-          { icon: Activity, label: "🛰️ Field History", color: "secondary", description: "Track field events", route: "/farmer/field-map" },
-          { icon: Award, label: "🏛️ Scheme Wizard", color: "outline", description: "Match subsidies & credit", route: "/farmer/schemes" },
-          { icon: MessageSquare, label: "🎓 Ask an Expert", color: "outline", description: "Get professional guidance", route: "/farmer/chat" }
+          { icon: Calendar, label: "Crop Planner", color: "primary", description: "Build season-wise crop plans", route: "/farmer/calendar" },
+          { icon: Activity, label: "Field History", color: "secondary", description: "Track field events", route: "/farmer/field-map" },
+          { icon: Award, label: "Scheme Wizard", color: "outline", description: "Match subsidies & credit", route: "/farmer/schemes" },
+          { icon: MessageSquare, label: "Ask an Expert", color: "outline", description: "Get professional guidance", route: "/farmer/chat" }
         ];
     }
   };
