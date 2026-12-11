@@ -67,7 +67,7 @@ export const AdvancedFeaturesShowcase = () => {
     {
       id: "rotation-optimizer",
       title: "Crop Rotation Optimizer",
-      description: "AI-powered crop planning for maximum yield and soil health",
+      description: "A rotation plan built from crop family and season, with no yield promises",
       component: <CropRotationOptimizer />,
       badge: "OPTIMIZER",
       icon: <TrendingUp className="h-5 w-5" />
