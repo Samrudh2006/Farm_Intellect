@@ -54,6 +54,13 @@ const basePath = (() => {
 export default defineConfig(({ mode }) => ({
   base: basePath,
   define: {
+    // Cache-busting id for the service worker: a new build registers a new
+    // worker URL, which installs a new cache set and deletes the old ones.
+    __BUILD_ID__: JSON.stringify(
+      process.env.VITE_BUILD_ID ||
+        (process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 8) : '') ||
+        String(Date.now()),
+    ),
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(SUPABASE_URL),
     'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(SUPABASE_ANON_KEY),
   },
