@@ -63,6 +63,12 @@ const SmsRegister = () => {
       }
       setErrors(next);
       toast({ title: "Please check the form", description: parsed.error.issues[0].message, variant: "destructive" });
+      // Six alerts fire at once here, and focus used to stay on the button, so
+      // the user was told something is wrong but not where. Put them on the
+      // first field that needs fixing.
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
       return;
     }
     setErrors({});
