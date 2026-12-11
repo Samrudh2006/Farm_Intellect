@@ -28,9 +28,8 @@ interface CropPrice {
   crop: string;
   market: string;
   avgPrice: number;
-  minPrice: number;
-  maxPrice: number;
   unit: string;
+  retailRange?: string;
 }
 
 const Merchants = () => {
@@ -96,8 +95,6 @@ const Merchants = () => {
             crop: p.crop,
             market: p.state,
             avgPrice: p.retailPricePerKg,
-            minPrice: null,
-            maxPrice: null,
             unit: p.unit,
             retailRange: p.retailRange,
           }))
@@ -117,15 +114,15 @@ const Merchants = () => {
     merchant.location.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const highestPrice = prices.length > 0 ? prices.reduce((a, b) => (b.avgPrice > a.avgPrice ? b : a)) : null;
-  const widestSpread = prices.length > 0 ? prices.reduce((a, b) => (b.maxPrice - b.minPrice > a.maxPrice - a.minPrice ? b : a)) : null;
+  const pricedCrops = prices.filter((price) => typeof price.avgPrice === "number" && price.avgPrice > 0);
+  const highestPrice = pricedCrops.length > 0 ? pricedCrops.reduce((a, b) => (b.avgPrice > a.avgPrice ? b : a)) : null;
+  const lowestPrice = pricedCrops.length > 0 ? pricedCrops.reduce((a, b) => (b.avgPrice < a.avgPrice ? b : a)) : null;
 
   return (
     <div className="min-h-screen bg-background">
       <Header 
         user={user}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-        notificationCount={3}
       />
       
       <Sidebar 
@@ -247,7 +244,9 @@ const Merchants = () => {
                       </CardHeader>
                       <CardContent>
                         <p className="text-sm text-muted-foreground">
-                          Range today: ₹{price.minPrice} to ₹{price.maxPrice}
+                          {price.retailRange
+                            ? `Published retail range: ${price.retailRange}`
+                            : "No retail range was published for this crop today."}
                         </p>
                       </CardContent>
                     </Card>
@@ -266,13 +265,17 @@ const Merchants = () => {
                   <CardDescription>Worked out from the live market prices shown in the Market Prices tab.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
-                  {highestPrice && widestSpread ? (
+                  {highestPrice && lowestPrice ? (
                     <>
                       <p>
-                        Highest modal price: <strong>{highestPrice.crop}</strong> at ₹{highestPrice.avgPrice} {highestPrice.unit} in {highestPrice.market}.
+                        Highest retail price: <strong>{highestPrice.crop}</strong> at ₹{highestPrice.avgPrice} {highestPrice.unit} in {highestPrice.market}.
                       </p>
                       <p>
-                        Widest price range: <strong>{widestSpread.crop}</strong>, from ₹{widestSpread.minPrice} to ₹{widestSpread.maxPrice}. Compare markets before you sell.
+                        Lowest retail price: <strong>{lowestPrice.crop}</strong> at ₹{lowestPrice.avgPrice} {lowestPrice.unit} in {lowestPrice.market}.
+                      </p>
+                      <p className="text-muted-foreground">
+                        Worked out from {pricedCrops.length} priced {pricedCrops.length === 1 ? "crop" : "crops"} in the
+                        Market Prices tab. Compare markets before you sell.
                       </p>
                     </>
                   ) : (
