@@ -57,7 +57,6 @@ const Index = () => {
 
   const features = [
     { 
-      icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
       icon: Sprout,
@@ -68,7 +67,6 @@ const Index = () => {
       benefits: [t('landing.feature.ai.benefit_1'), t('landing.feature.ai.benefit_2'), t('landing.feature.ai.benefit_3'), t('landing.feature.ai.benefit_4')]
     },
     { 
-      icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
       icon: CloudSun,
@@ -79,7 +77,6 @@ const Index = () => {
       benefits: [t('landing.feature.weather.benefit_1'), t('landing.feature.weather.benefit_2'), t('landing.feature.weather.benefit_3'), t('landing.feature.weather.benefit_4')]
     },
     { 
-      icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
       icon: TrendingUp,
@@ -90,7 +87,6 @@ const Index = () => {
       benefits: [t('landing.feature.yield.benefit_1'), t('landing.feature.yield.benefit_2'), t('landing.feature.yield.benefit_3'), t('landing.feature.yield.benefit_4')]
     },
     { 
-      icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
       icon: Bug,
@@ -101,7 +97,6 @@ const Index = () => {
       benefits: [t('landing.feature.pest.benefit_1'), t('landing.feature.pest.benefit_2'), t('landing.feature.pest.benefit_3'), t('landing.feature.pest.benefit_4')]
     },
     { 
-      icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
       icon: Droplets,
@@ -112,7 +107,6 @@ const Index = () => {
       benefits: [t('landing.feature.irrigation.benefit_1'), t('landing.feature.irrigation.benefit_2'), t('landing.feature.irrigation.benefit_3'), t('landing.feature.irrigation.benefit_4')]
     },
     { 
-      icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
       icon: LineChart,
@@ -123,7 +117,6 @@ const Index = () => {
       benefits: [t('landing.feature.market.benefit_1'), t('landing.feature.market.benefit_2'), t('landing.feature.market.benefit_3'), t('landing.feature.market.benefit_4')]
     },
     { 
-      icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
       icon: Leaf,
@@ -134,7 +127,6 @@ const Index = () => {
       benefits: [t('landing.feature.organic.benefit_1'), t('landing.feature.organic.benefit_2'), t('landing.feature.organic.benefit_3'), t('landing.feature.organic.benefit_4')]
     },
     { 
-      icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
       icon: ScanLine,
