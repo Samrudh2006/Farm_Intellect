@@ -357,7 +357,7 @@ const Index = () => {
                   <CardContent className="space-y-4 pt-6 flex flex-col items-center h-full">
                     <feature.icon className="h-10 w-10 text-chakra" strokeWidth={1.5} aria-hidden="true" />
                     <h3 className="text-lg font-semibold leading-snug min-h-[3.5rem] flex items-center justify-center">{feature.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed flex-1">{feature.description}</p>
+                    <p className="text-sm text-muted-foreground flex-1">{feature.description}</p>
                     <Button 
                       variant="outline" 
                       size="sm"
