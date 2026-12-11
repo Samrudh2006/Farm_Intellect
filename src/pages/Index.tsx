@@ -12,7 +12,7 @@ import { LanguageSelector } from "@/components/ui/language-selector";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Wheat, CloudSun, Shield, Sprout, TrendingUp, Bug, Droplets, LineChart, ScanLine,
-  ArrowRight, CheckCircle, Sparkles, Zap, BarChart3, Leaf, Play, X
+  ArrowRight, CheckCircle, Sparkles, Zap, BarChart3, Leaf, Play, X, Smartphone
 } from "lucide-react";
 import { getLandingStats, type LandingStatId } from "@/lib/landingStats";
 
@@ -305,9 +305,12 @@ const Index = () => {
       {/* SMS-for-feature-phones banner */}
       <section className="py-14 lg:py-16 bg-muted/40 border-y border-border">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left md:justify-between">
+          <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left md:justify-between md:items-start">
             <div className="max-w-2xl">
-              <Badge className="mb-2 text-sm">{t('landing.sms_banner.badge')}</Badge>
+              <Badge className="mb-2 text-sm">
+                <Smartphone className="inline h-3.5 w-3.5 mr-1.5 -mt-0.5" aria-hidden="true" />
+                {t('landing.sms_banner.badge')}
+              </Badge>
               <h2 className="text-3xl lg:text-4xl font-bold text-foreground">{t('landing.sms_banner.title')}</h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t('landing.sms_banner.description')}
@@ -361,7 +364,8 @@ const Index = () => {
                       onClick={() => setSelectedFeature(index)}
                       className="mt-2 w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
                     >
-                      {t('landing.know_more')} →
+                      {t('landing.know_more')}
+                      <ArrowRight className="inline h-4 w-4 ml-1 -mt-0.5" aria-hidden="true" />
                     </Button>
                   </CardContent>
                 </Card>
