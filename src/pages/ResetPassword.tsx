@@ -62,6 +62,7 @@ const ResetPassword = () => {
   if (!isRecovery && !success) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <h1 className="sr-only">Reset password</h1>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <AshokaChakra size={40} />
@@ -79,6 +80,7 @@ const ResetPassword = () => {
   if (success) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <h1 className="sr-only">Reset password</h1>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
@@ -92,10 +94,11 @@ const ResetPassword = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <h1 className="sr-only">Reset password</h1>
       <div className="w-full max-w-md space-y-4">
         <div className="text-center">
           <AshokaChakra size={40} />
-          <h1 className="text-2xl font-bold mt-3 text-gradient-tricolor">Farm Intellect</h1>
+          <p className="text-2xl font-bold mt-3 text-gradient-tricolor">Farm Intellect</p>
         </div>
         <Card>
           <CardHeader className="text-center">

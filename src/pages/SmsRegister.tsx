@@ -110,6 +110,7 @@ const SmsRegister = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <h1 className="sr-only">SMS registration</h1>
       <div className="tricolor-bar" />
       <div className="bg-gradient-to-b from-background to-muted/30 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-2xl">
