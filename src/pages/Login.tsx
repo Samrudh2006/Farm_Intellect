@@ -1265,7 +1265,7 @@ const Login = () => {
                       )}
                       <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-green-600" : "text-chakra"}`} />
                       <span className="text-xs font-medium">
-                        {bioFingerprintRegistered ? "Fingerprint ✓" : "Register Fingerprint"}
+                        {bioFingerprintRegistered ? "Fingerprint registered" : "Register Fingerprint"}
                       </span>
                     </Button>
                     <Button
@@ -1288,7 +1288,7 @@ const Login = () => {
                       )}
                       <ScanFace className={`h-6 w-6 ${bioFaceRegistered ? "text-green-600" : "text-muted-foreground"}`} />
                       <span className="text-xs font-medium">
-                        {bioFaceRegistered ? "Face ID ✓" : "Register Face ID"}
+                        {bioFaceRegistered ? "Face ID registered" : "Register Face ID"}
                       </span>
                     </Button>
                   </div>
