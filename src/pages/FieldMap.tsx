@@ -171,14 +171,14 @@ const FieldMap = () => {
 
                     return (
                       <div className="w-full h-full min-h-[480px] relative z-10">
-                        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+                        <link rel="stylesheet" href={`${import.meta.env.BASE_URL}vendor/leaflet/leaflet.css`} />
                         <iframe
                           srcDoc={`
                             <!DOCTYPE html>
                             <html>
                             <head>
-                              <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-                              <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                              <link rel="stylesheet" href="${import.meta.env.BASE_URL}vendor/leaflet/leaflet.css" />
+                              <script src="${import.meta.env.BASE_URL}vendor/leaflet/leaflet.js"></script>
                               <style>
                                 html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
                               </style>
