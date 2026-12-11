@@ -43,27 +43,33 @@
     "winston": "^3.11.0"
   },
   "overrides": {
-    "@fastify/busboy": "3.2.1",
+    "@fastify/busboy": "3.2.2",
     "@grpc/grpc-js": "1.14.5",
     "axios": "1.20.0",
     "body-parser": "1.20.9",
     "cross-spawn": "7.1.1",
     "engine.io": "6.6.13",
     "follow-redirects": "1.16.2",
-    "postcss": "8.5.18",
+    "postcss": "8.5.23",
     "proxy-addr": "2.0.8",
     "socket.io-parser": "4.2.7",
     "source-map-js": "1.2.2",
     "websocket-driver": "0.8.3",
     "ws": "8.23.0",
-    "brace-expansion": "2.1.6",
+    "brace-expansion": "2.1.7",
     "vite": "8.1.6",
-    "nanoid": "3.3.18"
+    "nanoid": "3.3.18",
+    "@vitest/mocker": "4.1.12",
+    "fast-xml-parser": "5.12.1",
+    "glob": "14.0.6",
+    "minimatch": "11.0.8",
+    "protobufjs": "7.6.6",
+    "qs": "6.16.1"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
     "nodemon": "^3.0.2",
     "supertest": "^7.2.2",
-    "vitest": "^4.0.18"
+    "vitest": "^4.1.11"
   }
 }
