@@ -29,12 +29,12 @@ const LANGS = [
 ];
 
 const VOICES = [
-  { id: "alloy",   label: "Alloy — warm neutral" },
-  { id: "nova",    label: "Nova — bright, female" },
-  { id: "shimmer", label: "Shimmer — soft, female" },
-  { id: "onyx",    label: "Onyx — deep, male" },
-  { id: "echo",    label: "Echo — clear, male" },
-  { id: "sage",    label: "Sage — unhurried" },
+  { id: "alloy",   label: "Alloy: warm neutral" },
+  { id: "nova",    label: "Nova: bright, female" },
+  { id: "shimmer", label: "Shimmer: soft, female" },
+  { id: "onyx",    label: "Onyx: deep, male" },
+  { id: "echo",    label: "Echo: clear, male" },
+  { id: "sage",    label: "Sage: unhurried" },
 ];
 
 const STYLES = [
@@ -157,7 +157,7 @@ const VoiceConsole = () => {
         <div>
           <h1 className="text-3xl font-bold">Voice Agent Test Console</h1>
           <p className="text-muted-foreground mt-1">
-            QA the human voice agent — live transcript, streaming status, interruption, history.
+            QA the human voice agent. Live transcript, streaming status, interruption, history.
           </p>
         </div>
 
@@ -167,7 +167,7 @@ const VoiceConsole = () => {
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Session</CardTitle>
                 <CardDescription>
-                  {profileName ? `Signed in as ${profileName}` : "Not signed in — sign in to personalize."}
+                  {profileName ? `Signed in as ${profileName}` : "Not signed in. Sign in to personalize."}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -254,11 +254,11 @@ const VoiceConsole = () => {
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="p-3 rounded-lg bg-muted/40 border min-h-[80px]">
                     <p className="text-xs font-medium text-muted-foreground mb-1">You (live transcript)</p>
-                    <p className="text-sm whitespace-pre-wrap">{agent.transcript || <span className="text-muted-foreground/60">—</span>}</p>
+                    <p className="text-sm whitespace-pre-wrap">{agent.transcript || <span className="text-muted-foreground/60">, </span>}</p>
                   </div>
                   <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 min-h-[80px]">
                     <p className="text-xs font-medium text-chakra mb-1">Assistant (streaming)</p>
-                    <p className="text-sm whitespace-pre-wrap">{agent.reply || <span className="text-muted-foreground/60">—</span>}</p>
+                    <p className="text-sm whitespace-pre-wrap">{agent.reply || <span className="text-muted-foreground/60">, </span>}</p>
                   </div>
                 </div>
 

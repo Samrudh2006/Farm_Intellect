@@ -60,7 +60,7 @@ export async function streamChat({
         console.warn("Failed to parse stream line", parseError);
       }
 
-      if (resp.status === 429) errMsg = "Too many requests — please wait a moment.";
+      if (resp.status === 429) errMsg = "Too many requests. Please wait a moment.";
       if (resp.status === 402) errMsg = "AI credits exhausted. Please add credits.";
 
       onError?.(errMsg);

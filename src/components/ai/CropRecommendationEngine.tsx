@@ -170,7 +170,7 @@ const CropRecommendationEngine = () => {
         setRecommendations(mapped);
         toast({
           title: "Fallback Recommendation",
-          description: "Backend unavailable — showing local dataset matches.",
+          description: "Backend unavailable. Showing local dataset matches.",
           variant: "default",
         });
       } else {
@@ -316,7 +316,7 @@ const CropRecommendationEngine = () => {
           ] as { displayLabel: string; value: number; unit: string; paramId: string; max: number }[]).map(
             ({ displayLabel, value, unit, paramId, max }) => {
               const status = getSoilParameterStatus(paramId, value);
-              const category = status?.range?.category ?? "—";
+              const category = status?.range?.category ?? "n/a";
               const isDeficient = status?.isDeficient ?? false;
               const isHigh = category === "High" || category === "Very High";
               return (
@@ -471,7 +471,7 @@ const CropRecommendationEngine = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-green-700">
                 <Leaf className="h-5 w-5" />
-                ICAR Fertilizer Schedule — {f.cropName}
+                ICAR Fertilizer Schedule: {f.cropName}
               </CardTitle>
               <CardDescription>
                 {f.soilType} soil · {f.season} season · Source: ICAR Crop-Wise Recommendation (2012)
@@ -503,14 +503,14 @@ const CropRecommendationEngine = () => {
                   <h4 className="font-medium text-sm mb-2">Micronutrient Corrections</h4>
                   <div className="flex flex-wrap gap-2">
                     {f.Micronutrients.map((m, i) => (
-                      <Badge key={i} variant="outline" className="text-xs">{m.name} — {m.dose}</Badge>
+                      <Badge key={i} variant="outline" className="text-xs">{m.name}, {m.dose}</Badge>
                     ))}
                   </div>
                 </div>
               )}
               <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
                 <span className="text-sm font-medium text-green-800">Organic Manure: </span>
-                <span className="text-sm text-green-700">{f.organicManure.type} @ {f.organicManure.dose} — {f.organicManure.timing}</span>
+                <span className="text-sm text-green-700">{f.organicManure.type} @ {f.organicManure.dose}, {f.organicManure.timing}</span>
               </div>
               <p className="text-xs text-muted-foreground border-t pt-2">{f.notes}</p>
             </CardContent>

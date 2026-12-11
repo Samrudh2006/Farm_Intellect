@@ -402,7 +402,7 @@ const en: Record<string, string> = {
  'page.no_smartphone__no_problem': "No smartphone? No problem.",
  'page.start_on_free_alerts_and_move_to_paid_pl': "Start on free alerts and move to paid plans later. Get weather warnings, mandi prices, pest alerts and government scheme updates as",
  'page.simple_sms_in_your_language': "simple SMS in your language",
- 'page.works_on_any__500_keypad_phone': "— works on any ₹500 keypad phone.",
+ 'page.works_on_any__500_keypad_phone': ". Works on any ₹500 keypad phone.",
  'page.farmer_name': "Farmer name",
  'page.mobile__10_digits': "Mobile (10 digits)",
  'page.select_state': "Select state",
@@ -518,7 +518,7 @@ const en: Record<string, string> = {
  "fieldmap.ndviReference": "NDVI Classification Reference",
  "fieldmap.ndviProfile": "Crop NDVI Stage Profile",
  "fieldmap.detailsSuffix": "{{name}} Details",
- "fieldmap.ndviReferenceDesc": "Normalized Difference Vegetation Index — ISRO/Bhuvan · Sentinel-2 · MODIS standards",
+ "fieldmap.ndviReferenceDesc": "Normalized Difference Vegetation Index: ISRO/Bhuvan · Sentinel-2 · MODIS standards",
 };
 
 // Helper: create full translation by merging with English fallback
@@ -930,7 +930,7 @@ const hi: Record<string, string> = full('hi', {
  'page.no_smartphone__no_problem': "स्मार्टफ़ोन नहीं है? कोई बात नहीं।",
  'page.start_on_free_alerts_and_move_to_paid_pl': "मुफ़्त अलर्ट से शुरू करें, आगे चलकर सशुल्क योजना पर जाएँ। मौसम चेतावनी, मंडी भाव, कीट अलर्ट और सरकारी योजनाओं की जानकारी पाएँ:",
  'page.simple_sms_in_your_language': "अपनी भाषा में सादा SMS",
- 'page.works_on_any__500_keypad_phone': "— ₹500 के कीपैड फ़ोन पर भी चलता है।",
+ 'page.works_on_any__500_keypad_phone': ",  ₹500 के कीपैड फ़ोन पर भी चलता है।",
  'page.farmer_name': "किसान का नाम",
  'page.mobile__10_digits': "मोबाइल (10 अंक)",
  'page.select_state': "राज्य चुनें",
@@ -1045,7 +1045,7 @@ const hi: Record<string, string> = full('hi', {
  "fieldmap.ndviReference": "NDVI वर्गीकरण संदर्भ",
  "fieldmap.ndviProfile": "फसल NDVI चरण प्रोफ़ाइल",
  "fieldmap.detailsSuffix": "{{name}} विवरण",
- "fieldmap.ndviReferenceDesc": "सामान्यीकृत वनस्पति अंतर सूचकांक — ISRO/Bhuvan · Sentinel-2 · MODIS मानक",
+ "fieldmap.ndviReferenceDesc": "सामान्यीकृत वनस्पति अंतर सूचकांक. ISRO/Bhuvan · Sentinel-2 · MODIS मानक",
 });
 
 const bn: Record<string, string> = full('bn', {
@@ -1441,7 +1441,7 @@ const bn: Record<string, string> = full('bn', {
  'page.no_smartphone__no_problem': "স্মার্টফোন নেই? সমস্যা নেই।",
  'page.start_on_free_alerts_and_move_to_paid_pl': "বিনামূল্যের সতর্কতা দিয়ে শুরু করুন, পরে টাকা দেওয়ার পরিকল্পনায় যান। আবহাওয়ার সতর্কতা, বাজারের দাম, পোকার সতর্কতা ও সরকারি প্রকল্পের খবর পান:",
  'page.simple_sms_in_your_language': "আপনার ভাষায় সাধারণ SMS",
- 'page.works_on_any__500_keypad_phone': "— ₹৫০০-র কীপ্যাড ফোনেও চলে।",
+ 'page.works_on_any__500_keypad_phone': ",  ₹৫০০-র কীপ্যাড ফোনেও চলে।",
  'page.farmer_name': "কৃষকের নাম",
  'page.mobile__10_digits': "মোবাইল (১০ সংখ্যা)",
  'page.select_state': "রাজ্য বেছে নিন",
@@ -1890,7 +1890,7 @@ const te: Record<string, string> = full('te', {
  'page.no_smartphone__no_problem': "స్మార్ట్‌ఫోన్ లేదా? సమస్య లేదు.",
  'page.start_on_free_alerts_and_move_to_paid_pl': "ఉచిత హెచ్చరికలతో మొదలుపెట్టి, తర్వాత చెల్లింపు ప్రణాళికలకు మారండి. వాతావరణ హెచ్చరికలు, మార్కెట్ ధరలు, పురుగు హెచ్చరికలు మరియు ప్రభుత్వ పథకాల సమాచారం పొందండి:",
  'page.simple_sms_in_your_language': "మీ భాషలో సాదా SMS",
- 'page.works_on_any__500_keypad_phone': "— ₹500 కీప్యాడ్ ఫోన్‌లో కూడా పనిచేస్తుంది.",
+ 'page.works_on_any__500_keypad_phone': ",  ₹500 కీప్యాడ్ ఫోన్‌లో కూడా పనిచేస్తుంది.",
  'page.farmer_name': "రైతు పేరు",
  'page.mobile__10_digits': "మొబైల్ (10 అంకెలు)",
  'page.select_state': "రాష్ట్రం ఎంచుకోండి",
@@ -2005,7 +2005,7 @@ const te: Record<string, string> = full('te', {
  "fieldmap.ndviReference": "NDVI వర్గీకరణ సూచిక",
  "fieldmap.ndviProfile": "పంట NDVI దశ ప్రొఫైల్",
  "fieldmap.detailsSuffix": "{{name}} వివరాలు",
- "fieldmap.ndviReferenceDesc": "సాధారణీకృత వృక్షసంపద తేడా సూచిక — ISRO/Bhuvan · Sentinel-2 · MODIS ప్రమాణాలు",
+ "fieldmap.ndviReferenceDesc": "సాధారణీకృత వృక్షసంపద తేడా సూచిక. ISRO/Bhuvan · Sentinel-2 · MODIS ప్రమాణాలు",
 });
 
 const ta: Record<string, string> = full('ta', {

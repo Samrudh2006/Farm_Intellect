@@ -60,11 +60,11 @@ export const pestProfiles: PestProfile[] = [
     category: "insect",
     affectedCrops: ["Rice"],
     lifeStage: ["egg", "nymph", "adult"],
-    description: "One of the most destructive rice pests in Asia. Causes 'hopper burn' — circular dead patches. Macropterous (winged) adults migrate, brachypterous prefer to stay. Both suck phloem sap.",
+    description: "One of the most destructive rice pests in Asia. Causes 'hopper burn'. Circular dead patches. Macropterous (winged) adults migrate, brachypterous prefer to stay. Both suck phloem sap.",
     identification: {
       egg: "White elongated, inserted in leaf sheaths in rows",
       adult: "Macropterous: 3.5-4.5mm, brown with wings. Brachypterous: 2-3mm, dark brown, short wings. Both aggregate at base of plant.",
-      damage: "Hopper burn — circular yellowing patches from plant base, plants dry, hollow stems. Sooty mould on honeydew."
+      damage: "Hopper burn. Circular yellowing patches from plant base, plants dry, hollow stems. Sooty mould on honeydew."
     },
     lifecycle: [
       { stage: "Egg", duration: "6-8 days", location: "Inside leaf sheath tissue" },
@@ -165,7 +165,7 @@ export const pestProfiles: PestProfile[] = [
     category: "insect",
     affectedCrops: ["Rice"],
     lifeStage: ["egg", "nymph", "adult"],
-    description: "Important vector of Rice Tungro Virus (RTV) — most economically important virus disease of rice. Even low populations can transmit tungro.",
+    description: "Important vector of Rice Tungro Virus (RTV). Most economically important virus disease of rice. Even low populations can transmit tungro.",
     identification: {
       egg: "Inserted in pairs in leaf midrib, 6-10 eggs/mass",
       adult: "Bright green, 4-6mm, wedge-shaped, black spot on forewing",
@@ -216,9 +216,9 @@ export const pestProfiles: PestProfile[] = [
     category: "insect",
     affectedCrops: ["Wheat", "Barley", "Oats", "Maize (Rhopalosiphum maidis)"],
     lifeStage: ["nymph", "adult"],
-    description: "Three species attack wheat: Sitobion (grain aphid on ears), Rhopalosiphum padi (bird-cherry aphid on lower leaves), Schizaphis graminum (greenbug — most toxic). Cause direct damage + virus (BYDV) transmission.",
+    description: "Three species attack wheat: Sitobion (grain aphid on ears), Rhopalosiphum padi (bird-cherry aphid on lower leaves), Schizaphis graminum (greenbug. Most toxic). Cause direct damage + virus (BYDV) transmission.",
     identification: {
-      egg: "Black shiny eggs on woody hosts (overwintering) — not in India",
+      egg: "Black shiny eggs on woody hosts (overwintering). Not in India",
       adult: "S. avenae: Green/red-brown, 1.5-2.5mm. R. padi: olive-green with rust patch. S. graminum: small, pale green. Colonies on leaves, sheaths, ears.",
       damage: "Yellowing, leaf malformation, honeydew-sooty mould; ear damage reduces grain weight"
     },
@@ -228,7 +228,7 @@ export const pestProfiles: PestProfile[] = [
       { stage: "Alate (winged) adult", duration: "Migration events", location: "Dispersal" }
     ],
     totalLifecycleDays: { min: 28, max: 42 },
-    seasonalPeak: ["December-February (Rabi)","January peak — cool weather favours aphids"],
+    seasonalPeak: ["December-February (Rabi)","January peak. Cool weather favours aphids"],
     damageType: "Phloem feeding, honeydew deposition, BYDV virus vector",
     yieldLoss: "2-8% on average; up to 20% in heavy infestation years",
     ETL: "10 aphids per ear (S. avenae) or 50 per tiller; 5 per tiller if BYDV risk",
@@ -245,9 +245,9 @@ export const pestProfiles: PestProfile[] = [
         "Preserve natural enemies by avoiding broad-spectrum insecticides"
       ],
       chemical: [
-        { pesticide: "Dimethoate", dose: "1.5 ml/L", formulation: "30% EC", timing: "At ETL — first occurrence" },
+        { pesticide: "Dimethoate", dose: "1.5 ml/L", formulation: "30% EC", timing: "At ETL: first occurrence" },
         { pesticide: "Imidacloprid", dose: "0.3 ml/L", formulation: "17.8% SL", timing: "At first aphid appearance on ears" },
-        { pesticide: "Thiamethoxam", dose: "0.5 g/kg seed", formulation: "30% FS", timing: "Seed treatment — systemic protection for 45-60 days" },
+        { pesticide: "Thiamethoxam", dose: "0.5 g/kg seed", formulation: "30% FS", timing: "Seed treatment. Systemic protection for 45-60 days" },
         { pesticide: "Chlorpyrifos", dose: "2.0 ml/L", formulation: "20% EC", timing: "If severe infestation before flowering" }
       ]
     },
@@ -287,15 +287,15 @@ export const pestProfiles: PestProfile[] = [
         "Thoroughly decompose organic matter before incorporating (half-rotten material attracts termites)",
         "Remove tree stumps and dead wood from fields",
         "Flooded/irrigated fields less susceptible",
-        "Avoid continuous sole cropping — rotate with rice or mustard"
+        "Avoid continuous sole cropping. Rotate with rice or mustard"
       ],
       biological: [
-        "Metarhizium anisopliae (fungal bioinsecticide) — mix granules in soil @ 2.5 kg/ha",
+        "Metarhizium anisopliae (fungal bioinsecticide). Mix granules in soil @ 2.5 kg/ha",
         "Naturally occurring nematodes (Steinernema spp.) drench"
       ],
       chemical: [
         { pesticide: "Chlorpyrifos", dose: "4 L/ha in 60L water", formulation: "20% EC", timing: "Soil drench at sowing; or 250 ml/L irrigation water" },
-        { pesticide: "Imidacloprid", dose: "6 ml/kg seed", formulation: "48% FS", timing: "Seed treatment — best prevention" },
+        { pesticide: "Imidacloprid", dose: "6 ml/kg seed", formulation: "48% FS", timing: "Seed treatment. Best prevention" },
         { pesticide: "Bifenthrin", dose: "1 L/ha", formulation: "10% EC (soil drench)", timing: "At infestation detection" },
         { pesticide: "Fipronil", dose: "3 kg/ha granules", formulation: "0.3% G", timing: "Broadcast in soil before sowing" }
       ]
@@ -331,13 +331,13 @@ export const pestProfiles: PestProfile[] = [
     ],
     totalLifecycleDays: { min: 39, max: 62 },
     seasonalPeak: ["August-October (cotton Kharif)", "February-March (chickpea Rabi)", "Year-round in South India"],
-    damageType: "Borer — young larvae feed on leaves, older larvae bore fruits/bolls; highly mobile",
+    damageType: "Borer: young larvae feed on leaves, older larvae bore fruits/bolls; highly mobile",
     yieldLoss: "20-50% in cotton, 30-80% in chickpea under severe attack",
     ETL: "1 larva per plant or 5% damage in cotton. Chickpea: 1-2 larvae per meter row",
     monitoring: "Pheromone trap (Helilure) 1/2 acre; 5 moths/trap/night = spray threshold",
     IPMStrategy: {
       cultural: [
-        "Bt cotton (Cry1Ac) — most effective GM strategy",
+        "Bt cotton (Cry1Ac). Most effective GM strategy",
         "Intercroping with coriander, marigold, sorghum as trap crops",
         "Deep ploughing in summer to expose pupae (June)",
         "Remove and destroy infested bolls",
@@ -354,7 +354,7 @@ export const pestProfiles: PestProfile[] = [
         { pesticide: "Emamectin benzoate", dose: "0.4 g/L", formulation: "5% SG", timing: "At 1st-2nd instar larvae (most effective)" },
         { pesticide: "Chlorantraniliprole", dose: "0.4 ml/L", formulation: "18.5% SC", timing: "At egg hatching" },
         { pesticide: "Indoxacarb + Acetamiprid (Avaunt + Assail)", dose: "0.5 ml/L + 0.5 ml/L", formulation: "14.5% SC", timing: "At 2nd instar" },
-        { pesticide: "Spinosad", dose: "0.3 ml/L", formulation: "45% SC diluted", timing: "At early larval stage — preserves natural enemies" },
+        { pesticide: "Spinosad", dose: "0.3 ml/L", formulation: "45% SC diluted", timing: "At early larval stage. Preserves natural enemies" },
         { pesticide: "Lambda-cyhalothrin", dose: "0.5 ml/L", formulation: "5% EC", timing: "Last resort at heavy infestation" }
       ]
     },
@@ -365,13 +365,13 @@ export const pestProfiles: PestProfile[] = [
     id: "pest_007",
     name: "Whitefly (Cotton/Tobacco Whitefly)",
     localName: "Safed Makhi",
-    scientificName: "Bemisia tabaci (Gennadius) — Biotype B (B. argentifolii)",
+    scientificName: "Bemisia tabaci (Gennadius). Biotype B (B. argentifolii)",
     order: "Hemiptera",
     family: "Aleyrodidae",
     category: "whitefly",
     affectedCrops: ["Cotton", "Tomato", "Potato", "Chilli", "Mung bean", "Eggplant"],
     lifeStage: ["egg", "nymph", "adult"],
-    description: "Super-pest vector of Cotton Leaf Curl Virus (CLCuV) — catastrophic disease of cotton in Punjab, Haryana. Single pest that devastated Pakistan/India Bt cotton crops in 2015. Also causes direct damage by phloem feeding.",
+    description: "Super-pest vector of Cotton Leaf Curl Virus (CLCuV). Catastrophic disease of cotton in Punjab, Haryana. Single pest that devastated Pakistan/India Bt cotton crops in 2015. Also causes direct damage by phloem feeding.",
     identification: {
       egg: "Pale yellow, oval, 0.2mm, on leaf underside on stalks",
       larva: "Immobile 'scale-like' nymphs, pale translucent oval discs 0.3-0.7mm",
@@ -395,17 +395,17 @@ export const pestProfiles: PestProfile[] = [
         "Roguing: remove CLCuV-infected plants early",
         "Avoid border sowing near alternate hosts (weeds, okra, tomato)",
         "Avoid excess nitrogen (reduces attractiveness to whitefly)",
-        "Clean cultivation — remove alternate host weeds"
+        "Clean cultivation. Remove alternate host weeds"
       ],
       biological: [
-        "Beauveria bassiana @ 5×10⁸ cfu/ml — 2 sprays at humid conditions",
+        "Beauveria bassiana @ 5×10⁸ cfu/ml, 2 sprays at humid conditions",
         "Lecanicillium lecanii @ 5×10⁸ cfu/ml",
         "Predatory bugs (Geocoris spp., Orius spp.)",
         "Parasitoid wasps (Eretmocerus mundus, Encarsia formosa)"
       ],
       chemical: [
-        { pesticide: "Diafenthiuron", dose: "1 g/L", formulation: "50% WP", timing: "At first appearance — most effective nymphal stage" },
-        { pesticide: "Spiromesifen", dose: "0.5 ml/L", formulation: "22.9% SC", timing: "Disrupts lipid biosynthesis — excellent vs nymphs" },
+        { pesticide: "Diafenthiuron", dose: "1 g/L", formulation: "50% WP", timing: "At first appearance. Most effective nymphal stage" },
+        { pesticide: "Spiromesifen", dose: "0.5 ml/L", formulation: "22.9% SC", timing: "Disrupts lipid biosynthesis. Excellent vs nymphs" },
         { pesticide: "Buprofezin + Acephate", dose: "1 g/L + 1.5 g/L", formulation: "25% WP mix", timing: "Tank mix for adults + nymphs" },
         { pesticide: "Flonicamid", dose: "0.2 g/L", formulation: "50% WG", timing: "Affects feeding behaviour, anti-viral transmission" }
       ]
@@ -425,7 +425,7 @@ export const pestProfiles: PestProfile[] = [
     category: "insect",
     affectedCrops: ["Maize", "Sorghum", "Millet", "Rice", "Sugarcane", "Cotton", "Vegetables"],
     lifeStage: ["egg", "larva", "pupa", "adult"],
-    description: "Invasive pest originating from Americas, detected in India in May 2018 (Karnataka). Rapidly spread across all Indian states by 2019. Highly migratory — single adult flies 100km/night. FAO Pest of International Concern.",
+    description: "Invasive pest originating from Americas, detected in India in May 2018 (Karnataka). Rapidly spread across all Indian states by 2019. Highly migratory. Single adult flies 100km/night. FAO Pest of International Concern.",
     identification: {
       egg: "White dome-shaped masses 100-200 eggs, covered with grey fuzz, on upper leaf surface",
       larva: "Distinctive: inverted Y on head capsule. 4 dark spots in square arrangement on 8th abdominal segment. Brown/green, 3-4cm mature. Key ID character separates from other armyworms.",
@@ -448,7 +448,7 @@ export const pestProfiles: PestProfile[] = [
       cultural: [
         "Early planting to avoid peak adult migration",
         "Push-Pull technology: Napier grass border + Desmodium intercrop",
-        "Sand:lime (9:1) mixture applied to whorl — abrades larvae",
+        "Sand:lime (9:1) mixture applied to whorl. Abrades larvae",
         "Tilt early maize sowing date 2-3 weeks",
         "Avoid late planting in endemic areas"
       ],
@@ -456,7 +456,7 @@ export const pestProfiles: PestProfile[] = [
         "Spodoptera frugiperda NPV (SfNPV) @ 450 LE/ha spray into whorl",
         "Bacillus thuringiensis kurstaki @ 2-3 kg/ha into whorl",
         "Trichogramma chilonis egg parasitoid @ 1 lakh/acre",
-        "Nomuraea rileyi @ 5×10⁸ cfu/ml — entomopathogenic fungus",
+        "Nomuraea rileyi @ 5×10⁸ cfu/ml. Entomopathogenic fungus",
         "Heterorhabditis bacteriophora nematodes for soil larval stage"
       ],
       chemical: [
@@ -512,7 +512,7 @@ export const pestProfiles: PestProfile[] = [
       ],
       chemical: [
         { pesticide: "Spinosad", dose: "0.3 ml/L", formulation: "45% SC diluted", timing: "At first adult detection, 5-7 day interval" },
-        { pesticide: "Fipronil", dose: "1.5 ml/L", formulation: "5% SC", timing: "At high population — penetrates thrips hiding in leaf folds" },
+        { pesticide: "Fipronil", dose: "1.5 ml/L", formulation: "5% SC", timing: "At high population. Penetrates thrips hiding in leaf folds" },
         { pesticide: "Imidacloprid", dose: "0.5 ml/L", formulation: "17.8% SL", timing: "Seedling drench before transplanting" },
         { pesticide: "Dimethoate", dose: "2 ml/L", formulation: "30% EC", timing: "At ETL; cheap broad-spectrum option" }
       ]
@@ -544,13 +544,13 @@ export const pestProfiles: PestProfile[] = [
     ],
     totalLifecycleDays: { min: 22, max: 44 },
     seasonalPeak: ["May-June (peak dry)", "August-October (second flush after monsoon)"],
-    damageType: "Cell content sucking, chloroplast disruption — bronze/silver appearance",
+    damageType: "Cell content sucking, chloroplast disruption. Bronze/silver appearance",
     yieldLoss: "10-30% in cotton, 20-40% in cucurbits under severe attack",
     ETL: "5-8 mites per leaf; first webbing visible",
     monitoring: "Shake leaf over white paper to dislodge mites; hand lens examination of 10 leaves",
     IPMStrategy: {
       cultural: [
-        "Dusty field conditions promote mites — spray water to wash off dust from plants",
+        "Dusty field conditions promote mites. Spray water to wash off dust from plants",
         "Avoid stress (drought, nitrogen excess)",
         "Overhead irrigation reduces mite populations",
         "Avoid chlorpyrifos/pyrethroids (kill predatory mites → outbreak)"
@@ -562,9 +562,9 @@ export const pestProfiles: PestProfile[] = [
       ],
       chemical: [
         { pesticide: "Abamectin", dose: "0.3 ml/L", formulation: "1.9% EC", timing: "At first sign of bronze discoloration" },
-        { pesticide: "Spiromesifen", dose: "0.5 ml/L", formulation: "22.9% SC", timing: "Acts on eggs + nymphs — best during population build-up" },
+        { pesticide: "Spiromesifen", dose: "0.5 ml/L", formulation: "22.9% SC", timing: "Acts on eggs + nymphs. Best during population build-up" },
         { pesticide: "Fenpyroximate", dose: "1 ml/L", formulation: "5% EC", timing: "Quick knockdown of active mites" },
-        { pesticide: "Etoxazole", dose: "0.5 ml/L", formulation: "10% SC", timing: "Acts on eggs/larvae — use before peak" }
+        { pesticide: "Etoxazole", dose: "0.5 ml/L", formulation: "10% SC", timing: "Acts on eggs/larvae. Use before peak" }
       ]
     },
     resistance: "HIGH multi-class resistance. Never use same miticide more than twice consecutively. Mandatory rotation between mode-of-action groups (IRAC groups 6, 10, 13, 25).",
@@ -604,20 +604,20 @@ export const pestProfiles: PestProfile[] = [
     IPMStrategy: {
       cultural: [
         "Mustard as trap crop in ratio 1:25",
-        "Eruca sativa (rocket) as trap crop — more attractive",
+        "Eruca sativa (rocket) as trap crop. More attractive",
         "Intercrop with tomato or coriander",
         "Net houses for nursery",
         "Non-crucifer crop rotation for at least one season"
       ],
       biological: [
-        "Cotesia plutellae (Braconid wasp) — most effective biocontrol agent",
+        "Cotesia plutellae (Braconid wasp). Most effective biocontrol agent",
         "Bacillus thuringiensis kurstaki @ 2-3 kg/ha alternated with chemicals",
         "DBM-specific NPV @ 250 LE/ha",
         "Predatory bugs (Podisus maculiventris)"
       ],
       chemical: [
         { pesticide: "Emamectin benzoate", dose: "0.4 g/L", formulation: "5% SG", timing: "Best for resistance management, 7-10 day interval" },
-        { pesticide: "Chlorfenapyr", dose: "1 ml/L", formulation: "10% SC", timing: "When DBM is resistant to other groups — novel mode of action" },
+        { pesticide: "Chlorfenapyr", dose: "1 ml/L", formulation: "10% SC", timing: "When DBM is resistant to other groups. Novel mode of action" },
         { pesticide: "Chlorantraniliprole", dose: "0.4 ml/L", formulation: "18.5% SC", timing: "At 1st-2nd instar, best for controlled release" },
         { pesticide: "Indoxacarb", dose: "0.5 ml/L", formulation: "14.5% SC", timing: "At headband formation stage" }
       ]
@@ -687,7 +687,7 @@ export const pestProfiles: PestProfile[] = [
     category: "insect",
     affectedCrops: ["Wheat (stored)", "Rice", "Sorghum", "Barley", "Rye"],
     lifeStage: ["egg", "larva", "pupa", "adult"],
-    description: "Primary stored grain pest found in whole undamaged grain. Female hollows grain, lays single egg, seals with waxy plug. Larvae develop inside — grain appears intact but empty.",
+    description: "Primary stored grain pest found in whole undamaged grain. Female hollows grain, lays single egg, seals with waxy plug. Larvae develop inside. Grain appears intact but empty.",
     identification: {
       egg: "White oval inside grain cavity, sealed with waxy material",
       larva: "White legless grub inside grain, 3-5 stages",
@@ -702,25 +702,25 @@ export const pestProfiles: PestProfile[] = [
     ],
     totalLifecycleDays: { min: 27, max: 38 },
     seasonalPeak: ["Year-round in storage", "Peak in summer storage (>25°C, >12% moisture)"],
-    damageType: "Internal grain feeding — complete grain destruction",
+    damageType: "Internal grain feeding. Complete grain destruction",
     yieldLoss: "5-20% in domestic; up to 25% in tropical storage",
     ETL: "1 weevil per kg grain",
     monitoring: "Probe or cone trap in grain mass; count per kg",
     IPMStrategy: {
       cultural: [
-        "Dry grain below 12% moisture — most important prevention",
+        "Dry grain below 12% moisture. Most important prevention",
         "Clean store thoroughly before filling",
         "Use airtight metal bins (Pusa improved bin)",
         "Separate old grain from new"
       ],
-      biological: ["Pseudoscorpions (Chelifer cancroides) — natural predators in traditional storage", "Ichneumonid wasp (Theocolax elegans)"],
+      biological: ["Pseudoscorpions (Chelifer cancroides). Natural predators in traditional storage", "Ichneumonid wasp (Theocolax elegans)"],
       chemical: [
-        { pesticide: "Aluminium Phosphide (Celphos)", dose: "2-3 tablets per tonne in sealed storage", formulation: "56% tablet (3g PH3)", timing: "Seal for 5 days; dangerous — trained use only" },
+        { pesticide: "Aluminium Phosphide (Celphos)", dose: "2-3 tablets per tonne in sealed storage", formulation: "56% tablet (3g PH3)", timing: "Seal for 5 days; dangerous. Trained use only" },
         { pesticide: "Deltamethrin", dose: "1 kg deltamethrin powder per 100 kg grain", formulation: "2.5% ready-to-use dust", timing: "Mix at storage for short-term protection" },
         { pesticide: "Pyrethrin + piperonyl butoxide", dose: "2 g/m² surface spray", formulation: "0.5% grain spray", timing: "Spray on grain bin walls before filling" }
       ]
     },
-    resistance: "Low — fumigation rotations not being used widely yet; maintain vigilance",
+    resistance: "Low: fumigation rotations not being used widely yet; maintain vigilance",
     quarantineStatus: "None"
   },
 ];

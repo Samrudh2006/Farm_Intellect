@@ -81,7 +81,7 @@ export const SmartChatbot = () => {
         const chemical = d.treatment.chemical.slice(0, 2).join("; ");
         const organic = d.treatment.organic.slice(0, 1).join("; ");
         return {
-          content: `**${d.diseaseName}** (${d.hindiName}) — ${d.category} disease on **${d.crop}**\n\n**Severity:** ${d.severity.toUpperCase()} | **Yield Loss:** ${d.yieldLoss}\n\n**Symptoms:** ${d.symptoms.slice(0, 3).join("; ")}\n\n**Chemical Treatment:** ${chemical}\n**Organic Option:** ${organic}\n\n**Prevention:** ${d.prevention.slice(0, 2).join("; ")}\n\n_Spread rate: ${d.spreadRate}. Conditions: ${d.conditions.temperature}, humidity ${d.conditions.humidity}_`,
+          content: `**${d.diseaseName}** (${d.hindiName}), ${d.category} disease on **${d.crop}**\n\n**Severity:** ${d.severity.toUpperCase()} | **Yield Loss:** ${d.yieldLoss}\n\n**Symptoms:** ${d.symptoms.slice(0, 3).join("; ")}\n\n**Chemical Treatment:** ${chemical}\n**Organic Option:** ${organic}\n\n**Prevention:** ${d.prevention.slice(0, 2).join("; ")}\n\n_Spread rate: ${d.spreadRate}. Conditions: ${d.conditions.temperature}, humidity ${d.conditions.humidity}_`,
           metadata: {
             suggestions: [`${d.crop} diseases list`, "Upload image for scan", "Connect with expert"],
             source: "From the crop disease reference recorded in November 2024"
@@ -94,7 +94,7 @@ export const SmartChatbot = () => {
       if (foundCrop) {
         const diseases = getDiseasesByCrop(foundCrop.charAt(0).toUpperCase() + foundCrop.slice(1));
         if (diseases.length > 0) {
-          const list = diseases.map(d => `• **${d.diseaseName}** (${d.severity}) — ${d.yieldLoss} yield loss`).join("\n");
+          const list = diseases.map(d => `• **${d.diseaseName}** (${d.severity}), ${d.yieldLoss} yield loss`).join("\n");
           return {
             content: `**${foundCrop.charAt(0).toUpperCase() + foundCrop.slice(1)} Diseases** (${diseases.length} known):\n\n${list}\n\nWhich disease would you like details about?`,
             metadata: {

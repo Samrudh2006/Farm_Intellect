@@ -60,7 +60,7 @@ const Dashboard = () => {
   const stats = [
     {
       title: "Active Crops",
-      value: notConnected ? "—" : String(growingCrops.length),
+      value: notConnected ? "n/a" : String(growingCrops.length),
       change: {
         value: notConnected ? "Not connected" : `${cropPlans.length} crop plan${cropPlans.length === 1 ? "" : "s"} on record`,
         trend: "neutral" as const,
@@ -70,7 +70,7 @@ const Dashboard = () => {
     },
     {
       title: "Total Area",
-      value: notConnected ? "—" : `${totalAreaAcres.toFixed(1)} ac`,
+      value: notConnected ? "n/a" : `${totalAreaAcres.toFixed(1)} ac`,
       change: {
         value: notConnected ? "Not connected" : "From your crop plans",
         trend: "neutral" as const,
@@ -80,7 +80,7 @@ const Dashboard = () => {
     },
     {
       title: "Pending Tasks",
-      value: notConnected ? "—" : String(pendingTasks.length),
+      value: notConnected ? "n/a" : String(pendingTasks.length),
       change: {
         value: notConnected ? "Not connected" : pendingTasks.length ? "Due soonest first" : "Nothing pending",
         trend: "neutral" as const,
@@ -90,7 +90,7 @@ const Dashboard = () => {
     },
     {
       title: "Field Updates",
-      value: notConnected ? "—" : String(fieldEvents.length),
+      value: notConnected ? "n/a" : String(fieldEvents.length),
       change: {
         value: notConnected ? "Not connected" : "Recent field events",
         trend: "neutral" as const,

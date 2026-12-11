@@ -366,9 +366,9 @@ export const registerBiometric = async (
         displayName: user.label || user.aadhaar,
       },
       pubKeyCredParams: [
-        { type: "public-key", alg: -7 },   // ES256  — Android, iOS, Mac
-        { type: "public-key", alg: -257 },  // RS256  — Windows Hello
-        { type: "public-key", alg: -37 },   // PS256  — some Android TPMs
+        { type: "public-key", alg: -7 },   // ES256 . Android, iOS, Mac
+        { type: "public-key", alg: -257 },  // RS256 . Windows Hello
+        { type: "public-key", alg: -37 },   // PS256 . Some Android TPMs
       ],
       authenticatorSelection: {
         // "platform" = device's built-in sensor (fingerprint/face/Hello)
@@ -379,7 +379,7 @@ export const registerBiometric = async (
         userVerification: "preferred",
         residentKey: "preferred",
       },
-      timeout: 90000,   // 90 s — gives users on mobile enough time
+      timeout: 90000,   // 90 s. Gives users on mobile enough time
       attestation: "none",
     },
   });

@@ -159,7 +159,7 @@ const Weather = () => {
       if (smartAlerts.length === 0) {
         const lowWindDay = forecastDays.find(d => d.wind < 10 && d.rain === 0);
         if (lowWindDay) {
-          smartAlerts.push({ title: `Optimal Spraying Conditions (${lowWindDay.dayName})`, description: `Low wind (${lowWindDay.wind} km/h), no rain — ideal for pesticide/fertilizer application.`, severity: "low" });
+          smartAlerts.push({ title: `Optimal Spraying Conditions (${lowWindDay.dayName})`, description: `Low wind (${lowWindDay.wind} km/h), no rain. Ideal for pesticide/fertilizer application.`, severity: "low" });
         }
       }
       setAlerts(smartAlerts);

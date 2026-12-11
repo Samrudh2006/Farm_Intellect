@@ -138,7 +138,7 @@ const SmsRegister = () => {
               <CardTitle className="text-2xl sm:text-3xl">No smartphone? No problem.</CardTitle>
               <p className="text-sm text-muted-foreground">
                 Start on free alerts and move to paid plans later. Get weather warnings, mandi prices, pest alerts and government scheme updates as
-                <strong> simple SMS in your language</strong> — works on any ₹500 keypad phone.
+                <strong> simple SMS in your language</strong>. Works on any ₹500 keypad phone.
               </p>
             </CardHeader>
 

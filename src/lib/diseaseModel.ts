@@ -536,7 +536,7 @@ export async function loadDiseaseModel(): Promise<boolean> {
       // Load metadata first to verify model files exist
       const metaRes = await fetch(METADATA_PATH);
       if (!metaRes.ok) {
-        console.warn("[DiseaseModel] metadata.json not found — model not yet trained/deployed");
+        console.warn("[DiseaseModel] metadata.json not found. Model not yet trained/deployed");
         return false;
       }
       metadata = await metaRes.json();
@@ -627,7 +627,7 @@ export async function classifyImage(
     const info = CLASS_INFO[topLabel];
     if (!info) {
       return {
-        disease: topLabel.replace(/___/g, " — ").replace(/_/g, " "),
+        disease: topLabel.replace(/___/g, ", ").replace(/_/g, " "),
         crop: topLabel.split("___")[0],
         confidence: Math.round(topConf * 100),
         severity: "medium",

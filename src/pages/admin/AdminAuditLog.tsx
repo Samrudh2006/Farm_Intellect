@@ -103,7 +103,7 @@ const AdminAuditLog = () => {
                       <Badge className={getTypeBadgeColor(log.action_type)}>{log.action_type}</Badge>
                       <p className="flex-1 text-sm text-foreground">{log.action}</p>
                       <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {log.created_at ? format(new Date(log.created_at), "MMM dd, HH:mm") : "—"}
+                        {log.created_at ? format(new Date(log.created_at), "MMM dd, HH:mm") : "n/a"}
                       </span>
                     </div>
                   ))}

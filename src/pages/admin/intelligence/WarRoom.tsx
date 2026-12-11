@@ -88,7 +88,7 @@ const WarRoom = () => {
           <span>LAT: 20.5937 N</span>
           <span>LON: 78.9629 E</span>
           <span className="font-bold text-white bg-red-900/30 px-3 py-1 rounded border border-red-900/50">
-            {counts ? `${counts.users} USERS` : "—"}
+            {counts ? `${counts.users} USERS` : "n/a"}
           </span>
         </div>
       </header>
@@ -220,11 +220,11 @@ const WarRoom = () => {
             </h2>
             <div className="mt-2 grid grid-cols-2 gap-4 text-center">
               <div>
-                <div className="text-2xl font-bold text-white">{counts ? counts.schemeMatches : "—"}</div>
+                <div className="text-2xl font-bold text-white">{counts ? counts.schemeMatches : "n/a"}</div>
                 <div className="text-[10px] text-zinc-500">SCHEME MATCHES</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-white">{counts ? counts.consultations : "—"}</div>
+                <div className="text-2xl font-bold text-white">{counts ? counts.consultations : "n/a"}</div>
                 <div className="text-[10px] text-zinc-500">CONSULTATIONS</div>
               </div>
             </div>
