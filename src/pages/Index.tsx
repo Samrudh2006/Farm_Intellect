@@ -292,7 +292,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left md:justify-between md:items-start">
             <div className="max-w-2xl">
-              <Badge className="mb-2 text-sm bg-accent text-accent-foreground hover:bg-accent">
+              <Badge className="mb-2 text-sm bg-accent text-[rgb(18,23,33)] hover:bg-accent">
                 <Smartphone className="inline h-3.5 w-3.5 mr-1.5 -mt-0.5" aria-hidden="true" />
                 {t('landing.sms_banner.badge')}
               </Badge>
