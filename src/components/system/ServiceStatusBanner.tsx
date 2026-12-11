@@ -13,9 +13,10 @@ import { apiBaseUrl } from "@/lib/api";
  * A probe is a success if anything answers at all: a 401 or a 404 still means
  * the server is there. Only a network failure or a 5xx counts as down.
  *
- * The path is /api/health, not /health: on Vercel the SPA rewrite answers any
- * unknown path with the app shell and a 200, so an unprefixed probe reports a
- * dead API as healthy.
+ * The path is a prefixed API route, not /health: on Vercel the SPA rewrite
+ * answers any unknown path with the app shell and a 200, so an unprefixed
+ * probe reports a dead API as healthy. /api/metrics needs a session, so 401 or
+ * 403 means the server answered; 404 means nothing is there; 5xx is down.
  */
 
 const PROBE_TIMEOUT_MS = 8000;
@@ -25,11 +26,12 @@ type Status = "checking" | "up" | "down";
 
 const probe = async (signal: AbortSignal): Promise<Status> => {
   try {
-    const response = await fetch(`${apiBaseUrl}/api/health`, {
+    const response = await fetch(`${apiBaseUrl}/api/metrics`, {
       signal,
       headers: { Accept: "application/json" },
     });
-    return response.status >= 500 ? "down" : "up";
+    const status = response.status;
+    return status === 404 || status >= 500 ? "down" : "up";
   } catch {
     return "down";
   }
