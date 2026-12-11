@@ -159,14 +159,14 @@ const SmsRegister = () => {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="name">Farmer name</Label>
-                      <Input id="name" value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); clearError("name"); }} placeholder="Ramesh Patil" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
+                      <Input id="name" aria-required="true" value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); clearError("name"); }} placeholder="Ramesh Patil" aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
                       {errors.name && <p id="name-error" role="alert" className="text-xs text-destructive">{errors.name}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone">Mobile (10 digits)</Label>
                       <div className="flex">
                         <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">+91</span>
-                        <Input id="phone" inputMode="numeric" maxLength={10} className="rounded-l-none"
+                        <Input id="phone" aria-required="true" inputMode="numeric" maxLength={10} className="rounded-l-none"
                           value={form.phone}
                           onChange={(e) => { setForm({ ...form, phone: e.target.value.replace(/\D/g, "") }); clearError("phone"); }}
                           placeholder="98XXXXXXXX"
@@ -181,7 +181,7 @@ const SmsRegister = () => {
                     <div className="space-y-2">
                       <Label id="state-label">State</Label>
                       <Select value={form.state} onValueChange={(v) => { setForm({ ...form, state: v, district: "" }); clearError("state"); }}>
-                        <SelectTrigger aria-labelledby="state-label" aria-invalid={!!errors.state} aria-describedby={errors.state ? "state-error" : undefined}><SelectValue placeholder="Select state" /></SelectTrigger>
+                        <SelectTrigger aria-required="true" aria-labelledby="state-label" aria-invalid={!!errors.state} aria-describedby={errors.state ? "state-error" : undefined}><SelectValue placeholder="Select state" /></SelectTrigger>
                         <SelectContent>
                           {indianStates.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                         </SelectContent>
@@ -191,7 +191,7 @@ const SmsRegister = () => {
                     <div className="space-y-2">
                       <Label id="district-label">District / City</Label>
                       <Select value={form.district} onValueChange={(v) => { setForm({ ...form, district: v }); clearError("district"); }} disabled={!form.state}>
-                        <SelectTrigger aria-labelledby="district-label" aria-invalid={!!errors.district} aria-describedby={errors.district ? "district-error" : undefined}><SelectValue placeholder={form.state ? "Select district" : "Choose state first"} /></SelectTrigger>
+                        <SelectTrigger aria-required="true" aria-labelledby="district-label" aria-invalid={!!errors.district} aria-describedby={errors.district ? "district-error" : undefined}><SelectValue placeholder={form.state ? "Select district" : "Choose state first"} /></SelectTrigger>
                         <SelectContent>
                           {districts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                         </SelectContent>
@@ -204,7 +204,7 @@ const SmsRegister = () => {
                     <div className="space-y-2">
                       <Label id="regtype-label">Registration type</Label>
                       <Select value={form.farmerType} onValueChange={(v) => setForm({ ...form, farmerType: v as "self" | "sevak_registered" })}>
-                        <SelectTrigger aria-labelledby="regtype-label"><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-required="true" aria-labelledby="regtype-label"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="self">Self registration</SelectItem>
                           <SelectItem value="sevak_registered">Registered by Sevak/Sarpanch</SelectItem>
@@ -214,7 +214,7 @@ const SmsRegister = () => {
                     <div className="space-y-2">
                       <Label id="crop-label">Primary crop</Label>
                       <Select value={form.crop} onValueChange={(v) => { setForm({ ...form, crop: v }); clearError("crop"); }}>
-                        <SelectTrigger aria-labelledby="crop-label" aria-invalid={!!errors.crop} aria-describedby={errors.crop ? "crop-error" : undefined}><SelectValue placeholder="Select crop" /></SelectTrigger>
+                        <SelectTrigger aria-required="true" aria-labelledby="crop-label" aria-invalid={!!errors.crop} aria-describedby={errors.crop ? "crop-error" : undefined}><SelectValue placeholder="Select crop" /></SelectTrigger>
                         <SelectContent>
                           {COMMON_CROPS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                         </SelectContent>
@@ -224,7 +224,7 @@ const SmsRegister = () => {
                     <div className="space-y-2">
                       <Label id="language-label">Language</Label>
                       <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
-                        <SelectTrigger aria-labelledby="language-label"><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-required="true" aria-labelledby="language-label"><SelectValue /></SelectTrigger>
                         <SelectContent className="max-h-72">
                           {languageOptions.map((l) => (
                             <SelectItem key={l.code} value={l.code}>{l.nativeName} ({l.name})</SelectItem>
