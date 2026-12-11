@@ -81,8 +81,16 @@ const chatLimiter = rateLimit({
   message: 'Too many chat requests. Please wait a bit before sending more messages.'
 });
 
+// The frontend is served from more than one host: the Vercel deployment and the
+// GitHub Pages mirror that keeps the site up when Vercel is out or capped.
+// FRONTEND_URL may list several, comma-separated, so a mirror can call this API
+// without opening CORS to every origin.
+const configuredOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 const allowedOrigin = process.env.NODE_ENV === 'production'
-  ? (configuredOrigins.length ? configuredOrigins : false)
+  ? (configuredOrigins.length > 0 ? configuredOrigins : false)
   : 'http://localhost:5173';
 
 // Middleware
