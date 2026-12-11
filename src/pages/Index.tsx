@@ -186,11 +186,9 @@ const Index = () => {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pb-8 md:pb-16">
-        <div className="container mx-auto px-4 md:pt-8">
-        <div className="md:max-w-7xl md:mx-auto md:grid md:grid-cols-[56%_44%] md:gap-10 md:items-center">
-        {/* Photograph: a band on mobile, its own aspect ratio in the left column on desktop */}
+        {/* Photograph, full bleed, at its own aspect ratio: the hero follows the image */}
         <div className="relative w-full">
-          <div className="relative w-full overflow-hidden bg-muted md:rounded-2xl">
+          <div className="relative w-full overflow-hidden bg-muted">
             <img
               src={heroFarmingMobile}
               alt={t('landing.hero_image_alt')}
@@ -217,8 +215,8 @@ const Index = () => {
           </div>
         </div>
 
-        <div className="relative z-10 pt-10 md:pt-0 px-0 text-center md:text-left">
-          <div className="max-w-4xl mx-auto md:mx-0 space-y-3 md:space-y-4">
+        <div className="container mx-auto px-4 relative z-10 pt-10 md:pt-14 text-center">
+          <div className="max-w-4xl mx-auto space-y-3 md:space-y-4">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
               <Badge className="mb-1 md:mb-1 bg-muted text-muted-foreground border-border text-sm px-4 py-1.5" variant="outline">
                 <span className="inline-flex items-center gap-2">
@@ -263,7 +261,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.2 }}
-              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center md:justify-start md:flex-wrap pt-2 md:pt-2"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-2 md:pt-2"
             >
               <Link to="/login">
                 <Button size="lg" className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 text-base px-6 md:px-5 group font-semibold">
@@ -287,7 +285,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.4 }}
-              className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 pt-4 text-sm text-muted-foreground"
+              className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-sm text-muted-foreground"
             >
               {stats.map((stat) => (
                 <span key={stat.id}>
@@ -297,8 +295,6 @@ const Index = () => {
               ))}
             </motion.div>
           </div>
-        </div>
-        </div>
         </div>
       </section>
 
