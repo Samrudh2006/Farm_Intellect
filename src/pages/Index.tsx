@@ -18,6 +18,7 @@ import { getLandingStats, type LandingStatId } from "@/lib/landingStats";
 
 import heroFarmingImg from "@/assets/hero-farming.webp";
 import heroFarmingMobile from "@/assets/hero-farming-mobile.webp";
+import heroSunrise from "@/assets/hero-sunrise.webp";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -188,18 +189,17 @@ const Index = () => {
       <section className="relative overflow-hidden pb-8 md:pb-16">
         {/* Photograph, full bleed, at its own aspect ratio: the hero follows the image */}
         <div className="relative w-full">
-          <div className="relative w-full overflow-hidden bg-muted">
+          <div className="relative w-full bg-muted">
             <img
-              src={heroFarmingMobile}
+              src={heroSunrise}
               alt={t('landing.hero_image_alt')}
               className="w-full h-auto"
-              width={1170}
-              height={732}
+              width={1600}
+              height={900}
               loading="eager"
               fetchPriority="high"
               decoding="async"
             />
-          </div>
           {/* Chakra seal straddling the photo/cream boundary */}
           <div className="absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 z-10">
             <motion.div
@@ -213,10 +213,10 @@ const Index = () => {
               </div>
             </motion.div>
           </div>
-        </div>
 
-        <div className="container mx-auto px-4 relative z-10 pt-10 md:pt-14 text-center">
-          <div className="max-w-4xl mx-auto space-y-3 md:space-y-4">
+          </div>
+        <div className="container mx-auto px-4 relative z-10 pt-10 md:absolute md:top-[5%] md:right-[6%] md:w-[46%] md:px-0 md:pt-0 md:text-left">
+          <div className="max-w-4xl mx-auto md:mx-0 space-y-3 md:space-y-3">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
               <Badge className="mb-1 md:mb-1 bg-muted text-muted-foreground border-border text-sm px-4 py-1.5" variant="outline">
                 <span className="inline-flex items-center gap-2">
@@ -235,7 +235,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-3xl sm:text-4xl lg:text-6xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
             >
               {t('hero.title')}
               <motion.span
@@ -252,7 +252,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
-              className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto"
+              className="text-base md:text-lg text-muted-foreground md:text-foreground max-w-2xl mx-auto md:mx-0"
             >
               {t('hero.description')}
             </motion.p>
@@ -261,7 +261,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.2 }}
-              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-2 md:pt-2"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center md:justify-start pt-2 md:pt-2"
             >
               <Link to="/login">
                 <Button size="lg" className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 text-base px-6 md:px-5 group font-semibold">
@@ -285,7 +285,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1.4 }}
-              className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-sm text-muted-foreground"
+              className="flex flex-wrap items-center justify-center md:justify-start gap-x-6 gap-y-2 pt-4 text-sm text-muted-foreground"
             >
               {stats.map((stat) => (
                 <span key={stat.id}>
@@ -295,6 +295,7 @@ const Index = () => {
               ))}
             </motion.div>
           </div>
+        </div>
         </div>
       </section>
 
