@@ -615,7 +615,7 @@ const Schemes = () => {
             <CardContent className="space-y-3">
               {aiMatches.length > 0 && (
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <h3 className="font-semibold">AI-matched schemes</h3>
                     <Badge variant="secondary">{aiMatches.length} matches</Badge>
                   </div>
