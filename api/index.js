@@ -1,18 +1,24 @@
 // Vercel entry point: serves the Express app in backend/ as one serverless function.
 //
-// The backend reads its database URL at import time, so on a deployment where that
-// is not configured the import itself throws and every /api path answered with an
-// opaque FUNCTION_INVOCATION_FAILED. The app is now imported inside a try, and when
-// it cannot boot the function answers /api/health with the reason instead of dying.
-let app = null;
-let bootError = null;
+// Two things this file has to get right. It must load under either module system:
+// the repo is "type": "module" today, but a top-level await here made the file
+// unloadable as CommonJS, so the import is done inside the handler instead. And it
+// must never let a boot failure escape as an opaque FUNCTION_INVOCATION_FAILED:
+// when the app cannot start, /api/health answers with the reason.
+let bootPromise = null;
 
-try {
-  ({ app } = await import('../backend/src/server.js'));
-} catch (err) {
-  bootError = err && err.message ? err.message : String(err);
-  console.error('[api] backend failed to boot:', bootError);
-}
+const boot = () => {
+  if (!bootPromise) {
+    bootPromise = import('../backend/src/server.js')
+      .then((mod) => ({ app: mod.app, error: null }))
+      .catch((err) => {
+        const error = err && err.message ? err.message : String(err);
+        console.error('[api] backend failed to boot:', error);
+        return { app: null, error };
+      });
+  }
+  return bootPromise;
+};
 
 const send = (res, status, body) => {
   res.statusCode = status;
@@ -21,7 +27,8 @@ const send = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
+  const { app, error } = await boot();
   if (app) return app(req, res);
 
   const path = (req.url || '').split('?')[0].replace(/\/api(\/|$)/, '/');
@@ -29,9 +36,9 @@ export default function handler(req, res) {
     return send(res, 503, {
       status: 'degraded',
       backend: 'not running',
-      reason: bootError,
+      reason: error,
       checked_at: new Date().toISOString(),
     });
   }
-  return send(res, 503, { error: 'backend unavailable', reason: bootError });
+  return send(res, 503, { error: 'backend unavailable', reason: error });
 }
