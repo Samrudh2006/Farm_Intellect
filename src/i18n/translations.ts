@@ -447,6 +447,7 @@ const en: Record<string, string> = {
  'page.farmer': "Farmer",
  'page.from_your_data': "from your data",
  'page.e_g__yellow_spots_on_wheat_leaves': "e.g. Yellow spots on wheat leaves",
+ 'page.provide_details_about_your_crop_issue': "Provide details about your crop issue, soil condition, or any agricultural question…",
 };
 
 // Helper: create full translation by merging with English fallback
@@ -903,6 +904,7 @@ const hi: Record<string, string> = full('hi', {
  'page.farmer': "किसान",
  'page.from_your_data': "आपके डेटा से",
  'page.e_g__yellow_spots_on_wheat_leaves': "जैसे गेहूँ की पत्तियों पर पीले धब्बे",
+ 'page.provide_details_about_your_crop_issue': "अपनी फ़सल की समस्या, मिट्टी की स्थिति या कृषि से जुड़ा सवाल विस्तार से लिखें…",
 });
 
 const bn: Record<string, string> = full('bn', {
@@ -1535,6 +1537,7 @@ const te: Record<string, string> = full('te', {
  'page.farmer': "రైతు",
  'page.from_your_data': "మీ డేటా నుంచి",
  'page.e_g__yellow_spots_on_wheat_leaves': "ఉదా. గోధుమ ఆకులపై పసుపు మచ్చలు",
+ 'page.provide_details_about_your_crop_issue': "మీ పంట సమస్య, నేల పరిస్థితి లేదా వ్యవసాయ ప్రశ్న గురించి వివరాలు ఇవ్వండి…",
 });
 
 const ta: Record<string, string> = full('ta', {
