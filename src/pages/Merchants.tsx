@@ -84,19 +84,22 @@ const Merchants = () => {
   useEffect(() => {
     const fetchPrices = async () => {
       try {
+        const state = (user.location || "").split(",").pop()?.trim() || "";
+        if (!state) { setPricesLoading(false); return; }
         const { data, error } = await supabase.functions.invoke("market-prices", {
-          body: { state: "Punjab", district: "Ludhiana" }
+          body: { state }
         });
         if (error) throw error;
         const list = (data && data.prices) || [];
         setPrices(
           list.slice(0, 8).map((p: any) => ({
             crop: p.crop,
-            market: p.market,
-            avgPrice: p.modalPrice,
-            minPrice: p.minPrice,
-            maxPrice: p.maxPrice,
+            market: p.state,
+            avgPrice: p.retailPricePerKg,
+            minPrice: null,
+            maxPrice: null,
             unit: p.unit,
+            retailRange: p.retailRange,
           }))
         );
       } catch (err) {

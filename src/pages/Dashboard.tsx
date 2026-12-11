@@ -116,17 +116,19 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchPrices = async () => {
       try {
+        const state = (user.location || "").split(",").pop()?.trim() || "";
+        if (!state) return;
         const { data, error } = await supabase.functions.invoke("market-prices", {
-          body: { state: "Punjab", district: "Ludhiana" }
+          body: { state }
         });
         if (error) throw error;
         if (data && data.prices && data.prices.length > 0) {
           setMarketPrices(
             data.prices.slice(0, 5).map((p: any) => ({
               crop: p.crop,
-              market: p.market,
-              price: `₹${p.modalPrice}/${p.unit || "quintal"}`,
-              change: "Live rate",
+              market: p.state,
+              price: p.retailPricePerKg != null ? `₹${p.retailPricePerKg}/${p.unit || "1kg"}` : "Not published",
+              change: "Retail price",
               trend: "neutral",
             }))
           );

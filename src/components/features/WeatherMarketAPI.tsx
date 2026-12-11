@@ -68,8 +68,9 @@ export const WeatherMarketAPI = () => {
   const fetchMarketPrices = async () => {
     setPricesLoading(true);
     try {
-      const state = user?.location?.split(",").pop()?.trim() || "Punjab";
-      const { data, error } = await supabase.functions.invoke("market-prices", { body: { state, district: location } });
+      const state = user?.location?.split(",").pop()?.trim() || "";
+      if (!state) { setPricesLoading(false); return; }
+      const { data, error } = await supabase.functions.invoke("market-prices", { body: { state } });
       if (data?.prices && data.prices.length > 0) {
         setMarketPrices(data.prices);
       }
@@ -193,11 +194,11 @@ export const WeatherMarketAPI = () => {
               <div key={index} className="flex justify-between items-center p-4 bg-muted/50 rounded-lg">
                 <div>
                   <div className="font-semibold">{item.crop}</div>
-                  <div className="text-sm text-muted-foreground">{item.market}</div>
+                  <div className="text-sm text-muted-foreground">{item.state}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-lg font-bold">
-                    {item.modalPrice != null ? `₹${item.modalPrice}` : "Not published"}
+                    {item.retailPricePerKg != null ? `₹${item.retailPricePerKg}/${item.unit || "1kg"}` : "Not published"}
                   </div>
                   <div className="text-sm text-muted-foreground">{item.unit}</div>
                 </div>
