@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { hasSupabaseEnv, supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -47,34 +49,31 @@ const Merchants = () => {
   const [pricesHint, setPricesHint] = useState<string | null>(null);
 
   useEffect(() => {
+    // The directory comes from the market API. It used to read user_roles and
+    // profiles straight from Supabase, which row level security limits to the
+    // signed-in user: the query came back empty without an error, so a farmer
+    // saw "No merchants to show yet" whether the directory was empty or the
+    // read was refused. The API answers with the directory, so an empty list
+    // now means the directory is empty.
     const fetchMerchants = async () => {
-      if (!hasSupabaseEnv) {
-        setMerchantsError("The merchant directory is not connected on this deployment.");
-        setMerchantsLoading(false);
-        return;
-      }
+      setMerchantsLoading(true);
+      setMerchantsError(null);
       try {
-        const { data: roles, error: rolesError } = await supabase.from("user_roles").select("user_id").eq("role", "merchant");
-        if (rolesError) throw rolesError;
-        const ids = (roles || []).map((r) => r.user_id);
-        if (ids.length === 0) {
-          setMerchants([]);
-          return;
-        }
-        const { data: profiles, error: profilesError } = await supabase.from("profiles").select("*").in("user_id", ids);
-        if (profilesError) throw profilesError;
+        const data = await apiFetch<{ merchants?: Array<Record<string, unknown>> }>("/api/market/merchants");
+        const list = Array.isArray(data?.merchants) ? data.merchants : [];
         setMerchants(
-          (profiles || []).map((p) => ({
-            id: p.user_id,
-            name: p.display_name || "Merchant",
-            location: p.location || "",
-            phone: p.phone || null,
-            email: p.email || null,
+          list.map((m) => ({
+            id: String(m.id ?? ""),
+            name: typeof m.name === "string" && m.name ? m.name : "Merchant",
+            location: typeof m.location === "string" ? m.location : "",
+            phone: typeof m.phone === "string" ? m.phone : null,
+            email: typeof m.email === "string" ? m.email : null,
           }))
         );
       } catch (err) {
         console.error("Failed to fetch merchants:", err);
-        setMerchantsError("Could not load merchants. Please try again.");
+        setMerchantsError(describeApiFailure(err, "The merchant directory"));
+        setMerchants([]);
       } finally {
         setMerchantsLoading(false);
       }

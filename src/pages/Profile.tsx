@@ -57,7 +57,7 @@ const Profile = () => {
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-gradient-tricolor">
-              {t("auth.fullname")}
+              {t("profile.title")}
             </h1>
             <p className="text-muted-foreground mt-1">
               Manage your personal information
