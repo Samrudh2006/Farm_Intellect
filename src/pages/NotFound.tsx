@@ -10,6 +10,13 @@ const NotFound = () => {
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", currentLocation.pathname);
+    // Without this the tab and the screen reader keep the last page's title, so a
+    // missing page announces itself as whatever the visitor came from.
+    const previousTitle = document.title;
+    document.title = "Page not found — Farm Intellect";
+    return () => {
+      document.title = previousTitle;
+    };
   }, [currentLocation.pathname]);
 
   return (
