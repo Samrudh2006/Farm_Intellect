@@ -32,7 +32,7 @@ interface LanguageProviderProps {
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
   const { user, profile, refreshProfile } = useAuth();
   const nodeOriginalTextRef = useRef(new WeakMap<Text, string>());
-  const elementOriginalAttrsRef = useRef(new WeakMap<Element, Partial<Record<'placeholder' | 'title' | 'aria-label', string>>>());
+  const elementOriginalAttrsRef = useRef(new WeakMap<Element, Partial<Record<'placeholder' | 'title' | 'aria-label' | 'alt', string>>>());
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = localStorage.getItem('app-language');
     return languageOptions.some((option) => option.code === saved) ? (saved as Language) : 'en';
@@ -142,7 +142,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     const { enToCurrent, currentToEn, enNormalizedSet } = localePhraseMaps;
     const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
     const skippableTags = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE', 'PRE', 'KBD', 'SAMP']);
-    const translatableAttributes: Array<'placeholder' | 'title' | 'aria-label'> = ['placeholder', 'title', 'aria-label'];
+    const translatableAttributes: Array<'placeholder' | 'title' | 'aria-label' | 'alt'> = ['placeholder', 'title', 'aria-label', 'alt'];
     const skipCache = new WeakMap<Element, boolean>();
 
     const isSkippableElement = (element: Element | null): boolean => {
@@ -194,8 +194,15 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
       }
     };
 
+    // Text inside a form control is skipped so the pass never touches what a user
+    // typed, but a placeholder, title, aria-label or alt on that same control is
+    // read by the user, so attributes get their own check.
+    const isSkippableForAttributes = (element: Element): boolean =>
+      skippableTags.has(element.tagName) ||
+      Boolean(element.closest('[data-no-auto-translate], [data-i18n-ignore="true"], [contenteditable="true"]'));
+
     const processElementAttributes = (el: Element) => {
-      if (isSkippableElement(el)) return;
+      if (isSkippableForAttributes(el)) return;
       const attrMapRef = elementOriginalAttrsRef.current;
       const existing = attrMapRef.get(el) || {};
       let changed = false;
@@ -253,7 +260,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
         textNode = walker.nextNode();
       }
 
-      const attrNodes = rootElement.querySelectorAll('[placeholder], [title], [aria-label]');
+      const attrNodes = rootElement.querySelectorAll('[placeholder], [title], [aria-label], [alt]');
       attrNodes.forEach((node) => processElementAttributes(node));
     };
 
