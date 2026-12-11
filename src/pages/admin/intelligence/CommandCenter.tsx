@@ -41,11 +41,8 @@ const CommandCenter = () => {
           className="text-center mb-16"
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm font-medium text-emerald-400 mb-6 backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            LIVE: BHARAT NETWORK
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400" aria-hidden="true"></span>
+            SAMPLE DATA: BHARAT NETWORK
           </div>
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60 drop-shadow-2xl">
             <svg width="0.9em" height="0.62em" viewBox="0 0 16 11" aria-hidden="true" className="inline-block mr-3 align-baseline rounded-[2px] ring-1 ring-white/30">
@@ -57,11 +54,12 @@ const CommandCenter = () => {
             INDIA AGRICULTURAL STATUS
           </h1>
           <p className="text-xl text-zinc-400 max-w-2xl mx-auto font-light">
-            Real-time telemetry and intelligence from the Farm Intellect Network.
+            Illustrative figures for the Farm Intellect Network, not live telemetry.
           </p>
         </motion.div>
 
         <motion.div 
+          aria-label="Sample data figures"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
@@ -97,6 +95,11 @@ const CommandCenter = () => {
             </motion.div>
           ))}
         </motion.div>
+
+        <p className="mt-8 text-center text-sm text-zinc-500 max-w-2xl mx-auto">
+          These six figures are sample data built into the page for demonstration. They are not
+          calculated from farmer, alert or scheme records, and they update only when the code changes.
+        </p>
 
         {/* Navigation to other War Room pages */}
         <motion.div 
