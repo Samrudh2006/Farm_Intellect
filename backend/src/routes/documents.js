@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { uploadDir, uploadRoot } from '../utils/upload-paths.js';
 import path from 'path';
 import fs from 'fs';
 import { authenticate, authorize } from '../middleware/auth.js';
@@ -10,7 +11,7 @@ import { scanFileForThreats } from '../utils/fileScan.js';
 
 const router = express.Router();
 
-const DOCUMENT_UPLOADS_ROOT = path.resolve(process.cwd(), 'uploads', 'documents');
+const DOCUMENT_UPLOADS_ROOT = uploadRoot('documents');
 const ALLOWED_DOCUMENT_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx']);
 
 function isPathInside(baseDir, targetPath) {
@@ -45,11 +46,7 @@ function resolveSafeDocumentPath(filePath) {
 // Configure multer for file uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadPath = path.join(process.cwd(), 'uploads', 'documents');
-    if (!fs.existsSync(uploadPath)) {
-      fs.mkdirSync(uploadPath, { recursive: true });
-    }
-    cb(null, uploadPath);
+    cb(null, uploadDir('documents'));
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -219,10 +216,7 @@ router.delete('/:id', authenticate, logActivity, async (req, res) => {
     }
 
     let archivedPath = document.filePath;
-    const archiveDirectory = path.join(process.cwd(), 'uploads', 'archive');
-    if (!fs.existsSync(archiveDirectory)) {
-      fs.mkdirSync(archiveDirectory, { recursive: true });
-    }
+    const archiveDirectory = uploadDir('archive');
 
     if (fs.existsSync(document.filePath)) {
       archivedPath = path.join(archiveDirectory, path.basename(document.filePath));
