@@ -448,6 +448,13 @@ const en: Record<string, string> = {
  'page.from_your_data': "from your data",
  'page.e_g__yellow_spots_on_wheat_leaves': "e.g. Yellow spots on wheat leaves",
  'page.provide_details_about_your_crop_issue': "Provide details about your crop issue, soil condition, or any agricultural question…",
+ 'page.notifications__f8': "Notifications (F8)",
+ 'page.notifications_alt_t': "Notifications alt+T",
+ 'page.toggle_dark_mode': "Toggle dark mode",
+ 'page.play_ambient_farm_sounds': "Play ambient farm sounds",
+ 'page.next_ambient_track': "Next ambient track",
+ 'page.next_track': "Next track",
+ 'page.farm_landscape': "Farm landscape",
 };
 
 // Helper: create full translation by merging with English fallback
@@ -905,6 +912,13 @@ const hi: Record<string, string> = full('hi', {
  'page.from_your_data': "आपके डेटा से",
  'page.e_g__yellow_spots_on_wheat_leaves': "जैसे गेहूँ की पत्तियों पर पीले धब्बे",
  'page.provide_details_about_your_crop_issue': "अपनी फ़सल की समस्या, मिट्टी की स्थिति या कृषि से जुड़ा सवाल विस्तार से लिखें…",
+ 'page.notifications__f8': "सूचनाएँ (F8)",
+ 'page.notifications_alt_t': "सूचनाएँ alt+T",
+ 'page.toggle_dark_mode': "डार्क मोड बदलें",
+ 'page.play_ambient_farm_sounds': "खेत के आसपास की आवाज़ें सुनें",
+ 'page.next_ambient_track': "अगली आवाज़ ट्रैक",
+ 'page.next_track': "अगला ट्रैक",
+ 'page.farm_landscape': "खेत का दृश्य",
 });
 
 const bn: Record<string, string> = full('bn', {
@@ -1538,6 +1552,13 @@ const te: Record<string, string> = full('te', {
  'page.from_your_data': "మీ డేటా నుంచి",
  'page.e_g__yellow_spots_on_wheat_leaves': "ఉదా. గోధుమ ఆకులపై పసుపు మచ్చలు",
  'page.provide_details_about_your_crop_issue': "మీ పంట సమస్య, నేల పరిస్థితి లేదా వ్యవసాయ ప్రశ్న గురించి వివరాలు ఇవ్వండి…",
+ 'page.notifications__f8': "నోటిఫికేషన్లు (F8)",
+ 'page.notifications_alt_t': "నోటిఫికేషన్లు alt+T",
+ 'page.toggle_dark_mode': "డార్క్ మోడ్ మార్చండి",
+ 'page.play_ambient_farm_sounds': "పొలం చుట్టుపక్కల శబ్దాలు వినండి",
+ 'page.next_ambient_track': "తదుపరి శబ్ద ట్రాక్",
+ 'page.next_track': "తదుపరి ట్రాక్",
+ 'page.farm_landscape': "పొలం దృశ్యం",
 });
 
 const ta: Record<string, string> = full('ta', {

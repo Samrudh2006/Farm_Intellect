@@ -433,5 +433,12 @@
   "page.farmer": "రైతు",
   "page.from_your_data": "మీ డేటా నుంచి",
   "page.e_g__yellow_spots_on_wheat_leaves": "ఉదా. గోధుమ ఆకులపై పసుపు మచ్చలు",
-  "page.provide_details_about_your_crop_issue": "మీ పంట సమస్య, నేల పరిస్థితి లేదా వ్యవసాయ ప్రశ్న గురించి వివరాలు ఇవ్వండి…"
+  "page.provide_details_about_your_crop_issue": "మీ పంట సమస్య, నేల పరిస్థితి లేదా వ్యవసాయ ప్రశ్న గురించి వివరాలు ఇవ్వండి…",
+  "page.notifications__f8": "నోటిఫికేషన్లు (F8)",
+  "page.notifications_alt_t": "నోటిఫికేషన్లు alt+T",
+  "page.toggle_dark_mode": "డార్క్ మోడ్ మార్చండి",
+  "page.play_ambient_farm_sounds": "పొలం చుట్టుపక్కల శబ్దాలు వినండి",
+  "page.next_ambient_track": "తదుపరి శబ్ద ట్రాక్",
+  "page.next_track": "తదుపరి ట్రాక్",
+  "page.farm_landscape": "పొలం దృశ్యం"
 }

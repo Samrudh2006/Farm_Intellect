@@ -433,5 +433,12 @@
   "page.farmer": "Farmer",
   "page.from_your_data": "from your data",
   "page.e_g__yellow_spots_on_wheat_leaves": "e.g. Yellow spots on wheat leaves",
-  "page.provide_details_about_your_crop_issue": "Provide details about your crop issue, soil condition, or any agricultural question…"
+  "page.provide_details_about_your_crop_issue": "Provide details about your crop issue, soil condition, or any agricultural question…",
+  "page.notifications__f8": "Notifications (F8)",
+  "page.notifications_alt_t": "Notifications alt+T",
+  "page.toggle_dark_mode": "Toggle dark mode",
+  "page.play_ambient_farm_sounds": "Play ambient farm sounds",
+  "page.next_ambient_track": "Next ambient track",
+  "page.next_track": "Next track",
+  "page.farm_landscape": "Farm landscape"
 }
