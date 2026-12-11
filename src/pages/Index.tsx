@@ -11,19 +11,11 @@ import { ScrollReveal, CountUp, ParallaxFloat } from "@/components/home/ScrollRe
 import { LanguageSelector } from "@/components/ui/language-selector";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
-  Wheat, Brain, CloudSun, Shield,
+  Wheat, CloudSun, Shield, Sprout, TrendingUp, Bug, Droplets, LineChart, ScanLine,
   ArrowRight, CheckCircle, Sparkles, Zap, BarChart3, Leaf, Play, X
 } from "lucide-react";
 import { getLandingStats, type LandingStatId } from "@/lib/landingStats";
 
-import aiRecommendationsImg from "@/assets/icons/ai-recommendations.webp";
-import weatherIntegrationImg from "@/assets/icons/weather-integration.webp";
-import yieldOptimizationImg from "@/assets/icons/yield-optimization.webp";
-import pestDiseaseControlImg from "@/assets/icons/pest-disease-control.webp";
-import smartIrrigationImg from "@/assets/icons/smart-irrigation.webp";
-import marketAnalyticsImg from "@/assets/icons/market-analytics.webp";
-import organicFarmingImg from "@/assets/icons/organic-farming.webp";
-import cropScannerImg from "@/assets/icons/crop-scanner.webp";
 import heroFarmingImg from "@/assets/hero-farming.webp";
 
 const fadeUp = {
@@ -68,7 +60,7 @@ const Index = () => {
       icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
-      image: aiRecommendationsImg,
+      icon: Sprout,
       title: t('landing.feature.ai.title'),
       description: t('landing.feature.ai.description'),
       borderColor: "border-border",
@@ -79,7 +71,7 @@ const Index = () => {
       icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
-      image: weatherIntegrationImg,
+      icon: CloudSun,
       title: t('landing.feature.weather.title'),
       description: t('landing.feature.weather.description'),
       borderColor: "border-border",
@@ -90,7 +82,7 @@ const Index = () => {
       icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
-      image: yieldOptimizationImg,
+      icon: TrendingUp,
       title: t('landing.feature.yield.title'),
       description: t('landing.feature.yield.description'),
       borderColor: "border-border",
@@ -101,7 +93,7 @@ const Index = () => {
       icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
-      image: pestDiseaseControlImg,
+      icon: Bug,
       title: t('landing.feature.pest.title'),
       description: t('landing.feature.pest.description'),
       borderColor: "border-border",
@@ -112,7 +104,7 @@ const Index = () => {
       icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
-      image: smartIrrigationImg,
+      icon: Droplets,
       title: t('landing.feature.irrigation.title'),
       description: t('landing.feature.irrigation.description'),
       borderColor: "border-border",
@@ -123,7 +115,7 @@ const Index = () => {
       icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
-      image: marketAnalyticsImg,
+      icon: LineChart,
       title: t('landing.feature.market.title'),
       description: t('landing.feature.market.description'),
       borderColor: "border-border",
@@ -134,7 +126,7 @@ const Index = () => {
       icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
-      image: organicFarmingImg,
+      icon: Leaf,
       title: t('landing.feature.organic.title'),
       description: t('landing.feature.organic.description'),
       borderColor: "border-border",
@@ -145,7 +137,7 @@ const Index = () => {
       icon: null,
       iconBg: "bg-muted",
       iconColor: "text-primary",
-      image: cropScannerImg,
+      icon: ScanLine,
       title: t('landing.feature.scanner.title'),
       description: t('landing.feature.scanner.description'),
       borderColor: "border-border",
@@ -153,6 +145,11 @@ const Index = () => {
       benefits: [t('landing.feature.scanner.benefit_1'), t('landing.feature.scanner.benefit_2'), t('landing.feature.scanner.benefit_3'), t('landing.feature.scanner.benefit_4')]
     },
   ];
+
+  const FeatureIcon = ({ index, className }: { index: number; className: string }) => {
+    const Icon = features[index].icon;
+    return <Icon className={className} strokeWidth={1.5} aria-hidden="true" />;
+  };
 
   // Counts come from the stored reference datasets, never from a marketing figure.
   const statIcons: Record<LandingStatId, typeof Wheat> = {
@@ -356,23 +353,7 @@ const Index = () => {
               >
                 <Card className={`${feature.borderColor} border text-center p-6 cursor-pointer h-full group hover:shadow-md transition-shadow duration-300`}>
                   <CardContent className="space-y-4 pt-6 flex flex-col items-center h-full">
-                    <motion.div
-                      whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
-                      transition={{ duration: 0.4 }}
-                      className="flex items-center justify-center w-32 h-32 mx-auto rounded-full overflow-hidden bg-white shadow-md"
-                    >
-                      {feature.image ? (
-                        <img 
-                          src={feature.image} 
-                          alt={feature.title}
-                          className="h-full w-full object-cover rounded-full"
-                        />
-                      ) : (
-                        <div className={`flex items-center justify-center w-full h-full rounded-full ${feature.iconBg}`}>
-                          <feature.icon className={`h-16 w-16 ${feature.iconColor}`} />
-                        </div>
-                      )}
-                    </motion.div>
+                    <feature.icon className="h-10 w-10 text-primary" strokeWidth={1.5} aria-hidden="true" />
                     <h3 className="text-lg font-semibold text-foreground">{feature.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed flex-1">{feature.description}</p>
                     <Button 
@@ -397,21 +378,8 @@ const Index = () => {
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <div className="flex items-center gap-4 mb-4">
-                <div className="flex items-center justify-center w-28 h-28 rounded-full overflow-hidden flex-shrink-0 bg-white shadow-md">
-                  {features[selectedFeature].image ? (
-                    <img 
-                      src={features[selectedFeature].image} 
-                      alt={features[selectedFeature].title}
-                      className="h-full w-full object-cover rounded-full"
-                    />
-                  ) : (
-                    <div className={`flex items-center justify-center w-full h-full rounded-full ${features[selectedFeature].iconBg}`}>
-                      {(() => {
-                        const Icon = features[selectedFeature].icon;
-                        return <Icon className={`h-12 w-12 ${features[selectedFeature].iconColor}`} />;
-                      })()}
-                    </div>
-                  )}
+                <div className="flex items-center justify-center w-14 h-14 flex-shrink-0">
+                  <FeatureIcon index={selectedFeature} className="h-10 w-10 text-primary" />
                 </div>
                 <div className="text-left">
                   <DialogTitle>{features[selectedFeature].title}</DialogTitle>
