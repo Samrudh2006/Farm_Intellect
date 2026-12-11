@@ -115,7 +115,7 @@ const AdminSettings = () => {
                     {i > 0 && <Separator className="mb-4" />}
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5"><Label>{item.label}</Label><p className="text-sm text-muted-foreground">{item.desc}</p></div>
-                      <Switch checked={bool(item.key)} onCheckedChange={v => updateSetting(item.key, v)} />
+                      <Switch aria-label={item.label} checked={bool(item.key)} onCheckedChange={v => updateSetting(item.key, v)} />
                     </div>
                   </div>
                 ))}
@@ -134,7 +134,7 @@ const AdminSettings = () => {
                     {i > 0 && <Separator className="mb-4" />}
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5"><Label>{item.label}</Label><p className="text-sm text-muted-foreground">{item.desc}</p></div>
-                      <Switch checked={bool(item.key)} onCheckedChange={v => updateSetting(item.key, v)} />
+                      <Switch aria-label={item.label} checked={bool(item.key)} onCheckedChange={v => updateSetting(item.key, v)} />
                     </div>
                   </div>
                 ))}

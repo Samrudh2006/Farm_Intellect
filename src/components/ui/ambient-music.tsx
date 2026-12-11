@@ -114,7 +114,7 @@ export const AmbientMusic = () => {
         variant="ghost"
         size="icon"
         onClick={nextTrack}
-        className="rounded-full bg-card/90 backdrop-blur-md shadow-lg border border-border hover:bg-primary/10 h-9 w-9 transition-all"
+        className="rounded-full bg-card/90 backdrop-blur-md shadow-lg border border-border hover:bg-primary/10 h-10 w-10 transition-all"
         title="Next track"
         aria-label="Next ambient track"
       >
