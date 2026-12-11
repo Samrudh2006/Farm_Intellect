@@ -499,5 +499,7 @@
   "fieldmap.optimal": "अनुकूल",
   "fieldmap.selectFieldForNdvi": "NDVI प्रोफ़ाइल देखने के लिए खेत चुनें",
   "fieldmap.ndviReference": "NDVI वर्गीकरण संदर्भ",
-  "fieldmap.ndviProfile": "फसल NDVI चरण प्रोफ़ाइल"
+  "fieldmap.ndviProfile": "फसल NDVI चरण प्रोफ़ाइल",
+  "fieldmap.detailsSuffix": "{{name}} विवरण",
+  "fieldmap.ndviReferenceDesc": "सामान्यीकृत वनस्पति अंतर सूचकांक — ISRO/Bhuvan · Sentinel-2 · MODIS मानक"
 }

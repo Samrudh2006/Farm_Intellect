@@ -517,6 +517,8 @@ const en: Record<string, string> = {
  "fieldmap.selectFieldForNdvi": "Select a field to view NDVI profile",
  "fieldmap.ndviReference": "NDVI Classification Reference",
  "fieldmap.ndviProfile": "Crop NDVI Stage Profile",
+ "fieldmap.detailsSuffix": "{{name}} Details",
+ "fieldmap.ndviReferenceDesc": "Normalized Difference Vegetation Index — ISRO/Bhuvan · Sentinel-2 · MODIS standards",
 };
 
 // Helper: create full translation by merging with English fallback
@@ -1042,6 +1044,8 @@ const hi: Record<string, string> = full('hi', {
  "fieldmap.selectFieldForNdvi": "NDVI प्रोफ़ाइल देखने के लिए खेत चुनें",
  "fieldmap.ndviReference": "NDVI वर्गीकरण संदर्भ",
  "fieldmap.ndviProfile": "फसल NDVI चरण प्रोफ़ाइल",
+ "fieldmap.detailsSuffix": "{{name}} विवरण",
+ "fieldmap.ndviReferenceDesc": "सामान्यीकृत वनस्पति अंतर सूचकांक — ISRO/Bhuvan · Sentinel-2 · MODIS मानक",
 });
 
 const bn: Record<string, string> = full('bn', {
@@ -2000,6 +2004,8 @@ const te: Record<string, string> = full('te', {
  "fieldmap.selectFieldForNdvi": "NDVI ప్రొఫైల్ చూడటానికి పొలాన్ని ఎంచుకోండి",
  "fieldmap.ndviReference": "NDVI వర్గీకరణ సూచిక",
  "fieldmap.ndviProfile": "పంట NDVI దశ ప్రొఫైల్",
+ "fieldmap.detailsSuffix": "{{name}} వివరాలు",
+ "fieldmap.ndviReferenceDesc": "సాధారణీకృత వృక్షసంపద తేడా సూచిక — ISRO/Bhuvan · Sentinel-2 · MODIS ప్రమాణాలు",
 });
 
 const ta: Record<string, string> = full('ta', {

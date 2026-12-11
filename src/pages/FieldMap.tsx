@@ -265,7 +265,7 @@ const FieldMap = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle>
-                      {fields.find(f => f.id === selectedField)?.name} Details
+                      {t('fieldmap.detailsSuffix', { name: fields.find(f => f.id === selectedField)?.name ?? '' })}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -367,7 +367,7 @@ const FieldMap = () => {
                   {t('fieldmap.ndviReference')}
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Normalized Difference Vegetation Index — ISRO/Bhuvan · Sentinel-2 · MODIS standards
+                  {t('fieldmap.ndviReferenceDesc')}
                 </p>
               </CardHeader>
               <CardContent className="space-y-1">

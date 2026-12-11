@@ -500,5 +500,7 @@
   "fieldmap.optimal": "Optimal",
   "fieldmap.selectFieldForNdvi": "Select a field to view NDVI profile",
   "fieldmap.ndviReference": "NDVI Classification Reference",
-  "fieldmap.ndviProfile": "Crop NDVI Stage Profile"
+  "fieldmap.ndviProfile": "Crop NDVI Stage Profile",
+  "fieldmap.detailsSuffix": "{{name}} Details",
+  "fieldmap.ndviReferenceDesc": "Normalized Difference Vegetation Index — ISRO/Bhuvan · Sentinel-2 · MODIS standards"
 }

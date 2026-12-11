@@ -499,5 +499,7 @@
   "fieldmap.optimal": "అనుకూలం",
   "fieldmap.selectFieldForNdvi": "NDVI ప్రొఫైల్ చూడటానికి పొలాన్ని ఎంచుకోండి",
   "fieldmap.ndviReference": "NDVI వర్గీకరణ సూచిక",
-  "fieldmap.ndviProfile": "పంట NDVI దశ ప్రొఫైల్"
+  "fieldmap.ndviProfile": "పంట NDVI దశ ప్రొఫైల్",
+  "fieldmap.detailsSuffix": "{{name}} వివరాలు",
+  "fieldmap.ndviReferenceDesc": "సాధారణీకృత వృక్షసంపద తేడా సూచిక — ISRO/Bhuvan · Sentinel-2 · MODIS ప్రమాణాలు"
 }
