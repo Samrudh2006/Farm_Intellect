@@ -605,7 +605,11 @@ const Login = () => {
                 </div>
                 <CardContent className="p-4">
                   <p className="text-sm text-muted-foreground leading-relaxed mb-3">{card.description}</p>
-                  <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" size="sm">{t("common.continue")}<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" /></Button>
+                  <Button
+                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                    size="sm"
+                    aria-label={`${t("common.continue")}: ${card.title}`}
+                  >{t("common.continue")}<ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" /></Button>
                 </CardContent>
               </Card>
             ))}
