@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { 
   LayoutDashboard, 
@@ -34,6 +34,21 @@ interface SidebarProps {
   onClose: () => void;
   userRole?: string;
 }
+
+/** True while the viewport is wide enough for the sidebar to be docked open. */
+const useDockedSidebar = () => {
+  const [docked, setDocked] = useState(() =>
+    typeof window === "undefined" ? false : window.matchMedia("(min-width: 768px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const apply = () => setDocked(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+  return docked;
+};
 
 const getNavigationItems = (t: (key: string) => string) => ({
   farmer: [
@@ -86,6 +101,20 @@ const getNavigationItems = (t: (key: string) => string) => ({
 });
 
 export const Sidebar = ({ isOpen, onClose, userRole = "farmer" }: SidebarProps) => {
+  const asideRef = useRef<HTMLElement | null>(null);
+  const docked = useDockedSidebar();
+
+  // Below md the drawer is off-canvas when closed. Without this its links stay in
+  // the tab order, so a keyboard user tabs through a menu they cannot see.
+  useEffect(() => {
+    const aside = asideRef.current;
+    if (!aside) return;
+    const hidden = !isOpen && !docked;
+    aside.toggleAttribute("inert", hidden);
+    if (hidden) aside.setAttribute("aria-hidden", "true");
+    else aside.removeAttribute("aria-hidden");
+  }, [isOpen, docked]);
+
   const { t } = useLanguage();
   const navigationItems = getNavigationItems(t);
   const items = navigationItems[userRole as keyof typeof navigationItems] || navigationItems.farmer;
@@ -116,6 +145,7 @@ export const Sidebar = ({ isOpen, onClose, userRole = "farmer" }: SidebarProps) 
       
       {/* Sidebar */}
       <aside
+        ref={asideRef}
         className={cn(
           "fixed left-0 top-[calc(1.5rem+4rem)] z-50 h-[calc(100vh-5.5rem)] w-64 transform border-r border-border bg-card transition-transform duration-200 ease-in-out md:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full"
