@@ -1,10 +1,24 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://farminggamma.vercel.app",
+const ALLOWED_ORIGINS = new Set([
+  "https://farminggamma.vercel.app",
+  "http://localhost:5173",
+  "http://localhost:3000",
+]);
+// A Vercel preview deployment of farming_gamma has its own origin per deploy.
+const PREVIEW_ORIGIN = /^https:\/\/farming-gamma-[a-z0-9-]+\.vercel\.app$/;
+
+const allowedOrigin = (origin: string | null): string =>
+  origin && (ALLOWED_ORIGINS.has(origin) || PREVIEW_ORIGIN.test(origin))
+    ? origin
+    : "https://farminggamma.vercel.app";
+
+const corsFor = (req: Request) => ({
+  "Access-Control-Allow-Origin": allowedOrigin(req.headers.get("Origin")),
+  "Vary": "Origin",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+});
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const SOURCE_NAME = "vegetablemarketprice.com (retail vegetable prices)";
@@ -18,6 +32,7 @@ async function fetchWithTimeout(url: string, ms = 5000) {
 }
 
 serve(async (req) => {
+  const corsHeaders = corsFor(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
