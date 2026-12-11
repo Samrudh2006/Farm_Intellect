@@ -15,7 +15,6 @@ import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { PushNotificationProvider } from "@/components/system/PushNotificationProvider";
 import { CookieConsentBanner } from "@/components/system/CookieConsentBanner";
 import { LottieSuccessOverlay } from "@/components/ui/lottie-success-overlay";
-import ServiceStatusBanner from "@/components/system/ServiceStatusBanner";
 import { useRoleGuard } from "@/hooks/useRoleGuard";
 import { type AppRole } from "@/lib/roles";
 import { publicRoutes, protectedRoutes, notFoundComponent, type LazyPage } from "@/routes/routeConfig";
@@ -141,7 +140,6 @@ const App = () => {
               <BrowserRouter basename={import.meta.env.BASE_URL}>
                 {/* Tricolour band: the first thing on the page, above the services banner */}
                 <div className="tricolor-bar w-full" aria-hidden="true" />
-                <ServiceStatusBanner />
                 <SeoHead schema="website" />
                 <PushNotificationProvider />
                 <AnimatedRoutes />
