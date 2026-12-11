@@ -39,6 +39,7 @@ import {
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { backupFilename, buildBackup, readLastExport, rememberExport } from "@/lib/dataExport";
 
 const Settings = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -46,6 +47,7 @@ const Settings = () => {
   const { toast } = useToast();
 
   // Biometric state
+  const [lastExportAt, setLastExportAt] = useState<string | null>(() => readLastExport());
   const [bioSupported, setBioSupported] = useState(false);
   const [bioFingerprintRegistered, setBioFingerprintRegistered] = useState(false);
   const [bioFaceRegistered, setBioFaceRegistered] = useState(false);
@@ -169,6 +171,26 @@ const Settings = () => {
       ...prev,
       [key]: value
     }));
+  };
+
+  const handleExport = (scope: "full" | "records") => {
+    const backup = buildBackup(scope);
+    const filename = backupFilename(scope);
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    rememberExport(backup.exportedAt);
+    setLastExportAt(backup.exportedAt);
+    toast({
+      title: "Backup downloaded",
+      description: `${filename} was saved to your downloads.`,
+    });
   };
 
   return (
@@ -715,20 +737,23 @@ const Settings = () => {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <p className="text-sm text-muted-foreground">
-                      Download a complete backup of your system data
+                      Download the records this browser holds for you: crops, polls, forum posts, field history, and in
+                      a full backup your saved location and consultation requests.
                     </p>
                     <div className="space-y-2">
-                      <Button className="w-full">
+                      <Button className="w-full" onClick={() => handleExport("full")}>
                         <Download className="h-4 w-4 mr-2" />
                         Download Full Backup
                       </Button>
-                      <Button variant="outline" className="w-full">
+                      <Button variant="outline" className="w-full" onClick={() => handleExport("records")}>
                         <Download className="h-4 w-4 mr-2" />
-                        Download User Data Only
+                        Download My Records Only
                       </Button>
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      Last backup: 2024-01-15 10:30 AM
+                      {lastExportAt
+                        ? `Last export from this browser: ${new Date(lastExportAt).toLocaleString("en-IN")}`
+                        : "No export has been made from this browser yet."}
                     </div>
                   </CardContent>
                 </Card>
@@ -742,17 +767,9 @@ const Settings = () => {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <p className="text-sm text-muted-foreground">
-                      Restore system data from a backup file
+                      Restoring from a backup file is not available yet, so this panel does not offer it. The export
+                      above is the copy to keep.
                     </p>
-                    <div className="space-y-2">
-                      <Button variant="outline" className="w-full">
-                        <Upload className="h-4 w-4 mr-2" />
-                        Select Backup File
-                      </Button>
-                      <Badge variant="destructive" className="w-full justify-center">
-                        ⚠️ This will overwrite existing data
-                      </Badge>
-                    </div>
                   </CardContent>
                 </Card>
               </div>
