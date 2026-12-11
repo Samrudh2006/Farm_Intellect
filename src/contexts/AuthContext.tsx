@@ -24,7 +24,7 @@ interface AuthContextType {
   profile: UserProfile | null;
   loading: boolean;
   signUpWithAadhaar: (aadhaar: string, passkey: string, metadata: { first_name: string; role: 'farmer' | 'merchant' | 'expert' | 'admin'; phone_number?: string; state?: string; district?: string; village?: string }) => Promise<{ error: Error | null }>;
-  signUpWithEmail: (email: string, password: string, metadata: { first_name: string; role: 'farmer' | 'merchant' | 'expert' | 'admin'; phone_number?: string; state?: string; district?: string; village?: string }) => Promise<{ error: Error | null }>;
+  signUpWithEmail: (email: string, password: string, metadata: { first_name: string; role: 'farmer' | 'merchant' | 'expert' | 'admin'; phone_number?: string; state?: string; district?: string; village?: string }) => Promise<{ error: Error | null; needsEmailConfirmation?: boolean }>;
   signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
   signInWithAadhaar: (aadhaar: string, passkey: string) => Promise<{ error: Error | null }>;
   signInWithPhoneOTP: (phone: string, role: string, name?: string) => Promise<{ otp: string; error: Error | null }>;
@@ -217,7 +217,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return { error: new Error("Sign-in is not available: the authentication service is not connected on this deployment.") };
     }
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
       options: {
@@ -240,7 +240,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
       return { error: enhancedError };
     }
-    return { error: null };
+    // With email confirmation on, signUp returns a user but no session. Saying
+    // "you are now logged in" in that case is false, so report which it was.
+    return { error: null, needsEmailConfirmation: !data.session };
   };
 
   const signInWithEmail = async (email: string, password: string) => {

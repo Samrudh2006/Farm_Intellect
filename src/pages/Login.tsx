@@ -196,7 +196,7 @@ const Login = () => {
       }
 
       setLoading(true);
-      const { error } = await signUpWithEmail(cleanEmail, formData.passkey, {
+      const { error, needsEmailConfirmation } = await signUpWithEmail(cleanEmail, formData.passkey, {
         first_name: formData.name,
         role: (selectedRole || "farmer") as 'farmer' | 'merchant' | 'expert' | 'admin',
         phone_number: formData.phone ? `+91${formData.phone}` : undefined,
@@ -218,6 +218,15 @@ const Login = () => {
         
         setFormError(errorDescription);
         toast({ title: "Signup Failed", description: errorDescription, variant: "destructive" });
+      } else if (needsEmailConfirmation) {
+        // No session yet: the account exists but Supabase wants the address
+        // confirmed first, so do not claim the person is signed in.
+        console.log("[v0] Signup succeeded, awaiting email confirmation");
+        toast({
+          title: "Account created",
+          description: "Check your email and confirm your address, then sign in.",
+        });
+        setIsLogin(true);
       } else {
         console.log("[v0] Signup successful, waiting for profile load...");
         toast({ title: "🎉 Account Created!", description: "You are now logged in" });
