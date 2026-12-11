@@ -2,7 +2,8 @@ import { useState, useRef } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -217,7 +218,7 @@ const Index = () => {
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Badge className="mb-4 inline-flex items-center gap-2 bg-accent/15 text-accent-foreground border-accent/30 text-sm px-4 py-1.5 backdrop-blur-sm" variant="outline">
+              <Badge className="mb-4 inline-flex items-center gap-2 bg-accent/15 text-foreground border-accent/30 text-sm px-4 py-1.5 backdrop-blur-sm" variant="outline">
                 <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true" className="shrink-0 rounded-[2px] ring-1 ring-black/10">
                   <rect width="16" height="3.67" y="0" fill="#FF9933" />
                   <rect width="16" height="3.67" y="3.67" fill="#FFFFFF" />
@@ -261,11 +262,15 @@ const Index = () => {
               transition={{ delay: 1.2 }}
               className="flex flex-col sm:flex-row gap-4 justify-center pt-6"
             >
-              <Link to="/login">
-                <Button size="lg" className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg glow-saffron text-base px-8 group font-semibold">
-                  {t('hero.cta')}
-                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                </Button>
+              <Link
+                to="/login"
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "w-full sm:w-auto inline-flex items-center justify-center bg-accent text-[rgb(18,23,33)] hover:bg-accent/90 shadow-lg glow-saffron text-base px-8 group font-semibold",
+                )}
+              >
+                {t('hero.cta')}
+                <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Button
                 size="lg"
