@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { apiFetch } from "@/lib/api";
+import { AddSensorDialog } from "@/components/farm/AddSensorDialog";
 import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { useToast } from "@/hooks/use-toast";
 
@@ -59,6 +60,10 @@ const Sensors = () => {
   const [sensors, setSensors] = useState<Sensor[]>([]);
   const [sensorsError, setSensorsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [addSensorOpen, setAddSensorOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [fieldOptions, setFieldOptions] = useState<{ id: string; name: string }[]>([]);
+  const reload = () => setReloadKey((key) => key + 1);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -109,7 +114,19 @@ const Sensors = () => {
       }
     };
     fetchSensors();
-  }, [toast]);
+  }, [toast, reloadKey]);
+
+  useEffect(() => {
+    const loadFieldOptions = async () => {
+      try {
+        const { fields: apiFields } = await apiFetch<{ fields: { id: string; name: string }[] }>("/api/farm/fields");
+        setFieldOptions((apiFields || []).map((field) => ({ id: String(field.id), name: field.name })));
+      } catch {
+        setFieldOptions([]);
+      }
+    };
+    void loadFieldOptions();
+  }, [reloadKey]);
 
   const filteredSensors = filterStatus === "all"
     ? sensors
@@ -142,7 +159,7 @@ const Sensors = () => {
                 Monitor soil conditions and environmental parameters across your fields
               </p>
             </div>
-            <Button>
+            <Button onClick={() => setAddSensorOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Add Sensor
             </Button>
@@ -305,6 +322,12 @@ const Sensors = () => {
           )}
         </div>
       </main>
+      <AddSensorDialog
+        open={addSensorOpen}
+        onOpenChange={setAddSensorOpen}
+        fields={fieldOptions}
+        onCreated={reload}
+      />
     </div>
   );
 };

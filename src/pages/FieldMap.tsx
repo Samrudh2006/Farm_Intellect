@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { ndviClassification, ndwiClassification, cropNDVIProfiles } from "@/data/satelliteData";
 import { apiFetch } from "@/lib/api";
+import { AddFieldDialog } from "@/components/farm/AddFieldDialog";
+import { AddSensorDialog } from "@/components/farm/AddSensorDialog";
 import { describeApiFailure } from "@/lib/apiErrorMessage";
 import { useToast } from "@/hooks/use-toast";
 
@@ -79,8 +81,13 @@ const FieldMap = () => {
   const [fields, setFields] = useState<Field[]>([]);
   const [fieldsError, setFieldsError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [addFieldOpen, setAddFieldOpen] = useState(false);
+  const [addSensorOpen, setAddSensorOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
 
   const getHealthColor = (health: number) => {
+    if (health < 0) return "text-muted-foreground";
     if (health >= 80) return "text-chakra";
     if (health >= 60) return "text-harvest";
     return "text-destructive";
@@ -104,7 +111,7 @@ const FieldMap = () => {
       }
     };
     fetchFields();
-  }, [toast, selectedField]);
+  }, [toast, selectedField, reloadKey]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -244,7 +251,7 @@ const FieldMap = () => {
                       </div>
                     </Button>
                   ))}
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="w-full" onClick={() => setAddFieldOpen(true)}>
                     <Plus className="h-4 w-4 mr-2" />
                     Add New Field
                   </Button>
@@ -278,7 +285,7 @@ const FieldMap = () => {
                             <div className="flex justify-between">
                               <span className="text-sm text-muted-foreground">Health Score</span>
                               <span className={`font-medium ${getHealthColor(field.health)}`}>
-                                {field.health}%
+                                {field.health < 0 ? "Not measured" : `${field.health}%`}
                               </span>
                             </div>
                           </div>
@@ -331,7 +338,7 @@ const FieldMap = () => {
                   <CardTitle>Quick Actions</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button variant="outline" className="w-full justify-start" onClick={() => setAddSensorOpen(true)}>
                     <Plus className="h-4 w-4 mr-2" />
                     Add Sensor
                   </Button>
@@ -470,6 +477,13 @@ const FieldMap = () => {
           />
         </div>
       </main>
+      <AddFieldDialog open={addFieldOpen} onOpenChange={setAddFieldOpen} onCreated={reload} />
+      <AddSensorDialog
+        open={addSensorOpen}
+        onOpenChange={setAddSensorOpen}
+        fields={fields.map((field) => ({ id: String(field.id), name: field.name }))}
+        onCreated={reload}
+      />
     </div>
   );
 };
