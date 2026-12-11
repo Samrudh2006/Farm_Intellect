@@ -34,7 +34,7 @@ interface Sensor {
   lastReading: string;
   value: number;
   unit: string;
-  optimal: { min: number; max: number };
+  optimal?: { min: number; max: number } | null;
   coordinates: { lat: number; lng: number };
 }
 
@@ -89,11 +89,15 @@ const Sensors = () => {
     return "text-destructive";
   };
 
-  const isValueOptimal = (value: number, optimal: { min: number; max: number }) => {
+  // The API does not always send an optimal range, and a sensor without one
+  // used to crash the whole page on optimal.min.
+  const isValueOptimal = (value: number, optimal?: { min: number; max: number } | null) => {
+    if (!optimal) return null;
     return value >= optimal.min && value <= optimal.max;
   };
 
-  const getValueStatus = (value: number, optimal: { min: number; max: number }) => {
+  const getValueStatus = (value: number, optimal?: { min: number; max: number } | null) => {
+    if (!optimal) return "No range set";
     if (value < optimal.min) return "Low";
     if (value > optimal.max) return "High";
     return "Optimal";
@@ -262,7 +266,7 @@ const Sensors = () => {
                     <div className="space-y-2">
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-muted-foreground">Current Reading</span>
-                        <Badge variant={isOptimal ? "default" : "destructive"}>
+                        <Badge variant={isOptimal === null ? "outline" : isOptimal ? "default" : "destructive"}>
                           {valueStatus}
                         </Badge>
                       </div>
@@ -270,7 +274,9 @@ const Sensors = () => {
                         {sensor.value} {sensor.unit}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        Optimal: {sensor.optimal.min} - {sensor.optimal.max} {sensor.unit}
+                        {sensor.optimal
+                          ? `Optimal: ${sensor.optimal.min} - ${sensor.optimal.max} ${sensor.unit}`
+                          : "No optimal range set for this sensor"}
                       </div>
                     </div>
 
