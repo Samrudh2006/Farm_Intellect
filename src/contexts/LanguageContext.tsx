@@ -204,6 +204,15 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
         if (!el.hasAttribute(attr)) continue;
         const currentValue = el.getAttribute(attr) ?? '';
         let englishSource = existing[attr];
+        if (englishSource) {
+          // The attribute has changed since we last looked at it. That is the app
+          // updating it - a toggle, a dynamic label - not us. Adopt the new text
+          // instead of forcing the first value we ever saw back onto it.
+          const applied = translateFromEnglish(englishSource);
+          if (currentValue !== applied && currentValue !== englishSource) {
+            englishSource = undefined;
+          }
+        }
         if (!englishSource) {
           englishSource = inferEnglishSource(currentValue) || undefined;
           if (!englishSource) continue;
