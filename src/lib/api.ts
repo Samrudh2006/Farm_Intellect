@@ -24,10 +24,17 @@ export const apiBaseUrl = getApiBaseUrl();
 export class ApiError extends Error {
   status: number;
   queued?: boolean;
+  /**
+   * Whether the request carried a Supabase session token. A 401 on a request
+   * that carried one is the server refusing a session the browser still holds,
+   * which is a different problem from a browser with no session at all.
+   */
+  hadSession?: boolean;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, hadSession?: boolean) {
     super(message);
     this.status = status;
+    this.hadSession = hadSession;
   }
 }
 
@@ -90,7 +97,7 @@ export const apiFetch = async <T>(path: string, init: RequestInit = {}): Promise
       // keep default message
     }
 
-    throw new ApiError(message, response.status);
+    throw new ApiError(message, response.status, Boolean(session?.access_token));
   }
 
   const contentType = response.headers.get("content-type") || "";
