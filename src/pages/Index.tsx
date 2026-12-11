@@ -184,18 +184,18 @@ const Index = () => {
         transition={{ duration: 0.5 }}
         className="border-b border-border bg-card/80 backdrop-blur sticky top-0 z-50"
       >
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-y-2">
           <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={t('header.app_title')}>
             <AshokaChakra size={36} />
-            <span className="text-lg font-bold text-foreground font-heading">{t('header.app_title')}</span>
+            <span className="text-base sm:text-lg font-bold text-foreground font-heading whitespace-nowrap">{t('header.app_title')}</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSelector />
-            <Link to="/login">
+            <Link to="/login" className="hidden sm:inline-flex">
               <Button variant="ghost" className="text-foreground hover:text-primary">{t('auth.signin')}</Button>
             </Link>
             <Link to="/login">
-              <Button className="bg-accent text-accent-foreground hover:bg-accent/90 shadow-md glow-saffron">
+              <Button className="bg-accent text-accent-foreground hover:bg-accent/90 shadow-md glow-saffron text-sm sm:text-base px-3 sm:px-4">
                 {t('landing.get_started')}
               </Button>
             </Link>
@@ -204,7 +204,7 @@ const Index = () => {
       </motion.header>
 
       {/* Hero Section with Background Image */}
-      <section className="relative py-16 lg:py-24 overflow-hidden min-h-[70vh] flex items-center">
+      <section className="relative py-12 lg:py-16 overflow-hidden min-h-[calc(100svh-109px)] sm:min-h-[calc(100svh-73px)] flex items-center">
         {/* Background Image */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <motion.img
