@@ -7,7 +7,7 @@
 
 /* 🇮🇳 India Tricolor Design System
    Saffron (top) • White (middle) • India Green (bottom) • Navy Blue (Ashoka Chakra)
-   Font: Poppins (Latin) + Noto Sans Devanagari (Hindi/Devanagari)
+   Font: system UI for Latin, Noto Sans for the Indic scripts
    All colors MUST be HSL.
 */
 
@@ -190,7 +190,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
     background-image: var(--gradient-tricolor-bg);
     background-attachment: fixed;
     min-height: 100vh;

@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Poppins', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
-        heading: ['Poppins', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans', 'sans-serif'],
+        heading: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

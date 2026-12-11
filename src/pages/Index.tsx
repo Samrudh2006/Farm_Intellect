@@ -66,89 +66,89 @@ const Index = () => {
   const features = [
     { 
       icon: null,
+      iconBg: "bg-muted",
+      iconColor: "text-primary",
       image: aiRecommendationsImg,
       title: t('landing.feature.ai.title'),
       description: t('landing.feature.ai.description'),
-      iconBg: "bg-orange-100 dark:bg-orange-900",
-      borderColor: "border-orange-400",
-      iconColor: "text-orange-600 dark:text-orange-300",
+      borderColor: "border-border",
       detailedDesc: t('landing.feature.ai.details'),
       benefits: [t('landing.feature.ai.benefit_1'), t('landing.feature.ai.benefit_2'), t('landing.feature.ai.benefit_3'), t('landing.feature.ai.benefit_4')]
     },
     { 
       icon: null,
+      iconBg: "bg-muted",
+      iconColor: "text-primary",
       image: weatherIntegrationImg,
       title: t('landing.feature.weather.title'),
       description: t('landing.feature.weather.description'),
-      iconBg: "bg-blue-100 dark:bg-blue-900",
-      borderColor: "border-blue-400",
-      iconColor: "text-blue-600 dark:text-blue-300",
+      borderColor: "border-border",
       detailedDesc: t('landing.feature.weather.details'),
       benefits: [t('landing.feature.weather.benefit_1'), t('landing.feature.weather.benefit_2'), t('landing.feature.weather.benefit_3'), t('landing.feature.weather.benefit_4')]
     },
     { 
       icon: null,
+      iconBg: "bg-muted",
+      iconColor: "text-primary",
       image: yieldOptimizationImg,
       title: t('landing.feature.yield.title'),
       description: t('landing.feature.yield.description'),
-      iconBg: "bg-green-100 dark:bg-green-900",
-      borderColor: "border-green-400",
-      iconColor: "text-green-600 dark:text-green-300",
+      borderColor: "border-border",
       detailedDesc: t('landing.feature.yield.details'),
       benefits: [t('landing.feature.yield.benefit_1'), t('landing.feature.yield.benefit_2'), t('landing.feature.yield.benefit_3'), t('landing.feature.yield.benefit_4')]
     },
     { 
       icon: null,
+      iconBg: "bg-muted",
+      iconColor: "text-primary",
       image: pestDiseaseControlImg,
       title: t('landing.feature.pest.title'),
       description: t('landing.feature.pest.description'),
-      iconBg: "bg-orange-100 dark:bg-orange-900",
-      borderColor: "border-orange-400",
-      iconColor: "text-orange-600 dark:text-orange-300",
+      borderColor: "border-border",
       detailedDesc: t('landing.feature.pest.details'),
       benefits: [t('landing.feature.pest.benefit_1'), t('landing.feature.pest.benefit_2'), t('landing.feature.pest.benefit_3'), t('landing.feature.pest.benefit_4')]
     },
     { 
       icon: null,
+      iconBg: "bg-muted",
+      iconColor: "text-primary",
       image: smartIrrigationImg,
       title: t('landing.feature.irrigation.title'),
       description: t('landing.feature.irrigation.description'),
-      iconBg: "bg-blue-100 dark:bg-blue-900",
-      borderColor: "border-blue-400",
-      iconColor: "text-blue-600 dark:text-blue-300",
+      borderColor: "border-border",
       detailedDesc: t('landing.feature.irrigation.details'),
       benefits: [t('landing.feature.irrigation.benefit_1'), t('landing.feature.irrigation.benefit_2'), t('landing.feature.irrigation.benefit_3'), t('landing.feature.irrigation.benefit_4')]
     },
     { 
       icon: null,
+      iconBg: "bg-muted",
+      iconColor: "text-primary",
       image: marketAnalyticsImg,
       title: t('landing.feature.market.title'),
       description: t('landing.feature.market.description'),
-      iconBg: "bg-green-100 dark:bg-green-900",
-      borderColor: "border-green-400",
-      iconColor: "text-green-600 dark:text-green-300",
+      borderColor: "border-border",
       detailedDesc: t('landing.feature.market.details'),
       benefits: [t('landing.feature.market.benefit_1'), t('landing.feature.market.benefit_2'), t('landing.feature.market.benefit_3'), t('landing.feature.market.benefit_4')]
     },
     { 
       icon: null,
+      iconBg: "bg-muted",
+      iconColor: "text-primary",
       image: organicFarmingImg,
       title: t('landing.feature.organic.title'),
       description: t('landing.feature.organic.description'),
-      iconBg: "bg-orange-100 dark:bg-orange-900",
-      borderColor: "border-orange-400",
-      iconColor: "text-orange-600 dark:text-orange-300",
+      borderColor: "border-border",
       detailedDesc: t('landing.feature.organic.details'),
       benefits: [t('landing.feature.organic.benefit_1'), t('landing.feature.organic.benefit_2'), t('landing.feature.organic.benefit_3'), t('landing.feature.organic.benefit_4')]
     },
     { 
       icon: null,
+      iconBg: "bg-muted",
+      iconColor: "text-primary",
       image: cropScannerImg,
       title: t('landing.feature.scanner.title'),
       description: t('landing.feature.scanner.description'),
-      iconBg: "bg-purple-100 dark:bg-purple-900",
-      borderColor: "border-purple-400",
-      iconColor: "text-purple-600 dark:text-purple-300",
+      borderColor: "border-border",
       detailedDesc: t('landing.feature.scanner.details'),
       benefits: [t('landing.feature.scanner.benefit_1'), t('landing.feature.scanner.benefit_2'), t('landing.feature.scanner.benefit_3'), t('landing.feature.scanner.benefit_4')]
     },
@@ -160,29 +160,22 @@ const Index = () => {
     mandi: BarChart3,
     diseases: Shield,
   };
-  const statStyles: Record<LandingStatId, { color: string; bg: string }> = {
-    crops: { color: "text-primary", bg: "bg-primary/10" },
-    mandi: { color: "text-accent-strong", bg: "bg-accent/10" },
-    diseases: { color: "text-navy", bg: "bg-navy/10" },
-  };
   const stats = getLandingStats().map((stat) => ({
     ...stat,
     icon: statIcons[stat.id],
-    ...statStyles[stat.id],
     label: t(stat.labelKey),
   }));
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden font-sans">
       {/* Tricolor top bar */}
-      <div className="tricolor-bar h-1.5" />
 
       {/* Header */}
       <motion.header
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5 }}
-        className="border-b border-border bg-card/80 backdrop-blur sticky top-0 z-50"
+        className="border-b border-border bg-card sticky top-0 z-50"
       >
         <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-y-2">
           <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={t('header.app_title')}>
@@ -195,7 +188,7 @@ const Index = () => {
               <Button variant="ghost" className="text-foreground hover:text-primary">{t('auth.signin')}</Button>
             </Link>
             <Link to="/login">
-              <Button className="bg-accent text-accent-foreground hover:bg-accent/90 shadow-md glow-saffron text-sm sm:text-base px-3 sm:px-4">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm sm:text-base px-3 sm:px-4">
                 {t('landing.get_started')}
               </Button>
             </Link>
@@ -219,7 +212,6 @@ const Index = () => {
             height={810}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background/90" />
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-accent/10" />
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
@@ -233,13 +225,13 @@ const Index = () => {
             >
               <div className="relative">
                 <AshokaChakra size={80} className="drop-shadow-lg" />
-                <div className="absolute -inset-4 rounded-full border-2 border-dashed border-navy/30 animate-[chakra-spin_20s_linear_infinite_reverse]" />
-                <div className="absolute -inset-8 rounded-full border border-accent/20 animate-[chakra-spin_30s_linear_infinite]" />
+                <div className="absolute -inset-4 rounded-full border border-dashed border-border animate-[chakra-spin_20s_linear_infinite_reverse]" />
+                <div className="absolute -inset-8 rounded-full border border-border/60 animate-[chakra-spin_30s_linear_infinite]" />
               </div>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Badge className="mb-4 bg-accent/15 text-accent-strong border-accent/30 text-sm px-4 py-1.5 backdrop-blur-sm" variant="outline">
+              <Badge className="mb-4 bg-muted text-muted-foreground border-border text-sm px-4 py-1.5" variant="outline">
                 {t('landing.proudly_indian_badge')}
               </Badge>
             </motion.div>
@@ -255,7 +247,7 @@ const Index = () => {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.8, duration: 0.5 }}
-                className="block text-gradient-tricolor mt-2"
+                className="block text-foreground mt-2"
               >
                 {t('hero.subtitle')}
               </motion.span>
@@ -277,7 +269,7 @@ const Index = () => {
               className="flex flex-col sm:flex-row gap-4 justify-center pt-6"
             >
               <Link to="/login">
-                <Button size="lg" className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg glow-saffron text-base px-8 group font-semibold">
+                <Button size="lg" className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 group font-semibold">
                   {t('hero.cta')}
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
@@ -285,7 +277,7 @@ const Index = () => {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto border-primary text-primary hover:bg-primary hover:text-primary-foreground text-base px-8 backdrop-blur-sm bg-background/50 font-semibold"
+                className="w-full sm:w-auto border-primary text-primary hover:bg-primary hover:text-primary-foreground text-base px-8 bg-card font-semibold"
                 onClick={() => setDemoOpen(true)}
               >
                 <Play className="mr-2 h-5 w-5" />
@@ -312,7 +304,7 @@ const Index = () => {
       </section>
 
       {/* SMS-for-feature-phones banner */}
-      <section className="py-14 lg:py-16 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-y border-primary/20">
+      <section className="py-14 lg:py-16 bg-muted/40 border-y border-border">
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left md:justify-between">
             <div className="max-w-2xl">
@@ -332,7 +324,7 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 lg:py-28 bg-gradient-to-b from-amber-50 via-orange-50 to-amber-50 relative">
+      <section className="py-16 lg:py-28 bg-background relative">
         <div className="container mx-auto px-4">
           <motion.div
             initial="hidden"
@@ -344,7 +336,7 @@ const Index = () => {
               <AshokaChakra size={32} animate={false} />
             </motion.div>
             <motion.h2 variants={fadeUp} custom={1} className="text-3xl lg:text-4xl font-bold mb-4 text-foreground font-heading">
-              {t('features.title')} <span className="text-gradient-tricolor">{t('features.highlight')}</span>
+              {t('features.title')} <span>{t('features.highlight')}</span>
             </motion.h2>
             <motion.p variants={fadeUp} custom={2} className="text-lg text-muted-foreground max-w-2xl mx-auto">
               {t('features.description')}
@@ -362,7 +354,7 @@ const Index = () => {
                 variants={scaleIn}
                 className="h-full"
               >
-                <Card className={`${feature.borderColor} border-2 text-center p-6 cursor-pointer h-full group hover:shadow-xl transition-all duration-300 hover:scale-105`}>
+                <Card className={`${feature.borderColor} border text-center p-6 cursor-pointer h-full group hover:shadow-md transition-shadow duration-300`}>
                   <CardContent className="space-y-4 pt-6 flex flex-col items-center h-full">
                     <motion.div
                       whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
@@ -465,7 +457,7 @@ const Index = () => {
               className="space-y-6"
             >
               <motion.h2 variants={fadeUp} custom={0} className="text-3xl lg:text-4xl font-bold text-foreground font-heading">
-                {t('landing.join_thousands')} <span className="text-gradient-tricolor">{t('landing.smart_farmers')}</span>
+                {t('landing.join_thousands')} <span>{t('landing.smart_farmers')}</span>
               </motion.h2>
               <motion.p variants={fadeUp} custom={1} className="text-lg text-muted-foreground">
                 {t('landing.join_description')}
@@ -495,7 +487,7 @@ const Index = () => {
               </div>
               <motion.div variants={fadeUp} custom={8}>
                 <Link to="/login">
-                  <Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg glow-saffron mt-4 group font-semibold">
+                  <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 mt-4 group font-semibold">
                     {t('landing.get_started_today')}
                     <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </Button>
@@ -504,15 +496,13 @@ const Index = () => {
             </motion.div>
 
             <ScrollReveal direction="right">
-              <Card className="p-8 border-border shadow-lg tricolor-card">
+              <Card className="p-8 border-border shadow-sm">
                 <div className="space-y-6">
                   {stats.map((stat, index) => (
                     <ScrollReveal key={stat.id} delay={index * 0.15} direction="right">
                       <div className="flex items-start gap-4">
                         <ParallaxFloat>
-                          <div className={`p-3 rounded-lg ${stat.bg}`}>
-                            <stat.icon className={`h-8 w-8 ${stat.color}`} />
-                          </div>
+                          <stat.icon className="h-7 w-7 text-primary" aria-hidden="true" />
                         </ParallaxFloat>
                         <div>
                           <CountUp
@@ -555,7 +545,6 @@ const Index = () => {
              </p>
           </motion.div>
         </div>
-        <div className="tricolor-bar h-1.5 mt-8" />
       </footer>
 
       {/* Demo Audio Modal */}
