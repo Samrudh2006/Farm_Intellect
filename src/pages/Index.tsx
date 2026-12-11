@@ -183,9 +183,6 @@ const Index = () => {
         </div>
       </motion.header>
 
-      {/* Tricolour rule under the header */}
-      <div className="tricolor-bar w-full" aria-hidden="true" />
-
       {/* Hero Section */}
       <section className="relative overflow-hidden pb-8 md:pb-16">
         {/* Photograph, full bleed, at its own aspect ratio: the hero follows the image */}
@@ -201,20 +198,6 @@ const Index = () => {
               fetchPriority="high"
               decoding="async"
             />
-          {/* Chakra seal straddling the photo/cream boundary */}
-          <div className="absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 z-10">
-            <motion.div
-              initial={{ scale: 0, rotate: -180 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ duration: 1, type: "spring", stiffness: 100 }}
-            >
-              <div className="rounded-full bg-background p-1.5 md:p-2">
-                <AshokaChakra size={72} className="md:hidden" />
-                <AshokaChakra size={104} className="hidden md:block" />
-              </div>
-            </motion.div>
-          </div>
-
           </div>
         <div className="container mx-auto px-4 relative z-10 pt-10 md:absolute md:top-[5%] md:right-[6%] md:w-[46%] md:px-0 md:pt-0 md:text-left">
           <div className="max-w-4xl mx-auto md:mx-0 space-y-3 md:space-y-3">
@@ -236,14 +219,14 @@ const Index = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-chakra leading-tight font-heading drop-shadow-sm"
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
             >
               {t('hero.title')}
               <motion.span
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.8, duration: 0.5 }}
-                className="block text-chakra mt-2 md:mt-1"
+                className="block text-foreground mt-2 md:mt-1"
               >
                 {t('hero.subtitle')}
               </motion.span>
@@ -334,7 +317,7 @@ const Index = () => {
             viewport={{ once: true, margin: "-100px" }}
             className="text-center mb-16"
           >
-            <motion.h2 variants={fadeUp} custom={1} className="text-3xl lg:text-4xl font-bold mb-4 text-chakra font-heading">
+            <motion.h2 variants={fadeUp} custom={1} className="text-3xl lg:text-4xl font-bold mb-4 text-foreground font-heading">
               {t('features.title')} <span>{t('features.highlight')}</span>
             </motion.h2>
             <motion.p variants={fadeUp} custom={2} className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -427,7 +410,7 @@ const Index = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              <motion.h2 variants={fadeUp} custom={0} className="text-3xl lg:text-4xl font-bold text-chakra font-heading">
+              <motion.h2 variants={fadeUp} custom={0} className="text-3xl lg:text-4xl font-bold text-foreground font-heading">
                 {t('landing.join_thousands')} <span>{t('landing.smart_farmers')}</span>
               </motion.h2>
               <motion.p variants={fadeUp} custom={1} className="text-lg text-muted-foreground">
@@ -478,7 +461,7 @@ const Index = () => {
                         <div>
                           <CountUp
                             target={stat.value}
-                            className="text-4xl font-bold text-chakra"
+                            className="text-4xl font-bold text-foreground"
                           />
                           <div className="text-sm font-medium text-foreground">{stat.label}</div>
                           <div className="text-sm text-muted-foreground">{stat.note}</div>

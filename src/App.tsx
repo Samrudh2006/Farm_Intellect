@@ -139,6 +139,8 @@ const App = () => {
               <Toaster />
               <Sonner />
               <BrowserRouter basename={import.meta.env.BASE_URL}>
+                {/* Tricolour band: the first thing on the page, above the services banner */}
+                <div className="tricolor-bar w-full" aria-hidden="true" />
                 <ServiceStatusBanner />
                 <SeoHead schema="website" />
                 <PushNotificationProvider />

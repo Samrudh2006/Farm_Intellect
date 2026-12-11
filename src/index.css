@@ -20,11 +20,6 @@
 }
 
 @layer base {
-  /* Headings carry the chakra navy; body copy stays near-black for contrast. */
-  h1, h2, h3, h4, h5, h6 {
-    color: hsl(var(--chakra));
-  }
-
   :root {
     /* Warm ivory/cream background — distinct from pure white */
     --background: 35 30% 97%;
@@ -281,7 +276,7 @@
   .tricolor-bar {
     /* Three flag bands, 3px, bounded top and bottom by a hairline so the white
        third reads as a band instead of vanishing into the cream page. */
-    height: 3px;
+    height: 4px;
     background: linear-gradient(90deg, hsl(var(--saffron)) 0 33.33%, hsl(var(--tricolor-white)) 33.33% 66.66%, hsl(var(--primary)) 66.66% 100%);
     border-top: 1px solid hsl(var(--border));
     border-bottom: 1px solid hsl(var(--border));
