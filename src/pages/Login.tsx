@@ -713,6 +713,7 @@ const Login = () => {
                           inputMode="numeric"
                           maxLength={1}
                           aria-label={`Verification code digit ${index + 1} of 6`}
+                          autoComplete={index === 0 ? "one-time-code" : "off"}
                           className="w-12 h-14 text-center text-xl font-bold"
                           value={digit}
                           onChange={(e) => handleOTPChange(index, e.target.value)}
@@ -842,6 +843,7 @@ const Login = () => {
                       inputMode="numeric"
                       maxLength={1}
                       aria-label={`Verification code digit ${index + 1} of 6`}
+                      autoComplete={index === 0 ? "one-time-code" : "off"}
                       className="w-12 h-14 text-center text-xl font-bold"
                       value={digit}
                       onChange={(e) => handleOTPChange(index, e.target.value)}
