@@ -42,7 +42,6 @@ const Login = () => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [resendTimer, setResendTimer] = useState(0);
   const [loginAttempts, setLoginAttempts] = useState(0);
-  const [isBlocked, setIsBlocked] = useState(false);
   // Inline validation: field-level messages plus one form-level message so a
   // failed sign-in is always visible on the page, not only in a toast.
   const [fieldErrors, setFieldErrors] = useState<{ phone?: string; email?: string; aadhaar?: string; passkey?: string; confirmPasskey?: string }>({});
@@ -121,36 +120,6 @@ const Login = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Rate limiting check
-    if (isBlocked) {
-      toast({ 
-        title: "Too Many Attempts", 
-        description: "Please wait 15 minutes before trying again", 
-        variant: "destructive" 
-      });
-      logSecurityEvent({
-        eventType: "LOGIN_BLOCKED_RATE_LIMIT",
-        severity: "high",
-        description: "User exceeded login attempts"
-      });
-      return;
-    }
-
-    if (loginAttempts >= 5) {
-      setIsBlocked(true);
-      toast({ 
-        title: "Account Temporarily Locked", 
-        description: "Too many failed login attempts. Please try again later.", 
-        variant: "destructive" 
-      });
-      logSecurityEvent({
-        eventType: "LOGIN_ATTEMPTS_EXCEEDED",
-        severity: "high",
-        description: "User exceeded 5 login attempts"
-      });
-      return;
-    }
-
     // TODO: Turnstile verification (once configured)
     // if (!turnstileToken) {
     //   toast({ 
@@ -1122,17 +1091,6 @@ const Login = () => {
                   </div>
                 )}
 
-                {/* Bot Protection - Cloudflare Turnstile (placeholder while configuring) */}
-                {isBlocked && (
-                  <div className="flex items-start gap-3 rounded-md bg-destructive/10 border border-destructive/30 p-3">
-                    <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                    <div className="text-sm text-destructive">
-                      <p className="font-medium">Account Temporarily Locked</p>
-                      <p className="text-xs mt-1">Too many failed login attempts. Please try again in 15 minutes.</p>
-                    </div>
-                  </div>
-                )}
-
                 {formError && (
                   <div role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3">
                     <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
@@ -1140,13 +1098,13 @@ const Login = () => {
                   </div>
                 )}
 
-                <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading || isBlocked}>
+                <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={loading}>
                   {loading ? (
                     <span className="flex items-center gap-2">
                       <span className="h-4 w-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
                       {t("common.loading")}
                     </span>
-                  ) : isBlocked ? "Account Locked" : isLogin ? t("auth.signin") : t("auth.signup")}
+                  ) : isLogin ? t("auth.signin") : t("auth.signup")}
                 </Button>
               </form>
 
