@@ -1044,7 +1044,7 @@ const Login = () => {
                   )}
                   {!isLogin && (
                     <p className="text-xs text-muted-foreground">
-                      We send a confirmation link here. Confirm it, then sign in.
+                      We use this address to sign you in.
                     </p>
                   )}
                 </div>
