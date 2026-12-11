@@ -146,7 +146,7 @@ const AdminUsers = () => {
       <main id="main-content" tabIndex={-1} className="md:ml-64 pt-16 p-6">
         <div className="max-w-7xl mx-auto space-y-6">
           <div>
-            <h1 className="text-3xl font-bold text-gradient-saffron-navy">👥 User Management</h1>
+            <h1 className="text-3xl font-bold text-gradient-saffron-navy">User Management</h1>
             <p className="text-muted-foreground mt-1">Manage all platform users and roles</p>
           </div>
 
@@ -262,9 +262,9 @@ const AdminUsers = () => {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="farmer">🌾 Farmer</SelectItem>
-                            <SelectItem value="merchant">🏢 Merchant</SelectItem>
-                            <SelectItem value="expert">🎓 Expert</SelectItem>
+                            <SelectItem value="farmer">Farmer</SelectItem>
+                            <SelectItem value="merchant">Merchant</SelectItem>
+                            <SelectItem value="expert">Expert</SelectItem>
                             <SelectItem value="admin">Admin</SelectItem>
                           </SelectContent>
                         </Select>
