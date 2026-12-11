@@ -8,6 +8,15 @@ import { logActivity } from '../middleware/activity.js';
 import prisma from '../config/database.js';
 import { logger } from '../utils/logger.js';
 import { scanFileForThreats } from '../utils/fileScan.js';
+import {
+  hasObjectStorage,
+  buildDocumentObjectKey,
+  putDocumentObject,
+  getDocumentObject,
+  moveDocumentObject,
+  parseObjectReference,
+  toObjectReference,
+} from '../services/document-storage.js';
 
 const router = express.Router();
 
@@ -106,12 +115,23 @@ router.post('/upload', authenticate, upload.single('document'), logActivity, asy
       return res.status(500).json({ error: 'File scan failed. Please try again later.' });
     }
 
+    // Object storage when it is configured, the instance temp path otherwise.
+    let storedFilePath = req.file.path;
+    if (hasObjectStorage) {
+      const objectKey = buildDocumentObjectKey(req.user.id, req.file.filename);
+      const stored = await putDocumentObject(objectKey, fs.readFileSync(req.file.path), req.file.mimetype);
+      if (stored) {
+        storedFilePath = toObjectReference(stored.bucket, stored.key);
+        safeUnlink(req.file.path);
+      }
+    }
+
     const document = await prisma.document.create({
       data: {
         userId: req.user.id,
         type,
         fileName: req.file.filename,
-        filePath: req.file.path,
+        filePath: storedFilePath,
         originalName: req.file.originalname,
         mimeType: req.file.mimetype,
         size: req.file.size
@@ -182,6 +202,17 @@ router.get('/download/:id', authenticate, async (req, res) => {
       return res.status(404).json({ error: 'Document not found' });
     }
 
+    const objectRef = parseObjectReference(document.filePath);
+    if (objectRef) {
+      const object = await getDocumentObject(objectRef.bucket, objectRef.key);
+      if (!object) {
+        return res.status(404).json({ error: 'File not found in storage' });
+      }
+      res.setHeader('Content-Type', document.mimeType || object.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(document.originalName)}"`);
+      return res.send(object.buffer);
+    }
+
     const safePath = resolveSafeDocumentPath(document.filePath);
     if (!safePath) {
       return res.status(400).json({ error: 'Invalid document path' });
@@ -215,12 +246,27 @@ router.delete('/:id', authenticate, logActivity, async (req, res) => {
       return res.status(404).json({ error: 'Document not found' });
     }
 
+    // Move the stored object when the row points at one. A source that is
+    // already gone leaves the row's location untouched instead of writing a
+    // location that never existed.
     let archivedPath = document.filePath;
-    const archiveDirectory = uploadDir('archive');
+    const objectRef = parseObjectReference(document.filePath);
 
-    if (fs.existsSync(document.filePath)) {
-      archivedPath = path.join(archiveDirectory, path.basename(document.filePath));
-      fs.renameSync(document.filePath, archivedPath);
+    if (objectRef) {
+      const moved = await moveDocumentObject(
+        objectRef.bucket,
+        objectRef.key,
+        `archive/${objectRef.key}`
+      );
+      if (moved) {
+        archivedPath = toObjectReference(moved.bucket, moved.key);
+      }
+    } else {
+      const archiveDirectory = uploadDir('archive');
+      if (fs.existsSync(document.filePath)) {
+        archivedPath = path.join(archiveDirectory, path.basename(document.filePath));
+        fs.renameSync(document.filePath, archivedPath);
+      }
     }
 
     await prisma.document.update({

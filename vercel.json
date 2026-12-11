@@ -150,5 +150,11 @@
   ],
   "regions": [
     "iad1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/ingestion",
+      "schedule": "0 2 * * *"
+    }
   ]
 }

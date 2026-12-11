@@ -24,6 +24,7 @@ import farmRoutes from './routes/farm.js';
 import marketRoutes from './routes/market.js';
 import pollRoutes from './routes/polls.js';
 import datasetRoutes from './routes/datasets.js';
+import cronRoutes from './routes/cron.js';
 import { scheduleIngestionJobs } from './jobs/ingestion.js';
 
 import { errorHandler } from './middleware/errorHandler.js';
@@ -147,6 +148,8 @@ if (FORCE_HTTPS) {
 }
 
 app.use(cors({ origin: allowedOrigin, credentials: true }));
+
+app.use('/cron', cronRoutes);
 
 // A missing database URL must not look like a broken deployment: answer with the
 // reason, and keep the health and metrics endpoints reachable.
