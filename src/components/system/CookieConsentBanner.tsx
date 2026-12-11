@@ -30,8 +30,8 @@ export const CookieConsentBanner = () => {
           Essential cookies run the app. Analytics cookies are optional.
         </p>
         <div className="flex shrink-0 gap-2">
-          <Button variant="outline" size="sm" className="h-8 px-3 text-xs" onClick={reject}>Essential only</Button>
-          <Button size="sm" className="h-8 px-3 text-xs" onClick={accept}>Accept all</Button>
+          <Button variant="outline" size="sm" className="h-8 px-3 text-xs max-md:min-h-[44px]" onClick={reject}>Essential only</Button>
+          <Button size="sm" className="h-8 px-3 text-xs max-md:min-h-[44px]" onClick={accept}>Accept all</Button>
         </div>
       </div>
     </div>

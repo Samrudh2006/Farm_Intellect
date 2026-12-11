@@ -167,17 +167,17 @@ const Index = () => {
         className="border-b border-border bg-card sticky top-0 z-50"
       >
         <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-y-2">
-          <Link to="/" className="flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={t('header.app_title')}>
+          <Link to="/" className="flex min-h-[44px] items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={t('header.app_title')}>
             <AshokaChakra size={36} />
             <span className="text-base sm:text-lg font-bold text-foreground font-heading whitespace-nowrap">{t('header.app_title')}</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSelector />
             <Link to="/login" className="hidden sm:inline-flex">
-              <Button variant="ghost" className="min-h-11 text-foreground hover:text-primary">{t('auth.signin')}</Button>
+              <Button variant="ghost" className="min-h-[44px] text-foreground hover:text-primary">{t('auth.signin')}</Button>
             </Link>
             <Link to="/login">
-              <Button className="min-h-11 bg-primary text-primary-foreground hover:bg-primary/90 text-sm sm:text-base px-3 sm:px-4">
+              <Button className="min-h-[44px] bg-primary text-primary-foreground hover:bg-primary/90 text-sm sm:text-base px-3 sm:px-4">
                 {t('landing.get_started')}
               </Button>
             </Link>
@@ -361,7 +361,7 @@ const Index = () => {
                       variant="outline" 
                       size="sm"
                       onClick={() => setSelectedFeature(index)}
-                      className="mt-2 min-h-11 w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                      className="mt-2 min-h-[44px] w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
                     >
                       {t('landing.know_more')}
                       <ArrowRight className="inline h-4 w-4 ml-1 -mt-0.5" aria-hidden="true" />

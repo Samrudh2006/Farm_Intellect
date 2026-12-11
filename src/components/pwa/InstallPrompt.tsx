@@ -82,7 +82,7 @@ export const InstallPrompt = () => {
                     <Button
                       size="sm"
                       onClick={handleInstall}
-                      className="bg-accent text-accent-foreground hover:bg-accent/90 glow-saffron text-xs gap-1.5"
+                      className="bg-accent text-accent-foreground hover:bg-accent/90 glow-saffron text-xs gap-1.5 max-md:min-h-[44px]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       Install App
@@ -91,7 +91,7 @@ export const InstallPrompt = () => {
                       size="sm"
                       variant="ghost"
                       onClick={() => setDismissed(true)}
-                      className="text-xs text-muted-foreground"
+                      className="text-xs text-muted-foreground max-md:min-h-[44px]"
                     >
                       Not now
                     </Button>
@@ -99,7 +99,7 @@ export const InstallPrompt = () => {
                 </div>
                 <button
                   onClick={() => setDismissed(true)}
-                  className="text-muted-foreground hover:text-foreground p-1"
+                  className="text-muted-foreground hover:text-foreground p-1 max-md:h-11 max-md:w-11"
                 >
                   <X className="h-4 w-4" />
                 </button>

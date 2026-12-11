@@ -114,7 +114,7 @@ const ServiceStatusBanner = () => {
         </span>
         <button
           type="button"
-          className="ml-auto rounded border border-amber-400 px-2 py-0.5 font-medium hover:bg-amber-100 disabled:opacity-60"
+          className="ml-auto rounded border border-amber-400 px-2 py-0.5 font-medium hover:bg-amber-100 disabled:opacity-60 max-md:min-h-[44px]"
           disabled={retrying}
           onClick={async () => {
             setRetrying(true);
@@ -127,7 +127,7 @@ const ServiceStatusBanner = () => {
         </button>
         <button
           type="button"
-          className="rounded px-2 py-0.5 text-amber-900 underline underline-offset-2"
+          className="rounded px-2 py-0.5 text-amber-900 underline underline-offset-2 max-md:min-h-[44px]"
           onClick={() => setDismissed(true)}
         >
           Dismiss
