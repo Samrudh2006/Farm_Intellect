@@ -101,7 +101,46 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static shell: the text a crawler, or anyone on a slow connection, reads before the app
+           mounts. React replaces this subtree on hydration. Keep it true to what the app does. -->
+      <header>
+        <h1>Farm Intellect: crop advice, weather, market prices and scheme matching for Indian farmers</h1>
+        <p>Farm Intellect is a free farming platform for India, built for a phone on a weak connection.</p>
+      </header>
+      <main>
+        <h2>What you can do with it</h2>
+        <section>
+          <h3>Crop and disease advice</h3>
+          <p>Ask about a crop or describe what you are seeing on a leaf. Answers come from a local
+            KCC and ICAR reference, and each one names the date that reference was recorded.</p>
+        </section>
+        <section>
+          <h3>Weather for your district</h3>
+          <p>Current conditions and a short forecast for the district saved in your profile.</p>
+        </section>
+        <section>
+          <h3>Retail vegetable prices</h3>
+          <p>Retail prices for your state, with the month each price was recorded. They are stored
+            figures, not a live mandi feed, and the page says so on every card.</p>
+        </section>
+        <section>
+          <h3>Government schemes</h3>
+          <p>Scheme matching from your state, district and crop, so you see the schemes that apply
+            to your farm rather than the whole list.</p>
+        </section>
+        <section>
+          <h3>Your farm record</h3>
+          <p>Crop plans, field history and reminders kept on your account, and readable offline once
+            the app has been opened on that device.</p>
+        </section>
+        <section>
+          <h3>Signing in</h3>
+          <p>Create an account with your email address and a passkey, choose farmer, merchant or
+            expert, and the dashboard you land on matches that choice.</p>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- SW registered in main.tsx -->
   </body>
