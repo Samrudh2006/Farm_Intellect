@@ -765,7 +765,7 @@ const Login = () => {
                           onChange={(e) => setNewPasskey(e.target.value)}
                           minLength={4}
                         />
-                        <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPasskey(!showPasskey)}>
+                        <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showPasskey ? "Hide passkey" : "Show passkey"} aria-pressed={showPasskey} onClick={() => setShowPasskey(!showPasskey)}>
                           {showPasskey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
@@ -1076,7 +1076,7 @@ const Login = () => {
                       required
                       minLength={4}
                     />
-                    <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPasskey(!showPasskey)}>
+                    <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showPasskey ? "Hide passkey" : "Show passkey"} aria-pressed={showPasskey} onClick={() => setShowPasskey(!showPasskey)}>
                       {showPasskey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
