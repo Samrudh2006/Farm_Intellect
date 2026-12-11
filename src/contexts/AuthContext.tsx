@@ -61,11 +61,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return null;
       }
 
-      // Parallel fetch: get profile and role simultaneously
-      const [profileResult, roleResult] = await Promise.all([
+      // Parallel fetch: get profile and role simultaneously. Bounded, because a
+      // stalled auth refresh makes these queries hang rather than fail, and a
+      // hang used to leave the route guard on its spinner for good.
+      const fetchOnce = () => Promise.all([
         supabase.from("profiles").select("*").eq("user_id", userId).single(),
         supabase.from("user_roles").select("role").eq("user_id", userId).single(),
       ]);
+      const withTimeout = (p: Promise<unknown>, ms: number) =>
+        Promise.race([p, new Promise((_, reject) => setTimeout(() => reject(new Error(`profile fetch timed out after ${ms}ms`)), ms))]);
+
+      let profileResult, roleResult;
+      try {
+        [profileResult, roleResult] = await withTimeout(fetchOnce(), 8000) as Awaited<ReturnType<typeof fetchOnce>>;
+      } catch (firstError) {
+        console.warn("[v0] Profile fetch did not settle, retrying once:", firstError);
+        [profileResult, roleResult] = await withTimeout(fetchOnce(), 8000) as Awaited<ReturnType<typeof fetchOnce>>;
+      }
 
       const { data: profileData, error: profileError } = profileResult;
       const { data: roleData, error: roleError } = roleResult;
@@ -145,19 +157,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      (_event, session) => {
         console.debug("[v0] Auth state changed:", { event: _event, hasSession: !!session });
         setSession(session);
         setUser(session?.user ?? null);
-        try {
-          if (session?.user) {
-            await fetchProfile(session.user.id);
-          } else {
-            setProfile(null);
-          }
-        } finally {
-          finishLoading();
-        }
+        // Do not await Supabase queries inside this callback: the client holds an
+        // internal lock while it runs, and a query awaited here can wait on that
+        // same lock forever. That was the blank screen - no request in flight, no
+        // error, the guard on its spinner. The fetch runs after the callback
+        // returns, so the lock is already released.
+        setTimeout(() => {
+          void (async () => {
+            try {
+              if (session?.user) {
+                await fetchProfile(session.user.id);
+              } else {
+                setProfile(null);
+              }
+            } finally {
+              finishLoading();
+            }
+          })();
+        }, 0);
       }
     );
 
