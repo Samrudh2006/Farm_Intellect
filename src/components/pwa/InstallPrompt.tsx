@@ -64,9 +64,9 @@ export const InstallPrompt = () => {
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 100, opacity: 0, scale: 0.9 }}
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-sm z-50"
+            className="fixed bottom-20 left-4 right-4 z-50 md:left-auto md:right-6 md:w-[384px] md:max-w-[calc(100vw-3rem)]"
           >
-            <div className="bg-card border border-border rounded-2xl shadow-xl p-4 tricolor-bar-top">
+            <div className="bg-card border border-border rounded-2xl shadow-xl p-4">
               <div className="flex items-start gap-3">
                 <div className="p-2 rounded-xl bg-primary/10 flex-shrink-0">
                   <Smartphone className="h-6 w-6 text-primary" />
