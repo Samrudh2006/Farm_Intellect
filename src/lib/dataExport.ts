@@ -8,6 +8,7 @@ import {
   getCropPlans,
   getExpertBookings,
   getFieldHistoryEntries,
+  getForumComments,
   getForumPosts,
   getGeoPreference,
   getPolls,
@@ -27,6 +28,7 @@ export function buildBackup(scope: BackupFile["scope"], now = new Date()): Backu
     cropPlans: getCropPlans(),
     polls: getPolls(),
     forumPosts: getForumPosts(),
+    forumComments: getForumComments(),
     fieldHistory: getFieldHistoryEntries(),
   };
 

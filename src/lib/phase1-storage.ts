@@ -171,12 +171,53 @@ export interface StoredForumPost {
   views: number;
 }
 
+export interface StoredForumComment {
+  id: string;
+  postId: string;
+  content: string;
+  createdAt: string;
+}
+
 const FORUM_KEY = "phase1-forum-posts";
+const FORUM_COMMENTS_KEY = "phase1-forum-comments";
+const FORUM_LIKES_KEY = "phase1-forum-liked-posts";
 
 export const getForumPosts = () => readFromStorage<StoredForumPost[]>(FORUM_KEY, []);
 
 export const saveForumPosts = (posts: StoredForumPost[]) => {
   writeToStorage(FORUM_KEY, posts);
+};
+
+export const getForumComments = (postId?: string) => {
+  const comments = readFromStorage<StoredForumComment[]>(FORUM_COMMENTS_KEY, []);
+  return postId ? comments.filter((comment) => comment.postId === postId) : comments;
+};
+
+export const appendForumComment = (comment: StoredForumComment) => {
+  writeToStorage(FORUM_COMMENTS_KEY, [...getForumComments(), comment]);
+};
+
+export const getLikedForumPostIds = () => readFromStorage<string[]>(FORUM_LIKES_KEY, []);
+
+/** Adds or removes the reader's like on a stored post, and keeps the post's like count in step. */
+export const toggleForumPostLike = (postId: string) => {
+  const liked = getLikedForumPostIds();
+  const alreadyLiked = liked.includes(postId);
+  const posts = getForumPosts();
+  const target = posts.find((post) => post.id === postId);
+  if (!target) return posts;
+
+  const updated = posts.map((post) =>
+    post.id === postId
+      ? { ...post, likes: Math.max(0, post.likes + (alreadyLiked ? -1 : 1)) }
+      : post
+  );
+  writeToStorage(FORUM_KEY, updated);
+  writeToStorage(
+    FORUM_LIKES_KEY,
+    alreadyLiked ? liked.filter((id) => id !== postId) : [...liked, postId]
+  );
+  return updated;
 };
 
 export const getDismissedAlertIds = () => readFromStorage<string[]>(DISMISSED_ALERTS_KEY, []);

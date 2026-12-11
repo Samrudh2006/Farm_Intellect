@@ -13,7 +13,7 @@ describe('data export', () => {
     expect(backup.scope).toBe('records');
     expect(backup.exportedAt).toBe('2026-12-11T05:00:00.000Z');
     expect(Object.keys(backup.records).sort()).toEqual(
-      ['cropPlans', 'fieldHistory', 'forumPosts', 'polls'].sort(),
+      ['cropPlans', 'fieldHistory', 'forumComments', 'forumPosts', 'polls'].sort(),
     );
     expect(backup.records.cropPlans).toEqual([]);
     expect(backup.records.polls).toEqual([]);
