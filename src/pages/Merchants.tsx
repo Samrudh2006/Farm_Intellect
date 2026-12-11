@@ -43,6 +43,8 @@ const Merchants = () => {
   const [prices, setPrices] = useState<CropPrice[]>([]);
   const [pricesLoading, setPricesLoading] = useState(true);
   const [pricesError, setPricesError] = useState<string | null>(null);
+  // Why there are no prices, when the answer is not "the market has none".
+  const [pricesHint, setPricesHint] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchMerchants = async () => {
@@ -84,7 +86,11 @@ const Merchants = () => {
     const fetchPrices = async () => {
       try {
         const state = (user.location || "").split(",").pop()?.trim() || "";
-        if (!state) { setPricesLoading(false); return; }
+        if (!state) {
+          setPricesHint("Market prices are quoted for your state. Add your state to your profile to see today's prices.");
+          setPricesLoading(false);
+          return;
+        }
         const { data, error } = await supabase.functions.invoke("market-prices", {
           body: { state }
         });
@@ -221,7 +227,7 @@ const Merchants = () => {
                 <Card>
                   <CardContent className="py-12 text-center text-muted-foreground">
                     <Wheat className="h-12 w-12 mx-auto mb-3 opacity-40" />
-                    <p>{pricesError ?? "No market prices are available right now."}</p>
+                    <p>{pricesError ?? pricesHint ?? "No market prices are available right now."}</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -280,7 +286,7 @@ const Merchants = () => {
                       </p>
                     </>
                   ) : (
-                    <p className="text-muted-foreground">{pricesError ?? "Highlights appear when live market prices are available."}</p>
+                    <p className="text-muted-foreground">{pricesError ?? pricesHint ?? "Highlights appear when live market prices are available."}</p>
                   )}
                 </CardContent>
               </Card>
