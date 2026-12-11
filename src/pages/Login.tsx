@@ -34,6 +34,7 @@ const Login = () => {
   const { user, profile, signUpWithEmail, signInWithEmail, signInWithPhoneOTP, verifyPhoneOTP } = useAuth();
 
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showPasskey, setShowPasskey] = useState(false);
@@ -44,6 +45,13 @@ const Login = () => {
   const [loginAttempts, setLoginAttempts] = useState(0);
   // Inline validation: field-level messages plus one form-level message so a
   // failed sign-in is always visible on the page, not only in a toast.
+  // Choosing a role swaps the card for the form. The button that had focus is
+  // removed with the old view, so without this focus falls to <body> and a
+  // keyboard user has to tab from the top of the page again.
+  useEffect(() => {
+    if (selectedRole) phoneInputRef.current?.focus();
+  }, [selectedRole]);
+
   const [fieldErrors, setFieldErrors] = useState<{ phone?: string; email?: string; aadhaar?: string; passkey?: string; confirmPasskey?: string }>({});
   const [formError, setFormError] = useState("");
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -960,8 +968,11 @@ const Login = () => {
                   <div className="flex">
                     <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-muted text-sm">+91</span>
                     <Input
+                      ref={phoneInputRef}
                       id="phone"
                       type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
                       placeholder="9876543210"
                       className="rounded-l-none"
                       maxLength={10}
