@@ -112,7 +112,7 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error("market-prices error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    return new Response(JSON.stringify({ error: "Could not load market prices right now" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

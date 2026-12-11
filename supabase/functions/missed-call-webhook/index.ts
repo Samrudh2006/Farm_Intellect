@@ -80,7 +80,8 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ ok: false, error: (error as Error).message }), {
+    console.error("missed-call-webhook error:", error);
+    return new Response(JSON.stringify({ ok: false, error: "Could not record the missed call" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

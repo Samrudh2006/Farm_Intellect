@@ -105,7 +105,7 @@ FEEDBACK>>>`;
 
     if (updateError) {
       console.error("analyze-feedback: could not update farmer_feedback:", updateError.message);
-      return new Response(JSON.stringify({ success: false, error: "Could not record the analysis", detail: updateError.message }), {
+      return new Response(JSON.stringify({ success: false, error: "Could not record the analysis" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
