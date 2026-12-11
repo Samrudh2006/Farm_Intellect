@@ -1,17 +1,13 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { Link } from "react-router-dom";
 import {
   Calendar,
   MapPin,
   Wheat,
-  Droplets,
-  Sun,
-  AlertTriangle,
-  TrendingUp,
-  Users,
-  Building2
+  Building2,
+  ArrowRight
 } from "lucide-react";
 
 const punjabCrops = [
@@ -19,69 +15,32 @@ const punjabCrops = [
     name: 'Wheat',
     varieties: ['PBW 725', 'HD 3226', 'WH 1105', 'PBW 502'],
     season: 'Rabi (Nov-Apr)',
-    avgYield: '48 q/ha',
-    marketPrice: '₹2,150/quintal',
-    waterReq: '400-450mm',
-    suitability: 95
+    waterReq: '400-450mm'
   },
   {
     name: 'Rice',
     varieties: ['PR 126', 'Pusa 44', 'PR 121', 'PB 1509'],
     season: 'Kharif (Jun-Oct)',
-    avgYield: '72 q/ha',
-    marketPrice: '₹3,200/quintal',
-    waterReq: '1200-1500mm',
-    suitability: 98
+    waterReq: '1200-1500mm'
   },
   {
     name: 'Cotton',
     varieties: ['RCH 134', 'MRC 7031', 'PCH 570', 'RCH 314'],
     season: 'Kharif (Apr-Nov)',
-    avgYield: '22 q/ha',
-    marketPrice: '₹6,200/quintal',
-    waterReq: '600-800mm',
-    suitability: 85
+    waterReq: '600-800mm'
   },
   {
     name: 'Sugarcane',
     varieties: ['Co 0238', 'CoPb 94', 'Co 118', 'CoPb 15'],
     season: 'Annual',
-    avgYield: '650 q/ha',
-    marketPrice: '₹370/quintal',
-    waterReq: '1500-2000mm',
-    suitability: 88
+    waterReq: '1500-2000mm'
   }
 ];
 
-const punjabSchemes = [
-  {
-    title: 'Punjab Crop Diversification Scheme',
-    amount: '₹17,500/hectare',
-    eligibility: 'Farmers shifting from Rice to alternative crops',
-    status: 'Active',
-    deadline: 'March 2024'
-  },
-  {
-    title: 'Direct Seeding of Rice (DSR) Incentive',
-    amount: '₹4,000/hectare',
-    eligibility: 'Farmers adopting DSR technology',
-    status: 'Active',
-    deadline: 'June 2024'
-  },
-  {
-    title: 'Happy Seeder Subsidy',
-    amount: '50% subsidy up to ₹1.39 lakh',
-    eligibility: 'Individual farmers and cooperative societies',
-    status: 'Active',
-    deadline: 'Ongoing'
-  },
-  {
-    title: 'Solar Irrigation Pump Subsidy',
-    amount: '85% subsidy for SC/ST, 75% for others',
-    eligibility: 'All farmers with irrigation needs',
-    status: 'Active',
-    deadline: 'December 2024'
-  }
+const punjabRegions = [
+  { name: 'Central Punjab', districts: 'Ludhiana, Patiala, Sangrur', crops: ['Wheat', 'Rice', 'Cotton'] },
+  { name: 'Malwa Region', districts: 'Bathinda, Mansa, Faridkot', crops: ['Cotton', 'Wheat', 'Oilseeds'] },
+  { name: 'Majha Region', districts: 'Amritsar, Tarn Taran, Gurdaspur', crops: ['Rice', 'Wheat', 'Sugarcane'] }
 ];
 
 const punjabCalendar = [
@@ -115,7 +74,8 @@ const PunjabSpecific = () => {
             Punjab Recommended Crop Varieties
           </CardTitle>
           <CardDescription>
-            High-yielding varieties suited for Punjab soil and climate conditions
+            Varieties grown in Punjab, with the season and the water each crop needs. Yields and
+            prices are not shown here because they depend on the season and the mandi.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -123,27 +83,13 @@ const PunjabSpecific = () => {
             {punjabCrops.map((crop, index) => (
               <Card key={index} className="border-l-4 border-l-primary">
                 <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">{crop.name}</CardTitle>
-                    <Badge className="bg-green-100 text-green-700">
-                      {crop.suitability}% suitable
-                    </Badge>
-                  </div>
-                  <Progress value={crop.suitability} className="h-2" />
+                  <CardTitle className="text-lg">{crop.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="grid gap-2 text-sm">
                     <div className="flex justify-between">
                       <span className="font-medium">Season:</span>
                       <span>{crop.season}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="font-medium">Avg Yield:</span>
-                      <span>{crop.avgYield}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="font-medium">Market Price:</span>
-                      <span className="text-green-600 font-medium">{crop.marketPrice}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="font-medium">Water Need:</span>
@@ -211,37 +157,18 @@ const PunjabSpecific = () => {
             State-specific agricultural schemes and subsidies
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            {punjabSchemes.map((scheme, index) => (
-              <Card key={index} className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-lg leading-tight">{scheme.title}</CardTitle>
-                      <div className="flex items-center gap-2 mt-2">
-                        <Badge variant="default">{scheme.status}</Badge>
-                        <span className="text-sm text-muted-foreground">
-                          Deadline: {scheme.deadline}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-green-600">{scheme.amount}</div>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    <strong>Eligibility:</strong> {scheme.eligibility}
-                  </p>
-                  <Button className="w-full" size="sm">
-                    Apply Now
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+        <CardContent className="space-y-3">
+          <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            No scheme details are recorded here. Subsidy amounts, eligibility and last dates change
+            with every state budget and season, so this page does not list any scheme, amount or
+            deadline until they are read from an official source.
           </div>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/schemes">
+              Open the scheme finder
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -250,82 +177,33 @@ const PunjabSpecific = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapPin className="h-5 w-5" />
-            District-wise Crop Suitability
+            District-wise Crops
           </CardTitle>
           <CardDescription>
-            Crop recommendations based on Punjab districts
+            The crops grown in each region. No suitability score is shown, because no survey
+            behind one is recorded here.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-3">
-            <Card className="border-l-4 border-l-green-500">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Central Punjab</CardTitle>
-                <CardDescription>Ludhiana, Patiala, Sangrur</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Wheat:</span>
-                    <Badge className="bg-green-100 text-green-700">Excellent</Badge>
+            {punjabRegions.map((region) => (
+              <Card key={region.name} className="border-l-4 border-l-primary">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">{region.name}</CardTitle>
+                  <CardDescription>{region.districts}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm font-medium">Crops grown here</p>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {region.crops.map((crop) => (
+                      <Badge key={crop} variant="outline" className="text-xs">
+                        {crop}
+                      </Badge>
+                    ))}
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Rice:</span>
-                    <Badge className="bg-green-100 text-green-700">Excellent</Badge>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Cotton:</span>
-                    <Badge className="bg-yellow-100 text-yellow-700">Good</Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-l-4 border-l-blue-500">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Malwa Region</CardTitle>
-                <CardDescription>Bathinda, Mansa, Faridkot</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Cotton:</span>
-                    <Badge className="bg-green-100 text-green-700">Excellent</Badge>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Wheat:</span>
-                    <Badge className="bg-green-100 text-green-700">Excellent</Badge>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Oilseeds:</span>
-                    <Badge className="bg-yellow-100 text-yellow-700">Good</Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-l-4 border-l-purple-500">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Majha Region</CardTitle>
-                <CardDescription>Amritsar, Tarn Taran, Gurdaspur</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Rice:</span>
-                    <Badge className="bg-green-100 text-green-700">Excellent</Badge>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Wheat:</span>
-                    <Badge className="bg-green-100 text-green-700">Excellent</Badge>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span>Sugarcane:</span>
-                    <Badge className="bg-yellow-100 text-yellow-700">Good</Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </CardContent>
       </Card>
