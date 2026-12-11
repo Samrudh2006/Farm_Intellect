@@ -160,6 +160,25 @@ export const appendExpertBooking = (booking: ExpertBooking) => {
   saveExpertBookings([booking, ...getExpertBookings()]);
 };
 
+export interface StoredForumPost {
+  id: string;
+  title: string;
+  content: string;
+  category: string;
+  tags: string[];
+  createdAt: string;
+  likes: number;
+  views: number;
+}
+
+const FORUM_KEY = "phase1-forum-posts";
+
+export const getForumPosts = () => readFromStorage<StoredForumPost[]>(FORUM_KEY, []);
+
+export const saveForumPosts = (posts: StoredForumPost[]) => {
+  writeToStorage(FORUM_KEY, posts);
+};
+
 export const getDismissedAlertIds = () => readFromStorage<string[]>(DISMISSED_ALERTS_KEY, []);
 
 export const dismissAlert = (alertId: string) => {
