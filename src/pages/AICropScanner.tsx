@@ -70,6 +70,7 @@ const AICropScanner = () => {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [scanResults, setScanResults] = useState<ScanResult | null>(null);
   const [cropType, setCropType] = useState("");
   const { toast } = useToast();
@@ -150,6 +151,7 @@ const AICropScanner = () => {
     }
 
     setScanning(true);
+    setScanError(null);
     try {
       const formData = new FormData();
       formData.append("image", selectedImage);
@@ -218,9 +220,18 @@ const AICropScanner = () => {
         description: `${scanResult.disease} detected with ${scanResult.confidence}% confidence`,
       });
     } catch (err: any) {
+      // Name what is actually wrong. A 5xx, a 404 or a failed connection means the
+      // analysis service is not answering on this deployment, not that the farmer's
+      // photo was bad, and nothing was analysed.
+      const status = typeof err?.status === "number" ? err.status : undefined;
+      const unavailable = status === undefined || status === 0 || status === 404 || status >= 500;
+      const message = unavailable
+        ? "Disease detection is unavailable on this deployment: the service that analyses the photo is not answering, so nothing was analysed and your photo was not processed."
+        : err?.message || "The photo could not be analysed.";
+      setScanError(message);
       toast({
         title: "Scan failed",
-        description: err?.message || "Unable to analyze the crop image.",
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -363,6 +374,10 @@ const AICropScanner = () => {
                           Select Image
                         </Button>
                       </div>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Photograph one leaf, filling the frame, in daylight. A whole field, a plant in a pot or a
+                        picture of anything else will not be identified.
+                      </p>
                     </div>
                   </div>
 
@@ -383,6 +398,15 @@ const AICropScanner = () => {
                       >
                         <X className="h-4 w-4" />
                       </Button>
+                    </div>
+                  )}
+
+                  {scanError && (
+                    <div
+                      role="alert"
+                      className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+                    >
+                      {scanError}
                     </div>
                   )}
 
