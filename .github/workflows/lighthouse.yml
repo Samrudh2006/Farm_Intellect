@@ -1,0 +1,25 @@
+# Lighthouse CI against the live site, so a score regression is caught instead
+# of discovered. Open source (lighthouse-ci, Apache 2.0) and free on public
+# GitHub Actions runners. Runs daily and on demand; it does not run on every
+# push because the live URL only changes when a deploy lands.
+name: Lighthouse CI
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # 08:00 IST daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Lighthouse CI against the live site
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true

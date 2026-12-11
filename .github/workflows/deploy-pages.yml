@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+      # The fallback branch deploys once so the mirror carries the fix before
+      # the pull request is merged. main stays the branch that keeps it current.
+      - fallback/pages-mirror
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -39,15 +42,57 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      # Pages serves the HTML with max-age=600, so a browser can hold the previous
+      # index.html for ten minutes after a deploy. Every build renames its hashed
+      # assets and a Pages deploy replaces the whole site, so that cached HTML would
+      # ask for files that no longer exist and the page would render unstyled.
+      # Keep the assets of earlier builds in the artifact until they age out.
+      - name: Restore previously published assets
+        uses: actions/cache/restore@v4
+        with:
+          path: .asset-history
+          key: published-assets-${{ github.run_id }}
+          restore-keys: |
+            published-assets-
+
       - name: Build
         run: npm run build
         env:
-          VITE_BASE_PATH: /farm-intellect-65/
+          VITE_BASE_PATH: /Farm_Intellect/
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          # The mirror has no serverless functions of its own. Point its AI
+          # calls at the production API instead of a relative /api, which would
+          # 404 here and break the features silently. When that API is down the
+          # app shows its service-status banner rather than a broken page.
+          VITE_API_BASE_URL: https://farm-intellect.onrender.com
+          VITE_SITE_URL: https://samrudh2006.github.io/Farm_Intellect/
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
+
+      # Carry every earlier hashed asset into this build, then remember the ones
+      # this build produced. Pruning is by age, not per deploy, so a cached HTML
+      # document from the last ten minutes always resolves its CSS and JS.
+      - name: Carry forward earlier hashed assets
+        run: |
+          mkdir -p .asset-history
+          cp -n dist/assets/* .asset-history/ 2>/dev/null || true
+          find .asset-history -type f -mtime +7 -delete
+          cp -n .asset-history/* dist/assets/ 2>/dev/null || true
+          echo "assets in this build: $(ls -1 dist/assets | wc -l)"
+          echo "assets remembered:    $(ls -1 .asset-history | wc -l)"
+
+      - name: Remember this build's assets
+        uses: actions/cache/save@v4
+        with:
+          path: .asset-history
+          key: published-assets-${{ github.run_id }}
+
+      # BrowserRouter deep links: an unknown path is answered with 404.html, so
+      # that document has to be the app shell for the router to resolve it.
+      - name: SPA fallback for deep links
+        run: cp dist/index.html dist/404.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

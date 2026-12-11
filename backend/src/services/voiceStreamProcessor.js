@@ -1,24 +1,31 @@
 /**
  * Real-time Voice Streaming Module
  * Supports chunked audio streaming and progressive response playback
+ *
+ * This module is browser-side: it needs WebAudio (AudioContext) and a DOM
+ * window, so it cannot run inside the API process. It is kept here as plain
+ * JavaScript rather than TypeScript so the backend source parses under
+ * node --check like every other file in the service.
  */
 
 import { logger } from '../utils/logger.js';
 
 export class VoiceStreamProcessor {
-  private stream: ReadableStream<Uint8Array> | null = null;
-  private audioContext: AudioContext | null = null;
-  private audioBuffer: Float32Array[] = [];
-  private isProcessing = false;
+  constructor() {
+    this.stream = null;
+    this.audioContext = null;
+    this.audioBuffer = [];
+    this.isProcessing = false;
+  }
 
   /**
    * Initialize WebAudio context for real-time processing
    */
-  async initializeAudioContext(): Promise<AudioContext> {
+  async initializeAudioContext() {
     if (this.audioContext) return this.audioContext;
 
     const audioContextClass =
-      typeof AudioContext !== 'undefined' ? AudioContext : (window as any).webkitAudioContext;
+      typeof AudioContext !== 'undefined' ? AudioContext : window.webkitAudioContext;
     this.audioContext = new audioContextClass();
     return this.audioContext;
   }
@@ -26,23 +33,20 @@ export class VoiceStreamProcessor {
   /**
    * Stream audio chunks and process in real-time
    */
-  async *streamAudioChunks(
-    arrayBuffer: ArrayBuffer,
-    chunkSize: number = 4096
-  ): AsyncGenerator<Uint8Array> {
+  async *streamAudioChunks(arrayBuffer, chunkSize = 4096) {
     const buffer = new Uint8Array(arrayBuffer);
     for (let i = 0; i < buffer.length; i += chunkSize) {
       const chunk = buffer.slice(i, i + chunkSize);
       yield chunk;
       // Small delay to simulate real-time streaming
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 10));
     }
   }
 
   /**
    * Decode audio data and prepare for streaming
    */
-  async decodeAudioStream(audioData: ArrayBuffer): Promise<AudioBuffer> {
+  async decodeAudioStream(audioData) {
     if (!this.audioContext) {
       await this.initializeAudioContext();
     }
@@ -66,36 +70,33 @@ export class VoiceStreamProcessor {
   /**
    * Play audio buffer with streaming visualization
    */
-  async playAudioStream(
-    audioBuffer: AudioBuffer,
-    onProgress?: (progress: number) => void
-  ): Promise<void> {
+  async playAudioStream(audioBuffer, onProgress) {
     if (!this.audioContext) {
       await this.initializeAudioContext();
     }
 
     return new Promise((resolve) => {
-      const source = this.audioContext!.createBufferSource();
+      const source = this.audioContext.createBufferSource();
       source.buffer = audioBuffer;
 
       // Add gain for volume control
-      const gainNode = this.audioContext!.createGain();
+      const gainNode = this.audioContext.createGain();
       gainNode.gain.value = 1.0;
 
       source.connect(gainNode);
-      gainNode.connect(this.audioContext!.destination);
+      gainNode.connect(this.audioContext.destination);
 
       // Update progress
       const updateInterval = setInterval(() => {
         if (source.playbackRate.value > 0) {
           const progress = (source.context.currentTime * 100) / audioBuffer.duration;
-          onProgress?.(Math.min(progress, 100));
+          if (onProgress) onProgress(Math.min(progress, 100));
         }
       }, 100);
 
       source.onended = () => {
         clearInterval(updateInterval);
-        onProgress?.(100);
+        if (onProgress) onProgress(100);
         resolve();
       };
 
@@ -106,13 +107,10 @@ export class VoiceStreamProcessor {
   /**
    * Get real-time audio levels for visualization
    */
-  async getAudioLevels(
-    audioBuffer: AudioBuffer,
-    bands: number = 32
-  ): Promise<number[]> {
+  async getAudioLevels(audioBuffer, bands = 32) {
     const rawData = audioBuffer.getChannelData(0);
     const blockSize = Math.floor(rawData.length / bands);
-    const levels: number[] = [];
+    const levels = [];
 
     for (let i = 0; i < bands; i++) {
       let sum = 0;
@@ -128,7 +126,7 @@ export class VoiceStreamProcessor {
   /**
    * Stop processing and cleanup
    */
-  stop(): void {
+  stop() {
     this.isProcessing = false;
     this.stream = null;
     this.audioBuffer = [];
