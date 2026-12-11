@@ -174,7 +174,7 @@ const Merchants = () => {
                       <CardHeader>
                         <div className="flex items-center gap-3">
                           <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                            <Store className="h-6 w-6 text-primary" />
+                            <Store className="h-6 w-6 text-chakra" />
                           </div>
                           <CardTitle className="text-lg">{merchant.name}</CardTitle>
                         </div>
@@ -230,14 +230,14 @@ const Merchants = () => {
                       <CardHeader>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <Wheat className="h-6 w-6 text-primary" />
+                            <Wheat className="h-6 w-6 text-chakra" />
                             <div>
                               <CardTitle>{price.crop}</CardTitle>
                               <CardDescription>{price.market}</CardDescription>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="text-2xl font-bold text-primary">₹{price.avgPrice}</div>
+                            <div className="text-2xl font-bold text-foreground">₹{price.avgPrice}</div>
                             <div className="text-sm text-muted-foreground">{price.unit}</div>
                           </div>
                         </div>
@@ -259,7 +259,7 @@ const Merchants = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-primary" />
+                    <TrendingUp className="h-5 w-5 text-chakra" />
                     Price Highlights
                   </CardTitle>
                   <CardDescription>Worked out from the live market prices shown in the Market Prices tab.</CardDescription>

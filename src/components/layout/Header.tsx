@@ -81,7 +81,7 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
             </Button>
 
             <div className="hidden md:flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
-              {!isOnline ? <WifiOff className="h-3.5 w-3.5 text-destructive" /> : <RefreshCw className="h-3.5 w-3.5 text-primary" />}
+              {!isOnline ? <WifiOff className="h-3.5 w-3.5 text-destructive" /> : <RefreshCw className="h-3.5 w-3.5 text-chakra" />}
               <span>{isOnline ? "Sync ready" : "Offline mode"}</span>
               {queuedCount > 0 && (
                 <Badge variant="secondary" className="ml-1 text-[10px]">
@@ -107,7 +107,7 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
                   <Button variant="ghost" className="flex items-center gap-2">
                     <User className="h-5 w-5" />
                     <span className="hidden sm:inline">{user.name}</span>
-                    <Badge variant="secondary" className="hidden sm:inline bg-primary/10 text-primary border-primary/20">
+                    <Badge variant="secondary" className="hidden sm:inline bg-primary/10 text-chakra border-primary/20">
                       {user.role}
                     </Badge>
                   </Button>

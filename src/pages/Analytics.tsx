@@ -98,7 +98,7 @@ const Analytics = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Database className="h-5 w-5 text-primary" />
+                    <Database className="h-5 w-5 text-chakra" />
                     Datasets the app ships with
                   </CardTitle>
                 </CardHeader>
@@ -136,7 +136,7 @@ const Analytics = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Info className="h-5 w-5 text-primary" />
+                    <Info className="h-5 w-5 text-chakra" />
                     Nothing here is measured from farm records
                   </CardTitle>
                 </CardHeader>

@@ -244,7 +244,7 @@ const Settings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Globe className="h-5 w-5 text-primary" />
+                      <Globe className="h-5 w-5 text-chakra" />
                       Site Configuration
                     </CardTitle>
                   </CardHeader>
@@ -298,7 +298,7 @@ const Settings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Palette className="h-5 w-5 text-primary" />
+                      <Palette className="h-5 w-5 text-chakra" />
                       Appearance
                     </CardTitle>
                   </CardHeader>
@@ -326,7 +326,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Bell className="h-5 w-5 text-primary" />
+                    <Bell className="h-5 w-5 text-chakra" />
                     Notification Preferences
                   </CardTitle>
                 </CardHeader>
@@ -386,7 +386,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Fingerprint className="h-5 w-5 text-primary" />
+                    <Fingerprint className="h-5 w-5 text-chakra" />
                     Biometric Login
                   </CardTitle>
                 </CardHeader>
@@ -409,7 +409,7 @@ const Settings = () => {
                       {bioPrompt && (
                         <div className="p-4 border-2 border-primary/30 rounded-lg bg-primary/5 space-y-3">
                           <p className="text-sm font-medium flex items-center gap-2">
-                            {bioPrompt.kind === "fingerprint" ? <Fingerprint className="h-4 w-4 text-primary" /> : <ScanFace className="h-4 w-4 text-primary" />}
+                            {bioPrompt.kind === "fingerprint" ? <Fingerprint className="h-4 w-4 text-chakra" /> : <ScanFace className="h-4 w-4 text-chakra" />}
                             Verify your identity to register {bioPrompt.kind === "fingerprint" ? "fingerprint" : "Face ID"}
                           </p>
                           <p className="text-xs text-muted-foreground">Enter your Aadhaar and Passkey to confirm it's you before enrolling your biometric.</p>
@@ -556,7 +556,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Shield className="h-5 w-5 text-primary" />
+                    <Shield className="h-5 w-5 text-chakra" />
                     Security Settings
                   </CardTitle>
                 </CardHeader>
@@ -622,7 +622,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Database className="h-5 w-5 text-primary" />
+                    <Database className="h-5 w-5 text-chakra" />
                     System Configuration
                   </CardTitle>
                 </CardHeader>
@@ -679,7 +679,7 @@ const Settings = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <SettingsIcon className="h-5 w-5 text-primary" />
+                    <SettingsIcon className="h-5 w-5 text-chakra" />
                     AI & Machine Learning
                   </CardTitle>
                 </CardHeader>
@@ -730,7 +730,7 @@ const Settings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Download className="h-5 w-5 text-primary" />
+                      <Download className="h-5 w-5 text-chakra" />
                       Data Backup
                     </CardTitle>
                   </CardHeader>
@@ -760,7 +760,7 @@ const Settings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Upload className="h-5 w-5 text-primary" />
+                      <Upload className="h-5 w-5 text-chakra" />
                       Data Restore
                     </CardTitle>
                   </CardHeader>

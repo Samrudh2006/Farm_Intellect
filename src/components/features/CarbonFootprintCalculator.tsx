@@ -112,7 +112,7 @@ export const CarbonFootprintCalculator = () => {
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Leaf className="h-5 w-5 text-primary" />
+          <Leaf className="h-5 w-5 text-chakra" />
           Carbon footprint estimate
         </CardTitle>
         <p className="text-sm text-muted-foreground">

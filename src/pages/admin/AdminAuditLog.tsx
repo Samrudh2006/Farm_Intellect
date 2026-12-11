@@ -42,9 +42,9 @@ const AdminAuditLog = () => {
 
   const getTypeBadgeColor = (type: string) => {
     const colors: Record<string, string> = {
-      login: "bg-primary/10 text-primary",
+      login: "bg-primary/10 text-chakra",
       system: "bg-muted text-muted-foreground",
-      deal: "bg-accent/10 text-accent",
+      deal: "bg-accent/10 text-chakra",
       consultation: "bg-navy/10 text-navy",
     };
     return colors[type] || "bg-secondary text-secondary-foreground";
@@ -58,7 +58,7 @@ const AdminAuditLog = () => {
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Activity className="h-8 w-8 text-primary" />
+              <Activity className="h-8 w-8 text-chakra" />
               <h1 className="text-3xl font-bold text-gradient-tricolor">Audit Log</h1>
             </div>
             <Button variant="outline" onClick={fetchLogs}>

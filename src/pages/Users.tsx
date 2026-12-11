@@ -38,7 +38,7 @@ const Users = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <UsersIcon className="h-5 w-5 text-primary" />
+                <UsersIcon className="h-5 w-5 text-chakra" />
                 Your account
               </CardTitle>
             </CardHeader>
@@ -78,7 +78,7 @@ const Users = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Shield className="h-5 w-5 text-primary" />
+                <Shield className="h-5 w-5 text-chakra" />
                 User directory
               </CardTitle>
             </CardHeader>

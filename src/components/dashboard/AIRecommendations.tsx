@@ -53,7 +53,7 @@ export const AIRecommendations = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Brain className="h-5 w-5 text-primary" />
+          <Brain className="h-5 w-5 text-chakra" />
           Your crop records
         </CardTitle>
       </CardHeader>
@@ -85,7 +85,7 @@ export const AIRecommendations = () => {
               <div key={crop.id} className="space-y-3 p-4 rounded-lg border border-border bg-card/50">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <Wheat className="h-5 w-5 text-primary" />
+                    <Wheat className="h-5 w-5 text-chakra" />
                     <div>
                       <h4 className="font-medium">{crop.crop_name}</h4>
                       <p className="text-sm text-muted-foreground">

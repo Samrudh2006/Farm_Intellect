@@ -61,7 +61,7 @@ export const ExpertConsultationWorkflow = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Stethoscope className="h-5 w-5 text-primary" />
+            <Stethoscope className="h-5 w-5 text-chakra" />
             Expert booking & consultation workflow
           </CardTitle>
           <CardDescription>
@@ -123,7 +123,7 @@ export const ExpertConsultationWorkflow = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CalendarDays className="h-5 w-5 text-primary" />
+            <CalendarDays className="h-5 w-5 text-chakra" />
             Consultation timeline
           </CardTitle>
           <CardDescription>

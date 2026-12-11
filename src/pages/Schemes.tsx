@@ -445,7 +445,7 @@ const Schemes = () => {
           <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-background to-accent/10">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-primary" />
+                <Award className="h-5 w-5 text-chakra" />
                 Run the eligibility wizard
               </CardTitle>
               <CardDescription>
@@ -605,7 +605,7 @@ const Schemes = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-primary" />
+                <ShieldCheck className="h-5 w-5 text-chakra" />
                 Best-fit schemes right now
               </CardTitle>
               <CardDescription>
@@ -676,7 +676,7 @@ const Schemes = () => {
                       <div className="mt-3 space-y-2">
                         {recommendation.reasons.map((reason) => (
                           <div key={reason} className="flex items-start gap-2 text-sm text-muted-foreground">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-chakra" />
                             <span>{reason}</span>
                           </div>
                         ))}
@@ -772,7 +772,7 @@ const Schemes = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-lg font-bold text-primary">{scheme.amount}</div>
+                      <div className="text-lg font-bold text-chakra">{scheme.amount}</div>
                     </div>
                   </div>
 
@@ -807,13 +807,13 @@ const Schemes = () => {
                   {recommendation && recommendation.reasons.length > 0 && (
                     <div className="space-y-2">
                       <h4 className="flex items-center gap-2 text-sm font-medium">
-                        <Info className="h-4 w-4 text-primary" />
+                        <Info className="h-4 w-4 text-chakra" />
                         Why this is recommended
                       </h4>
                       <ul className="space-y-1 text-sm text-muted-foreground">
                         {recommendation.reasons.map((reason) => (
                           <li key={reason} className="flex items-start gap-2">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 text-chakra" />
                             <span>{reason}</span>
                           </li>
                         ))}

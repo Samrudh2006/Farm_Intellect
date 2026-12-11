@@ -315,7 +315,7 @@ export const PersonalizedCropPlanner = () => {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-2">
               <CardTitle className="flex items-center gap-2 text-2xl">
-                <Sparkles className="h-6 w-6 text-primary" />
+                <Sparkles className="h-6 w-6 text-chakra" />
                 Personalized Crop Planner
               </CardTitle>
               <CardDescription className="max-w-2xl text-sm md:text-base">
@@ -341,7 +341,7 @@ export const PersonalizedCropPlanner = () => {
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border bg-background/80 p-4">
               <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <Leaf className="h-4 w-4 text-primary" />
+                <Leaf className="h-4 w-4 text-chakra" />
                 Active plans
               </div>
               <div className="mt-3 text-3xl font-bold">{plannerSummary.totalPlans}</div>
@@ -371,7 +371,7 @@ export const PersonalizedCropPlanner = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-primary" />
+              <TrendingUp className="h-5 w-5 text-chakra" />
               Recommended crops for your next cycle
             </CardTitle>
             <CardDescription>
@@ -428,7 +428,7 @@ export const PersonalizedCropPlanner = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <PlusCircle className="h-5 w-5 text-primary" />
+              <PlusCircle className="h-5 w-5 text-chakra" />
               Create a custom field plan
             </CardTitle>
             <CardDescription>
@@ -502,7 +502,7 @@ export const PersonalizedCropPlanner = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Leaf className="h-5 w-5 text-primary" />
+            <Leaf className="h-5 w-5 text-chakra" />
             Saved crop plans
           </CardTitle>
           <CardDescription>
@@ -576,7 +576,7 @@ export const PersonalizedCropPlanner = () => {
                           onClick={() => toggleReminder(plan.id, reminder.id)}
                           className="flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:border-primary/40"
                         >
-                          <CheckCircle2 className={`mt-0.5 h-4 w-4 ${reminder.completed ? "text-primary" : "text-muted-foreground"}`} />
+                          <CheckCircle2 className={`mt-0.5 h-4 w-4 ${reminder.completed ? "text-chakra" : "text-muted-foreground"}`} />
                           <div className="flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="font-medium">{reminder.task}</p>

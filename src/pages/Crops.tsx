@@ -225,7 +225,7 @@ const Crops = () => {
                           <CardHeader>
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <Wheat className="h-5 w-5 text-primary" />
+                                <Wheat className="h-5 w-5 text-chakra" />
                                 <CardTitle className="text-lg">{crop.crop_name}</CardTitle>
                               </div>
                               <Badge variant={status === "harvested" ? "secondary" : status === "failed" ? "destructive" : "default"}>

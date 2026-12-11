@@ -71,7 +71,7 @@ export const KnowledgeHub = () => {
       <Card className="bg-gradient-to-r from-primary/5 via-background to-accent/5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-primary" />
+            <BookOpen className="h-5 w-5 text-chakra" />
             Knowledge Hub (ज्ञान केंद्र)
           </CardTitle>
         </CardHeader>
@@ -105,7 +105,7 @@ export const KnowledgeHub = () => {
         {/* Podcasts Tab */}
         <TabsContent value="podcasts" className="space-y-4">
           <h3 className="text-xl font-semibold flex items-center gap-2">
-            <Headphones className="h-5 w-5 text-primary" />
+            <Headphones className="h-5 w-5 text-chakra" />
             AI-Generated Podcasts
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -124,7 +124,7 @@ export const KnowledgeHub = () => {
                       {playingPodcast === podcast.id ? (
                         <Pause className="h-8 w-8" />
                       ) : (
-                        <PlayCircle className="h-8 w-8 text-primary" />
+                        <PlayCircle className="h-8 w-8 text-chakra" />
                       )}
                     </div>
                     <div className="flex-1">
@@ -168,7 +168,7 @@ export const KnowledgeHub = () => {
         {/* Infographics Tab */}
         <TabsContent value="infographics" className="space-y-4">
           <h3 className="text-xl font-semibold flex items-center gap-2">
-            <Image className="h-5 w-5 text-primary" />
+            <Image className="h-5 w-5 text-chakra" />
             Visual Guides & Infographics
           </h3>
           <div className="grid grid-cols-1 gap-6">
@@ -205,7 +205,7 @@ export const KnowledgeHub = () => {
         {/* Slides Tab */}
         <TabsContent value="slides" className="space-y-4">
           <h3 className="text-xl font-semibold flex items-center gap-2">
-            <FileText className="h-5 w-5 text-primary" />
+            <FileText className="h-5 w-5 text-chakra" />
             Presentation Slides
           </h3>
           <div className="grid grid-cols-1 gap-6">
@@ -218,7 +218,7 @@ export const KnowledgeHub = () => {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full">
+                        <span className="text-xs bg-primary/20 text-chakra px-2 py-0.5 rounded-full">
                           {item.category}
                         </span>
                         <span className="text-xs text-muted-foreground">{item.pages} pages</span>
@@ -256,7 +256,7 @@ export const KnowledgeHub = () => {
         {/* Videos Tab */}
         <TabsContent value="videos" className="space-y-4">
           <h3 className="text-xl font-semibold flex items-center gap-2">
-            <Video className="h-5 w-5 text-primary" />
+            <Video className="h-5 w-5 text-chakra" />
             Educational Videos
           </h3>
           <Card>

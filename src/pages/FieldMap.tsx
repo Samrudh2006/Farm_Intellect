@@ -44,7 +44,7 @@ const sensorIcons = {
 const sensorColors = {
   soil_moisture: "text-water",
   temperature: "text-harvest", 
-  ph: "text-primary",
+  ph: "text-chakra",
   npk: "text-earth",
 };
 
@@ -81,7 +81,7 @@ const FieldMap = () => {
   const [loading, setLoading] = useState(true);
 
   const getHealthColor = (health: number) => {
-    if (health >= 80) return "text-primary";
+    if (health >= 80) return "text-chakra";
     if (health >= 60) return "text-harvest";
     return "text-destructive";
   };
@@ -159,7 +159,7 @@ const FieldMap = () => {
               <Card className="h-[600px] overflow-hidden flex flex-col">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2">
-                    <Map className="h-5 w-5 text-primary" />
+                    <Map className="h-5 w-5 text-chakra" />
                     Interactive Field Map
                   </CardTitle>
                 </CardHeader>
@@ -238,7 +238,7 @@ const FieldMap = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Navigation className="h-5 w-5 text-primary" />
+                    <Navigation className="h-5 w-5 text-chakra" />
                     Field Selection
                   </CardTitle>
                 </CardHeader>
@@ -372,7 +372,7 @@ const FieldMap = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Satellite className="h-5 w-5 text-primary" />
+                  <Satellite className="h-5 w-5 text-chakra" />
                   NDVI Classification Reference
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
@@ -413,7 +413,7 @@ const FieldMap = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Activity className="h-5 w-5 text-primary" />
+                  <Activity className="h-5 w-5 text-chakra" />
                   Crop NDVI Stage Profile
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">

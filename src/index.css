@@ -283,13 +283,17 @@
     background: linear-gradient(180deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%);
   }
   .gradient-tricolor {
-    background: linear-gradient(135deg, hsl(24 95% 48%), hsl(220 72% 25%), hsl(145 63% 30%));
+    background: linear-gradient(135deg, hsl(var(--saffron)), hsl(var(--chakra)), hsl(var(--primary)));
   }
+  /* Display headings are ink, never navy. This class used to paint them with a
+     saffron-to-green gradient built from the pre-flag palette, which dropped to
+     2.0:1 at the saffron end. Kept as a name so existing headings resolve, now
+     solid ink at 16.9:1 on the page background. Small headings and links take
+     chakra navy instead. */
   .text-gradient-tricolor {
-    background: linear-gradient(135deg, hsl(24 95% 48%), hsl(145 63% 30%));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: hsl(var(--foreground));
+    -webkit-text-fill-color: currentColor;
+    background: none;
   }
   .text-gradient-saffron-navy {
     background: linear-gradient(135deg, hsl(24 95% 48%), hsl(220 72% 25%));

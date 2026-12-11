@@ -68,7 +68,7 @@ export const SeasonalCropGuide = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Leaf className="h-5 w-5 text-primary" />
+            <Leaf className="h-5 w-5 text-chakra" />
             Seasonal Crop Guide
           </CardTitle>
         </CardHeader>

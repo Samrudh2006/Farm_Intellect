@@ -202,7 +202,7 @@ const Dashboard = () => {
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Bell className="h-5 w-5 text-primary" />
+                        <Bell className="h-5 w-5 text-chakra" />
                         Farm Alerts
                       </CardTitle>
                     </CardHeader>
@@ -217,7 +217,7 @@ const Dashboard = () => {
                       {farmAlerts.map((alert, index) => (
                         <div key={index} className="flex items-start gap-3 p-3 rounded-lg bg-accent/50">
                           {alert.type === 'warning' && <AlertTriangle className="h-4 w-4 text-harvest mt-0.5" />}
-                          {alert.type === 'info' && <Bell className="h-4 w-4 text-primary mt-0.5" />}
+                          {alert.type === 'info' && <Bell className="h-4 w-4 text-chakra mt-0.5" />}
                           {alert.type === 'success' && <CheckCircle className="h-4 w-4 text-green-500 mt-0.5" />}
                           <div className="flex-1">
                             <p className="text-sm">{alert.message}</p>
@@ -268,7 +268,7 @@ const Dashboard = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Leaf className="h-5 w-5 text-primary" />
+                      <Leaf className="h-5 w-5 text-chakra" />
                       Current Season Crops ({currentSeason.charAt(0).toUpperCase() + currentSeason.slice(1)})
                     </CardTitle>
                   </CardHeader>
@@ -281,7 +281,7 @@ const Dashboard = () => {
                           <p className="text-sm text-muted-foreground">{crop.hindi}</p>
                           <div className="flex items-center justify-between mt-2">
                             <Badge variant="outline">{crop.difficulty}</Badge>
-                            <span className="text-sm font-medium text-primary">{crop.marketPrice.split('/')[0]}</span>
+                            <span className="text-sm font-medium text-chakra">{crop.marketPrice.split('/')[0]}</span>
                           </div>
                         </div>
                       ))}
@@ -295,7 +295,7 @@ const Dashboard = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Target className="h-5 w-5 text-primary" />
+                    <Target className="h-5 w-5 text-chakra" />
                     Today's Tasks
                   </CardTitle>
                 </CardHeader>
@@ -310,7 +310,7 @@ const Dashboard = () => {
                   {taskList.map((task) => (
                     <div key={task.id} className="flex items-center justify-between p-3 border rounded-lg">
                       <div className="flex items-center gap-3">
-                        <CheckCircle className="h-4 w-4 text-muted-foreground cursor-pointer hover:text-primary" />
+                        <CheckCircle className="h-4 w-4 text-muted-foreground cursor-pointer hover:text-chakra" />
                         <div>
                           <p className="font-medium">{task.task}</p>
                           <p className="text-sm text-muted-foreground">{task.crop}</p>
@@ -332,7 +332,7 @@ const Dashboard = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-primary" />
+                    <TrendingUp className="h-5 w-5 text-chakra" />
                     Market Prices
                   </CardTitle>
                 </CardHeader>
@@ -348,7 +348,7 @@ const Dashboard = () => {
                     <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
                       <div>
                         <p className="font-medium">{item.crop}</p>
-                        <p className="text-lg font-bold text-primary">{item.price}</p>
+                        <p className="text-lg font-bold text-chakra">{item.price}</p>
                         {item.market && <p className="text-xs text-muted-foreground">{item.market}</p>}
                       </div>
                       <div className="text-right">

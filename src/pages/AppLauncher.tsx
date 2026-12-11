@@ -50,7 +50,7 @@ const AppLauncher = () => {
           </div>
 
           <div className="space-y-2">
-            <Badge className="bg-accent/15 text-accent border-accent/30" variant="outline">
+            <Badge className="bg-accent/15 text-chakra border-accent/30" variant="outline">
               QR-ready app launch
             </Badge>
             <h1 className="text-3xl font-bold text-gradient-tricolor">Farm Intellect</h1>
@@ -61,14 +61,14 @@ const AppLauncher = () => {
 
           <div className="grid gap-3 text-left">
             <div className="flex items-start gap-3 rounded-xl border bg-background/70 p-3">
-              <ScanLine className="mt-0.5 h-5 w-5 text-primary" />
+              <ScanLine className="mt-0.5 h-5 w-5 text-chakra" />
               <div>
                 <p className="font-medium text-sm">Scan</p>
                 <p className="text-xs text-muted-foreground">Open the QR link on your phone.</p>
               </div>
             </div>
             <div className="flex items-start gap-3 rounded-xl border bg-background/70 p-3">
-              <Download className="mt-0.5 h-5 w-5 text-accent" />
+              <Download className="mt-0.5 h-5 w-5 text-chakra" />
               <div>
                 <p className="font-medium text-sm">Install</p>
                 <p className="text-xs text-muted-foreground">Add Farm Intellect to your home screen.</p>
@@ -86,9 +86,9 @@ const AppLauncher = () => {
           <Separator />
 
           <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground" aria-live="polite" aria-atomic="true">
-            <ShieldCheck className="h-4 w-4 text-primary" />
+            <ShieldCheck className="h-4 w-4 text-chakra" />
             <span>{isOnline ? "Online and ready" : "Offline mode available after install"}</span>
-            <Wifi className={`h-4 w-4 ${isOnline ? "text-primary" : "text-muted-foreground"}`} />
+            <Wifi className={`h-4 w-4 ${isOnline ? "text-chakra" : "text-muted-foreground"}`} />
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">

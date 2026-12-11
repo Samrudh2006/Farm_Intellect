@@ -117,7 +117,7 @@ const SmsRegister = () => {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <Card className="border-primary/20 shadow-lg">
             <CardHeader className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-primary">
+              <div className="inline-flex items-center gap-2 text-chakra">
                 <MessageSquare className="h-6 w-6" />
                 <span className="text-xs font-semibold uppercase tracking-wider">SMS Alerts</span>
               </div>
@@ -131,7 +131,7 @@ const SmsRegister = () => {
             <CardContent>
               {done ? (
                 <div className="space-y-4 py-6 text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-chakra">
                     <ShieldCheck className="h-7 w-7" />
                   </div>
                   <h3 className="text-xl font-semibold">You're in! 🎉</h3>
@@ -235,7 +235,7 @@ const SmsRegister = () => {
 
                   <div className="rounded-md border border-dashed border-primary/40 bg-primary/5 p-3 text-xs text-muted-foreground">
                     <div className="flex items-center gap-2 font-semibold text-foreground">
-                      <PhoneCall className="h-4 w-4 text-primary" /> Or give a missed call
+                      <PhoneCall className="h-4 w-4 text-chakra" /> Or give a missed call
                     </div>
                     <p className="mt-1">Once our toll-free number goes live, farmers can give a missed call to subscribe. By calling, they consent to receive Farm Intellect SMS alerts. Coming soon.</p>
                   </div>
@@ -251,7 +251,7 @@ const SmsRegister = () => {
               { icon: ShieldCheck, t: "Free, no spam" },
             ].map(({ icon: Icon, t }) => (
               <div key={t} className="flex items-center gap-2 rounded-md border border-border bg-card p-3">
-                <Icon className="h-4 w-4 text-primary" /> {t}
+                <Icon className="h-4 w-4 text-chakra" /> {t}
               </div>
             ))}
           </div>

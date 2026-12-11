@@ -124,7 +124,7 @@ export const CropRotationOptimizer = () => {
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <RotateCcw className="h-5 w-5 text-primary" />
+          <RotateCcw className="h-5 w-5 text-chakra" />
           Crop rotation planner
         </CardTitle>
         <p className="text-sm text-muted-foreground">

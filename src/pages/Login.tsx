@@ -644,7 +644,7 @@ const Login = () => {
                   <>
                     <div className="space-y-1.5">
                       <Label htmlFor="forgot-phone" className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-primary" />
+                        <Phone className="h-4 w-4 text-chakra" />
                         Registered Phone Number
                       </Label>
                       <div className="flex">
@@ -708,7 +708,7 @@ const Login = () => {
                       {resendTimer > 0 ? (
                         <p className="text-sm text-muted-foreground">Resend OTP in {resendTimer}s</p>
                       ) : (
-                        <button onClick={handleForgotSendOTP} className="text-sm text-primary hover:underline">
+                        <button onClick={handleForgotSendOTP} className="text-sm text-chakra hover:underline">
                           Resend OTP
                         </button>
                       )}
@@ -720,12 +720,12 @@ const Login = () => {
                   <>
                     <div className="space-y-1.5">
                       <Label htmlFor="new-passkey" className="flex items-center gap-2">
-                        <KeyRound className="h-4 w-4 text-primary" />
+                        <KeyRound className="h-4 w-4 text-chakra" />
                         New Passkey
                       </Label>
                       <div className="relative">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <KeyRound className="h-4 w-4 text-primary" />
+                          <KeyRound className="h-4 w-4 text-chakra" />
                         </div>
                         <Input
                           id="new-passkey"
@@ -743,12 +743,12 @@ const Login = () => {
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="confirm-new-passkey" className="flex items-center gap-2">
-                        <KeyRound className="h-4 w-4 text-primary" />
+                        <KeyRound className="h-4 w-4 text-chakra" />
                         Confirm New Passkey
                       </Label>
                       <div className="relative">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <KeyRound className="h-4 w-4 text-primary" />
+                          <KeyRound className="h-4 w-4 text-chakra" />
                         </div>
                         <Input
                           id="confirm-new-passkey"
@@ -836,7 +836,7 @@ const Login = () => {
                   {resendTimer > 0 ? (
                     <p className="text-sm text-muted-foreground">Resend OTP in {resendTimer}s</p>
                   ) : (
-                    <button onClick={sendOTP} className="text-sm text-primary hover:underline">
+                    <button onClick={sendOTP} className="text-sm text-chakra hover:underline">
                       Resend OTP
                     </button>
                   )}
@@ -893,14 +893,14 @@ const Login = () => {
                   <>
                     <div className="space-y-1.5">
                       <Label htmlFor="name" className="flex items-center gap-2">
-                        <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="currentColor">
+                        <svg className="h-4 w-4 text-chakra" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                         </svg>
                         {t("auth.fullname")}
                       </Label>
                       <div className="relative">
                         <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="currentColor">
+                          <svg className="h-4 w-4 text-chakra" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                           </svg>
                         </div>
@@ -954,7 +954,7 @@ const Login = () => {
                 {/* Phone Number */}
                 <div className="space-y-1.5">
                   <Label htmlFor="phone" className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-primary" />
+                    <Phone className="h-4 w-4 text-chakra" />
                     {t("auth.phone")}
                   </Label>
                   <div className="flex">
@@ -1020,12 +1020,12 @@ const Login = () => {
                 {/* Passkey */}
                 <div className="space-y-1.5">
                   <Label htmlFor="passkey" className="flex items-center gap-2">
-                    <KeyRound className="h-4 w-4 text-primary" />
+                    <KeyRound className="h-4 w-4 text-chakra" />
                     {isLogin ? "Passkey" : "Create Passkey"}
                   </Label>
                   <div className="relative">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <KeyRound className="h-4 w-4 text-primary" />
+                      <KeyRound className="h-4 w-4 text-chakra" />
                     </div>
                     <Input
                       id="passkey"
@@ -1058,12 +1058,12 @@ const Login = () => {
                 {!isLogin && (
                   <div className="space-y-1.5">
                     <Label htmlFor="confirm-passkey" className="flex items-center gap-2">
-                      <KeyRound className="h-4 w-4 text-primary" />
+                      <KeyRound className="h-4 w-4 text-chakra" />
                       Confirm Passkey
                     </Label>
                     <div className="relative">
                       <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <KeyRound className="h-4 w-4 text-primary" />
+                        <KeyRound className="h-4 w-4 text-chakra" />
                       </div>
                       <Input
                         id="confirm-passkey"
@@ -1171,7 +1171,7 @@ const Login = () => {
                           </svg>
                         </span>
                       )}
-                      <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-primary" : "text-muted-foreground"}`} />
+                      <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-chakra" : "text-muted-foreground"}`} />
                       <span className="text-xs font-medium">
                         {bioFingerprintRegistered ? "Fingerprint" : "Add Fingerprint"}
                       </span>
@@ -1198,7 +1198,7 @@ const Login = () => {
                           </svg>
                         </span>
                       )}
-                      <ScanFace className={`h-6 w-6 ${bioFaceRegistered ? "text-primary" : "text-muted-foreground"}`} />
+                      <ScanFace className={`h-6 w-6 ${bioFaceRegistered ? "text-chakra" : "text-muted-foreground"}`} />
                       <span className="text-xs font-medium">
                         {bioFaceRegistered ? "Face Login" : "Add Face ID"}
                       </span>
@@ -1229,7 +1229,7 @@ const Login = () => {
                           </svg>
                         </span>
                       )}
-                      <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-green-600" : "text-primary"}`} />
+                      <Fingerprint className={`h-6 w-6 ${bioFingerprintRegistered ? "text-green-600" : "text-chakra"}`} />
                       <span className="text-xs font-medium">
                         {bioFingerprintRegistered ? "Fingerprint ✓" : "Register Fingerprint"}
                       </span>
@@ -1262,7 +1262,7 @@ const Login = () => {
               )}
 
               <div className="mt-5 text-center">
-                <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-sm text-primary hover:underline">
+                <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-sm text-chakra hover:underline">
                   {isLogin ? t("auth.no_account") : t("auth.have_account")}
                 </button>
               </div>

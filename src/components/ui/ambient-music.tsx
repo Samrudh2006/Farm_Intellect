@@ -85,7 +85,7 @@ export const AmbientMusic = () => {
         title={playing ? "Mute ambient sounds" : "Play ambient farm sounds"}
       >
         {playing ? (
-          <Volume2 className="h-5 w-5 text-primary animate-pulse" />
+          <Volume2 className="h-5 w-5 text-chakra animate-pulse" />
         ) : (
           <VolumeX className="h-5 w-5 text-muted-foreground" />
         )}

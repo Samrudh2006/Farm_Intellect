@@ -16,7 +16,7 @@ const statusIcons: Record<string, typeof CheckCircle> = {
 
 const statusColors: Record<string, string> = {
   planned: "text-muted-foreground",
-  growing: "text-primary",
+  growing: "text-chakra",
   harvested: "text-muted-foreground",
   failed: "text-destructive",
 };

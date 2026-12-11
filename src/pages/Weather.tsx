@@ -71,8 +71,8 @@ const getFarmCondition = (temp: number, humidity: number, wind: number, conditio
   const condLower = condition.toLowerCase();
   if (condLower.includes("thunder") || wind > 40) return { label: "poor", color: "text-destructive", bg: "bg-destructive/10" };
   if (condLower.includes("rain") || condLower.includes("snow") || humidity > 90) return { label: "moderate", color: "text-harvest", bg: "bg-harvest/10" };
-  if (temp > 10 && temp < 40 && humidity > 30 && humidity < 80) return { label: "optimal", color: "text-primary", bg: "bg-primary/10" };
-  return { label: "good", color: "text-primary", bg: "bg-primary/10" };
+  if (temp > 10 && temp < 40 && humidity > 30 && humidity < 80) return { label: "optimal", color: "text-chakra", bg: "bg-primary/10" };
+  return { label: "good", color: "text-chakra", bg: "bg-primary/10" };
 };
 
 const getMostCommon = (arr: string[]): string => {
@@ -247,7 +247,7 @@ const Weather = () => {
 
           {loading && !currentWeather && (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <Loader2 className="h-8 w-8 animate-spin text-chakra" />
             </div>
           )}
 
@@ -281,7 +281,7 @@ const Weather = () => {
                     <CardContent>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                         <div className="text-center p-4 bg-primary/10 rounded-lg transition-all hover:scale-105">
-                          <div className="text-3xl font-bold text-primary">{currentWeather.temp}°C</div>
+                          <div className="text-3xl font-bold text-foreground">{currentWeather.temp}°C</div>
                           <div className="text-xs text-muted-foreground capitalize">{currentWeather.description}</div>
                           <div className="text-xs text-muted-foreground mt-1">{t('weather.feels_like')} {currentWeather.feelsLike}°C</div>
                         </div>
@@ -290,13 +290,13 @@ const Weather = () => {
                           <div className="text-sm text-muted-foreground">{t('weather.farm_conditions')}</div>
                         </div>
                         <div className="text-center p-4 bg-primary/10 rounded-lg transition-all hover:scale-105">
-                          <Droplets className="h-5 w-5 text-primary mx-auto mb-1" />
-                          <div className="text-2xl font-bold text-primary">{currentWeather.humidity}%</div>
+                          <Droplets className="h-5 w-5 text-chakra mx-auto mb-1" />
+                          <div className="text-2xl font-bold text-foreground">{currentWeather.humidity}%</div>
                           <div className="text-sm text-muted-foreground">{t('weather.humidity')}</div>
                         </div>
                         <div className="text-center p-4 bg-accent/10 rounded-lg transition-all hover:scale-105">
-                          <Wind className="h-5 w-5 text-accent mx-auto mb-1" />
-                          <div className="text-2xl font-bold text-accent">{currentWeather.wind} km/h</div>
+                          <Wind className="h-5 w-5 text-chakra mx-auto mb-1" />
+                          <div className="text-2xl font-bold text-foreground">{currentWeather.wind} km/h</div>
                           <div className="text-sm text-muted-foreground">{t('weather.wind')}</div>
                         </div>
                       </div>
@@ -318,7 +318,7 @@ const Weather = () => {
                   <Card className="tricolor-card">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Thermometer className="h-5 w-5 text-accent" />
+                        <Thermometer className="h-5 w-5 text-chakra" />
                         {t('weather.alerts')}
                       </CardTitle>
                     </CardHeader>
@@ -348,7 +348,7 @@ const Weather = () => {
               <Card className="tricolor-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-primary" />
+                    <TrendingUp className="h-5 w-5 text-chakra" />
                     {t('weather.detailed_forecast')}
                   </CardTitle>
                 </CardHeader>
@@ -377,7 +377,7 @@ const Weather = () => {
                         </div>
                         <div className="flex items-center gap-6 text-sm">
                           <div className="flex items-center gap-1">
-                            <Droplets className="h-4 w-4 text-primary" />
+                            <Droplets className="h-4 w-4 text-chakra" />
                             <span>{day.rain}mm</span>
                           </div>
                           <div className="flex items-center gap-1">

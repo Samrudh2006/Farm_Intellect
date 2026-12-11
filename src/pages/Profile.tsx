@@ -70,7 +70,7 @@ const Profile = () => {
           <Card className="tricolor-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5 text-primary" />
+                <User className="h-5 w-5 text-chakra" />
                 Personal Information
               </CardTitle>
             </CardHeader>

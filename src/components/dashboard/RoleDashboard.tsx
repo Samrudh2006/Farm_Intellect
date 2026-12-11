@@ -92,10 +92,10 @@ export const RoleDashboard = ({ userRole }: RoleDashboardProps) => {
 
   const getColorClasses = (color: string) => {
     switch (color) {
-      case "primary": return { bg: "bg-primary/10", text: "text-primary", border: "border-l-primary" };
-      case "accent": return { bg: "bg-accent/10", text: "text-accent", border: "border-l-accent" };
+      case "primary": return { bg: "bg-primary/10", text: "text-chakra", border: "border-l-primary" };
+      case "accent": return { bg: "bg-accent/10", text: "text-chakra", border: "border-l-accent" };
       case "navy": return { bg: "bg-navy/10", text: "text-navy", border: "border-l-navy" };
-      default: return { bg: "bg-primary/10", text: "text-primary", border: "border-l-primary" };
+      default: return { bg: "bg-primary/10", text: "text-chakra", border: "border-l-primary" };
     }
   };
 
@@ -131,7 +131,7 @@ export const RoleDashboard = ({ userRole }: RoleDashboardProps) => {
             {userRole.charAt(0).toUpperCase() + userRole.slice(1)} Dashboard
           </h1>
         </div>
-        <Badge variant="outline" className="text-sm border-primary/30 text-primary">
+        <Badge variant="outline" className="text-sm border-primary/30 text-chakra">
           {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
         </Badge>
       </div>
@@ -167,7 +167,7 @@ export const RoleDashboard = ({ userRole }: RoleDashboardProps) => {
         {/* Recent Activity - from database */}
         <Card className="tricolor-card">
           <CardHeader>
-            <CardTitle className="text-gradient-tricolor">{t('dashboard.recent_activity') || "Recent Activity"}</CardTitle>
+            <CardTitle className="text-chakra">{t('dashboard.recent_activity') || "Recent Activity"}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {loading ? (
@@ -185,7 +185,7 @@ export const RoleDashboard = ({ userRole }: RoleDashboardProps) => {
                 const ActivityIcon = getActivityIcon(activity.action_type);
                 return (
                   <div key={activity.id} className="flex items-start gap-3">
-                    <div className="p-2 rounded-full bg-primary/10 text-primary">
+                    <div className="p-2 rounded-full bg-primary/10 text-chakra">
                       <ActivityIcon className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -207,7 +207,7 @@ export const RoleDashboard = ({ userRole }: RoleDashboardProps) => {
         {/* Quick Actions */}
         <Card className="tricolor-card">
           <CardHeader>
-            <CardTitle className="text-gradient-tricolor">{t('dashboard.quick_actions') || "Quick Actions"}</CardTitle>
+            <CardTitle className="text-chakra">{t('dashboard.quick_actions') || "Quick Actions"}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {quickActions.map((action, index) => (
@@ -219,7 +219,7 @@ export const RoleDashboard = ({ userRole }: RoleDashboardProps) => {
                 onClick={() => navigate(action.route)}
               >
                 <div className="flex items-center gap-3 w-full">
-                  <action.icon className="h-5 w-5 text-primary" />
+                  <action.icon className="h-5 w-5 text-chakra" />
                   <div className="flex flex-col items-start text-left">
                     <span className="font-medium">{action.label}</span>
                     <span className="text-xs text-muted-foreground mt-1">{action.description}</span>

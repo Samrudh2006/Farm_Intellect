@@ -43,7 +43,7 @@ export const GeoPersonalizationPanel = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-primary" />
+          <MapPin className="h-5 w-5 text-chakra" />
           Village & mandi geo-personalization
         </CardTitle>
         <CardDescription>
@@ -99,7 +99,7 @@ export const GeoPersonalizationPanel = () => {
         <div className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="rounded-xl border p-4">
             <h3 className="flex items-center gap-2 font-semibold">
-              <Navigation className="h-4 w-4 text-primary" />
+              <Navigation className="h-4 w-4 text-chakra" />
               How this personalizes the app
             </h3>
             <div className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -112,7 +112,7 @@ export const GeoPersonalizationPanel = () => {
 
           <div className="rounded-xl border p-4">
             <h3 className="flex items-center gap-2 font-semibold">
-              <TrendingUp className="h-4 w-4 text-primary" />
+              <TrendingUp className="h-4 w-4 text-chakra" />
               Nearby mandi snapshot
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">

@@ -111,7 +111,7 @@ export const AlertEnginePanel = () => {
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <BellRing className="h-5 w-5 text-primary" />
+              <BellRing className="h-5 w-5 text-chakra" />
               Smart alert engine
             </CardTitle>
             <CardDescription>
@@ -135,7 +135,7 @@ export const AlertEnginePanel = () => {
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Icon className="h-4 w-4 text-primary" />
+                    <Icon className="h-4 w-4 text-chakra" />
                     <h3 className="font-semibold">{alert.title}</h3>
                     <Badge variant={meta.color}>{alert.category}</Badge>
                     <Badge variant={alert.priority === "high" ? "destructive" : alert.priority === "medium" ? "secondary" : "outline"}>{alert.priority}</Badge>
@@ -153,7 +153,7 @@ export const AlertEnginePanel = () => {
           );
         }) : (
           <div className="rounded-xl border border-dashed p-8 text-center">
-            <ShieldCheck className="mx-auto h-10 w-10 text-primary" />
+            <ShieldCheck className="mx-auto h-10 w-10 text-chakra" />
             <h3 className="mt-4 text-lg font-semibold">No critical alerts right now</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Your current plans, market context, field history, and consultations do not require immediate action.

@@ -61,7 +61,7 @@ export const FarmerConsultationForm = ({ onSubmitted }: { onSubmitted?: () => vo
     <Card className="tricolor-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-primary" />
+          <MessageSquare className="h-5 w-5 text-chakra" />
           Ask an Expert
         </CardTitle>
       </CardHeader>

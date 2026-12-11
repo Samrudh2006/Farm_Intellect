@@ -102,7 +102,7 @@ const MerchantMarketPrices = () => {
                   : "Retail vegetable prices are unavailable right now."}
               </p>
               {sourceBadge && (
-                <span className={`inline-block mt-2 text-xs px-2 py-1 rounded-md border ${source === "cache-stale" || source === "ai-fallback" ? "bg-accent/10 text-accent border-accent/30" : "bg-primary/10 text-primary border-primary/30"}`}>
+                <span className={`inline-block mt-2 text-xs px-2 py-1 rounded-md border ${source === "cache-stale" || source === "ai-fallback" ? "bg-accent/10 text-chakra border-accent/30" : "bg-primary/10 text-chakra border-primary/30"}`}>
                   {sourceBadge.label}
                 </span>
               )}

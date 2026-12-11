@@ -118,7 +118,7 @@ ANALYSIS: [detailed analysis in markdown]`;
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Scan className="h-5 w-5 text-primary" />
+          <Scan className="h-5 w-5 text-chakra" />
           AI Crop Disease Scanner
         </CardTitle>
         <p className="text-sm text-muted-foreground">

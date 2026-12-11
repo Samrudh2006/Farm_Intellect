@@ -90,15 +90,15 @@ const ExpertConsultations = () => {
 
   const statusBadge = (s: string) => {
     const map: Record<string, string> = {
-      pending: "bg-accent/10 text-accent",
+      pending: "bg-accent/10 text-chakra",
       assigned: "bg-navy/10 text-navy",
-      resolved: "bg-primary/10 text-primary",
+      resolved: "bg-primary/10 text-chakra",
     };
     return map[s] || "bg-muted text-muted-foreground";
   };
 
   const priorityBadge = (p: string) => {
-    const map: Record<string, string> = { high: "bg-destructive/10 text-destructive", medium: "bg-accent/10 text-accent", low: "bg-muted text-muted-foreground" };
+    const map: Record<string, string> = { high: "bg-destructive/10 text-destructive", medium: "bg-accent/10 text-chakra", low: "bg-muted text-muted-foreground" };
     return map[p] || "bg-muted text-muted-foreground";
   };
 
@@ -152,7 +152,7 @@ const ExpertConsultations = () => {
                         <span className="text-xs text-muted-foreground">{c.created_at ? format(new Date(c.created_at), "MMM dd, HH:mm") : ""}</span>
                       </div>
                       <p className="text-sm text-muted-foreground">{c.description}</p>
-                      {c.resolution && <p className="text-sm text-primary bg-primary/5 p-2 rounded">✅ {c.resolution}</p>}
+                      {c.resolution && <p className="text-sm text-chakra bg-primary/5 p-2 rounded">✅ {c.resolution}</p>}
                       <div className="flex gap-2">
                         {c.status === "pending" && (
                           <Button size="sm" onClick={() => handleAssign(c.id)}>Take Case</Button>

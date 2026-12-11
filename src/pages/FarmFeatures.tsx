@@ -83,7 +83,7 @@ const FarmFeatures = () => {
                 <Card className="tricolor-card">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-gradient-tricolor">
-                      <feature.icon className="h-6 w-6 text-primary" />
+                      <feature.icon className="h-6 w-6 text-chakra" />
                       {feature.title}
                     </CardTitle>
                     <p className="text-muted-foreground">{feature.description}</p>
@@ -101,7 +101,7 @@ const FarmFeatures = () => {
             <CardContent className="p-6">
               <div className="flex items-center gap-4">
                 <div className="p-3 rounded-full bg-primary/10 glow-green">
-                  <LocateFixed className="h-8 w-8 text-primary" />
+                  <LocateFixed className="h-8 w-8 text-chakra" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-foreground">Farmer capability layer is live</h3>

@@ -188,7 +188,7 @@ const YieldPredictor = () => {
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-primary">
+            <div className="text-2xl font-bold text-foreground">
               {prediction ? `${yieldPerHectare.toFixed(1)} q/ha` : "--"}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -451,7 +451,7 @@ const YieldPredictor = () => {
                   </div>
                   <div className="flex justify-between text-lg font-bold">
                     <span>Net Profit:</span>
-                    <span className="text-primary">₹{crop.profit.toLocaleString()}</span>
+                    <span className="text-chakra">₹{crop.profit.toLocaleString()}</span>
                   </div>
                   <div className="text-sm text-muted-foreground">
                     ROI: {((crop.profit / crop.cost) * 100).toFixed(1)}%

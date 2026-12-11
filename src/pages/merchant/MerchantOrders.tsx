@@ -94,10 +94,10 @@ const MerchantOrders = () => {
 
   const statusBadge = (status: string) => {
     const map: Record<string, string> = {
-      pending: "bg-accent/10 text-accent",
-      accepted: "bg-primary/10 text-primary",
+      pending: "bg-accent/10 text-chakra",
+      accepted: "bg-primary/10 text-chakra",
       in_transit: "bg-navy/10 text-navy",
-      delivered: "bg-primary/20 text-primary",
+      delivered: "bg-primary/20 text-chakra",
       cancelled: "bg-destructive/10 text-destructive",
     };
     return map[status] || "bg-muted text-muted-foreground";

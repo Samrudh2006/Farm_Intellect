@@ -372,7 +372,7 @@ export const CommunityForum = () => {
             <CardContent className="pt-6" onClick={() => setSelectedPost(post)}>
               <div className="space-y-3">
                 <div className="flex items-start justify-between">
-                  <h3 className="font-semibold text-lg hover:text-primary">{post.title}</h3>
+                  <h3 className="font-semibold text-lg hover:text-chakra">{post.title}</h3>
                   {getCategoryBadge(post.category)}
                 </div>
                 

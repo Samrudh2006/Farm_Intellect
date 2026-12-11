@@ -48,7 +48,7 @@ export const WeatherWidget = () => {
   if (loading) {
     return (
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><CloudSun className="h-5 w-5 text-primary" /> Weather</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><CloudSun className="h-5 w-5 text-chakra" /> Weather</CardTitle></CardHeader>
         <CardContent className="flex justify-center py-8">
           <div className="w-16 h-16">
             <LottieAnimation url={LOTTIE_URLS.weather} />
@@ -61,7 +61,7 @@ export const WeatherWidget = () => {
   if (!weather) {
     return (
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><CloudSun className="h-5 w-5 text-primary" /> Weather</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><CloudSun className="h-5 w-5 text-chakra" /> Weather</CardTitle></CardHeader>
         <CardContent><p className="text-sm text-muted-foreground">Could not load weather data</p></CardContent>
       </Card>
     );
@@ -74,27 +74,27 @@ export const WeatherWidget = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <CloudSun className="h-5 w-5 text-primary" />
+          <CloudSun className="h-5 w-5 text-chakra" />
           Weather Conditions
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <WeatherIcon className="h-8 w-8 text-accent" />
+            <WeatherIcon className="h-8 w-8 text-chakra" />
             <div>
               <div className="text-2xl font-bold">{weather.temperature}°C</div>
               <div className="text-sm text-muted-foreground capitalize">{weather.description}</div>
             </div>
           </div>
-          <Badge variant="secondary" className={isOptimal ? "bg-primary/10 text-primary" : "bg-accent/10 text-accent"}>
+          <Badge variant="secondary" className={isOptimal ? "bg-primary/10 text-chakra" : "bg-accent/10 text-chakra"}>
             {isOptimal ? "Optimal for Growth" : weather.condition}
           </Badge>
         </div>
 
         <div className="grid grid-cols-3 gap-4 pt-4 border-t">
           <div className="text-center">
-            <Droplets className="h-4 w-4 mx-auto mb-1 text-primary" />
+            <Droplets className="h-4 w-4 mx-auto mb-1 text-chakra" />
             <div className="text-sm font-medium">{weather.humidity}%</div>
             <div className="text-xs text-muted-foreground">Humidity</div>
           </div>

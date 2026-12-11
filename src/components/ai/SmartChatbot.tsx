@@ -422,7 +422,7 @@ export const SmartChatbot = () => {
               >
                 {message.type === 'bot' && (
                   <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Bot className="h-4 w-4 text-primary" />
+                    <Bot className="h-4 w-4 text-chakra" />
                   </div>
                 )}
                 
@@ -504,7 +504,7 @@ export const SmartChatbot = () => {
             {isLoading && (
               <div className="flex gap-3">
                 <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Bot className="h-4 w-4 text-primary animate-pulse" />
+                  <Bot className="h-4 w-4 text-chakra animate-pulse" />
                 </div>
                 <div className="bg-muted p-3 rounded-lg">
                   <div className="flex gap-1">

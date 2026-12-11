@@ -69,7 +69,7 @@ export const InstallPrompt = () => {
             <div className="bg-card border border-border rounded-2xl shadow-xl p-4">
               <div className="flex items-start gap-3">
                 <div className="p-2 rounded-xl bg-primary/10 flex-shrink-0">
-                  <Smartphone className="h-6 w-6 text-primary" />
+                  <Smartphone className="h-6 w-6 text-chakra" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="font-semibold text-foreground text-sm">

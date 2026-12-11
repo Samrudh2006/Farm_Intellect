@@ -201,7 +201,7 @@ export const SmartIrrigationCalculator = () => {
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Calculator className="h-5 w-5 text-primary" />
+          <Calculator className="h-5 w-5 text-chakra" />
           Smart Irrigation Calculator
         </CardTitle>
         <p className="text-sm text-muted-foreground">

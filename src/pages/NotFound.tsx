@@ -35,7 +35,7 @@ const NotFound = () => {
                 Back to Home
               </Link>
             </Button>
-            <Button variant="outline" asChild className="w-full border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+            <Button variant="outline" asChild className="w-full border-accent text-chakra hover:bg-accent hover:text-accent-foreground">
               <Link to="/dashboard">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Go to Dashboard

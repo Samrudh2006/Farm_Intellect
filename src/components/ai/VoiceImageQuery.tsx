@@ -325,7 +325,7 @@ export const VoiceImageQuery = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Eye className="h-5 w-5 text-primary" />
+          <Eye className="h-5 w-5 text-chakra" />
           Voice + Image Based Query
         </CardTitle>
       </CardHeader>

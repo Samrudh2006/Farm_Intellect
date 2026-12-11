@@ -119,7 +119,7 @@ export const AdvancedFeaturesShowcase = () => {
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-2xl md:text-3xl lg:text-4xl flex items-center justify-center gap-3">
-            <Rocket className="h-8 w-8 text-primary" />
+            <Rocket className="h-8 w-8 text-chakra" />
             Revolutionary Farming Features
           </CardTitle>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">

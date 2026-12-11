@@ -31,8 +31,8 @@ const priorityColor = {
 
 const kindColor: Record<InsightKind, string> = {
   alert: "text-destructive",
-  opportunity: "text-accent",
-  recommendation: "text-primary",
+  opportunity: "text-chakra",
+  recommendation: "text-chakra",
 };
 
 export const SmartInsights = () => {
@@ -78,7 +78,7 @@ export const SmartInsights = () => {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Brain className="h-5 w-5 text-accent" />
+            <Brain className="h-5 w-5 text-chakra" />
             From your farm records
           </CardTitle>
           <span className="text-xs text-muted-foreground flex items-center gap-1">

@@ -18,7 +18,7 @@ const StatCard = ({ title, value, icon: Icon, subtitle, loading: isLoading }: an
           {isLoading ? <Skeleton className="h-8 w-16 mt-1" /> : <p className="text-2xl font-bold text-foreground">{value}</p>}
           {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
         </div>
-        <div className="p-2 rounded-full bg-primary/10"><Icon className="h-6 w-6 text-primary" /></div>
+        <div className="p-2 rounded-full bg-primary/10"><Icon className="h-6 w-6 text-chakra" /></div>
       </div>
     </CardContent>
   </Card>
@@ -190,7 +190,7 @@ export const EnhancedAnalytics = () => {
             {mspCrops.map(c => (
               <div key={c.commodity} className="p-3 border border-border rounded-lg text-center">
                 <p className="text-sm font-medium text-foreground">{c.commodity.split(" ")[0]}</p>
-                <p className="text-lg font-bold text-primary">₹{c.msp.toLocaleString()}</p>
+                <p className="text-lg font-bold text-chakra">₹{c.msp.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">per quintal</p>
               </div>
             ))}

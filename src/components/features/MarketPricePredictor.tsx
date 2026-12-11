@@ -42,7 +42,7 @@ export const MarketPricePredictor = () => {
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-primary" />
+          <BarChart3 className="h-5 w-5 text-chakra" />
           Mandi prices
         </CardTitle>
         <p className="text-sm text-muted-foreground">
@@ -79,28 +79,28 @@ export const MarketPricePredictor = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <Card>
                 <CardContent className="p-4 text-center">
-                  <IndianRupee className="h-5 w-5 mx-auto mb-2 text-primary" />
+                  <IndianRupee className="h-5 w-5 mx-auto mb-2 text-chakra" />
                   <p className="text-sm text-muted-foreground">Lowest modal price</p>
                   <p className="text-lg font-bold">{formatRupees(summary.lowest)}</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
-                  <IndianRupee className="h-5 w-5 mx-auto mb-2 text-primary" />
+                  <IndianRupee className="h-5 w-5 mx-auto mb-2 text-chakra" />
                   <p className="text-sm text-muted-foreground">Highest modal price</p>
                   <p className="text-lg font-bold">{formatRupees(summary.highest)}</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
-                  <MapPin className="h-5 w-5 mx-auto mb-2 text-primary" />
+                  <MapPin className="h-5 w-5 mx-auto mb-2 text-chakra" />
                   <p className="text-sm text-muted-foreground">Markets in the record</p>
                   <p className="text-lg font-bold">{entry.marketPrices.length}</p>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
-                  <Info className="h-5 w-5 mx-auto mb-2 text-primary" />
+                  <Info className="h-5 w-5 mx-auto mb-2 text-chakra" />
                   <p className="text-sm text-muted-foreground">MSP 2024-25</p>
                   <p className="text-lg font-bold">
                     {entry.mspPrice === null ? "Not notified" : formatRupees(entry.mspPrice)}

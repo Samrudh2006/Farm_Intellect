@@ -257,7 +257,7 @@ const VoiceConsole = () => {
                     <p className="text-sm whitespace-pre-wrap">{agent.transcript || <span className="text-muted-foreground/60">—</span>}</p>
                   </div>
                   <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 min-h-[80px]">
-                    <p className="text-xs font-medium text-primary mb-1">Assistant (streaming)</p>
+                    <p className="text-xs font-medium text-chakra mb-1">Assistant (streaming)</p>
                     <p className="text-sm whitespace-pre-wrap">{agent.reply || <span className="text-muted-foreground/60">—</span>}</p>
                   </div>
                 </div>

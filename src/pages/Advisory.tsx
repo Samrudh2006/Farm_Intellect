@@ -54,7 +54,7 @@ const typeColors = {
   irrigation: "text-water",
   fertilizer: "text-harvest", 
   pest: "text-destructive",
-  harvest: "text-primary",
+  harvest: "text-chakra",
   planting: "text-earth",
 };
 
@@ -111,7 +111,7 @@ const Advisory = () => {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Brain className="h-5 w-5 text-primary" />
+              <Brain className="h-5 w-5 text-chakra" />
               <span className="text-sm text-muted-foreground">AI-Powered Insights</span>
             </div>
           </div>
@@ -141,7 +141,7 @@ const Advisory = () => {
           <Card className="border-primary/20 bg-primary/5">
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-primary" />
+                <Clock className="h-4 w-4 text-chakra" />
                 <CardTitle className="text-base">Advisory data freshness</CardTitle>
               </div>
               <Badge variant="outline" className="text-xs">Verified sources</Badge>

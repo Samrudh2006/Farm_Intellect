@@ -47,7 +47,7 @@ const sensorIcons = {
 const sensorColors = {
   soil_moisture: "text-water",
   temperature: "text-harvest",
-  ph: "text-primary",
+  ph: "text-chakra",
   npk: "text-earth",
 };
 
@@ -62,7 +62,7 @@ const Sensors = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "online": return "text-primary";
+      case "online": return "text-chakra";
       case "warning": return "text-harvest";
       case "offline": return "text-destructive";
       default: return "text-muted-foreground";
@@ -79,7 +79,7 @@ const Sensors = () => {
   };
 
   const getBatteryColor = (battery: number) => {
-    if (battery > 50) return "text-primary";
+    if (battery > 50) return "text-chakra";
     if (battery > 20) return "text-harvest";
     return "text-destructive";
   };
@@ -156,16 +156,16 @@ const Sensors = () => {
                   <p className="text-sm text-muted-foreground">Total Sensors</p>
                   <p className="text-2xl font-bold">{sensors.length}</p>
                 </div>
-                <Activity className="h-8 w-8 text-primary" />
+                <Activity className="h-8 w-8 text-chakra" />
               </CardContent>
             </Card>
             <Card>
               <CardContent className="flex items-center justify-between p-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Online</p>
-                  <p className="text-2xl font-bold text-primary">{onlineSensors}</p>
+                  <p className="text-2xl font-bold text-foreground">{onlineSensors}</p>
                 </div>
-                <Wifi className="h-8 w-8 text-primary" />
+                <Wifi className="h-8 w-8 text-chakra" />
               </CardContent>
             </Card>
             <Card>

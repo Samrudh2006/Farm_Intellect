@@ -150,7 +150,7 @@ export const FarmerCollaborationHub = () => {
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-primary" />
+          <Users className="h-5 w-5 text-chakra" />
           Farmer Collaboration Hub
         </CardTitle>
         <p className="text-sm text-muted-foreground">
@@ -228,7 +228,7 @@ export const FarmerCollaborationHub = () => {
                             className="flex items-center gap-1"
                           >
                             <ThumbsUp
-                              className={`h-4 w-4 ${likedIds.includes(post.id) ? "text-primary" : ""}`}
+                              className={`h-4 w-4 ${likedIds.includes(post.id) ? "text-chakra" : ""}`}
                             />
                             <span>{post.likes}</span>
                           </Button>
@@ -432,11 +432,11 @@ export const FarmerCollaborationHub = () => {
               <CardContent>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="rounded-lg border p-3">
-                    <p className="text-2xl font-bold text-primary">{myPosts}</p>
+                    <p className="text-2xl font-bold text-foreground">{myPosts}</p>
                     <p className="text-xs text-muted-foreground">posts saved on this device</p>
                   </div>
                   <div className="rounded-lg border p-3">
-                    <p className="text-2xl font-bold text-primary">{likesReceived}</p>
+                    <p className="text-2xl font-bold text-foreground">{likesReceived}</p>
                     <p className="text-xs text-muted-foreground">likes on your posts</p>
                   </div>
                 </div>

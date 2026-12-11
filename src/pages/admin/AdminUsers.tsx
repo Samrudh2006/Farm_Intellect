@@ -120,8 +120,8 @@ const AdminUsers = () => {
 
   const getRoleBadge = (role: string) => {
     const styles: Record<string, string> = {
-      farmer: "bg-primary/15 text-primary border-primary/30",
-      merchant: "bg-accent/15 text-accent border-accent/30",
+      farmer: "bg-primary/15 text-chakra border-primary/30",
+      merchant: "bg-accent/15 text-chakra border-accent/30",
       expert: "bg-navy/15 text-navy border-navy/30",
       admin: "bg-destructive/15 text-destructive border-destructive/30",
     };
@@ -154,8 +154,8 @@ const AdminUsers = () => {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {[
               { label: "Total", count: roleCounts.total, icon: Users, color: "text-foreground" },
-              { label: "Farmers", count: roleCounts.farmer, icon: UserCheck, color: "text-primary" },
-              { label: "Merchants", count: roleCounts.merchant, icon: Store, color: "text-accent" },
+              { label: "Farmers", count: roleCounts.farmer, icon: UserCheck, color: "text-chakra" },
+              { label: "Merchants", count: roleCounts.merchant, icon: Store, color: "text-chakra" },
               { label: "Experts", count: roleCounts.expert, icon: GraduationCap, color: "text-navy" },
               { label: "Admins", count: roleCounts.admin, icon: Shield, color: "text-destructive" },
             ].map((s) => (
@@ -213,7 +213,7 @@ const AdminUsers = () => {
             <CardContent>
               {loading ? (
                 <div className="flex justify-center py-12">
-                  <RefreshCw className="h-8 w-8 animate-spin text-primary" />
+                  <RefreshCw className="h-8 w-8 animate-spin text-chakra" />
                 </div>
               ) : filteredUsers.length === 0 ? (
                 <p className="text-center text-muted-foreground py-8">No users found</p>
@@ -226,7 +226,7 @@ const AdminUsers = () => {
                     >
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">
-                          <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                          <AvatarFallback className="bg-primary/10 text-chakra font-semibold">
                             {u.display_name
                               .split(" ")
                               .map((n) => n[0])

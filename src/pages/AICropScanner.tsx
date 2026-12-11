@@ -214,7 +214,7 @@ const AICropScanner = () => {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-3xl font-bold text-foreground flex items-center gap-2">
-                <Brain className="h-8 w-8 text-primary" />
+                <Brain className="h-8 w-8 text-chakra" />
                 AI Crop Disease Scanner
               </h2>
               <p className="text-muted-foreground">
