@@ -78,7 +78,6 @@
   "nav.polls": "मतदान",
   "nav.schemes": "सरकारी योजनाएं",
   "hero.title": "स्मार्ट क्रॉप एडवाइजरी",
-  "hero.subtitle": "सिस्टम",
   "hero.demo": "Listen to Bhoomi Aasha",
   "features.title": "स्मार्ट खेती के लिए",
   "features.highlight": "सब कुछ",
@@ -292,7 +291,6 @@
   "dashboard.scheme_matches": "योजना मिलान",
   "dashboard.field_events": "खेत की घटनाएँ",
   "landing.get_started": "शुरू करें",
-  "landing.proudly_indian_badge": "🇮🇳 गर्व से भारतीय — अगली पीढ़ी का फार्म प्रबंधन",
   "landing.sms_banner.cta": "SMS अलर्ट के लिए रजिस्टर करें",
   "landing.know_more": "और जानें",
   "landing.overview": "सारांश",
@@ -302,6 +300,5 @@
   "landing.footer_copyright": "© 2026 समृद्ध। सर्वाधिकार सुरक्षित।",
   "landing.demo_title": "Bhoomi Aasha",
   "landing.demo_subtitle": "Listen to the Bhoomi Aasha audio",
-  "landing.sms_banner.badge": "📱 नया • समावेशी",
   "landing.hero_image_alt": "सुनहरे गेहूं के खेतों के साथ भारतीय खेती का परिदृश्य"
 }

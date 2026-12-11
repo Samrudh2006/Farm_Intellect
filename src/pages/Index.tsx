@@ -187,7 +187,7 @@ const Index = () => {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" aria-label={t('header.app_title')}>
             <AshokaChakra size={36} />
-            <span className="text-xl font-bold text-foreground font-heading">{t('header.app_title')}</span>
+            <span className="text-lg font-bold text-foreground font-heading">{t('header.app_title')}</span>
           </Link>
           <div className="flex items-center gap-3">
             <LanguageSelector />
@@ -204,7 +204,7 @@ const Index = () => {
       </motion.header>
 
       {/* Hero Section with Background Image */}
-      <section className="relative py-20 lg:py-32 overflow-hidden min-h-[85vh] flex items-center">
+      <section className="relative py-16 lg:py-24 overflow-hidden min-h-[70vh] flex items-center">
         {/* Background Image */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <motion.img
@@ -265,7 +265,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
-              className="text-xl text-muted-foreground max-w-2xl mx-auto backdrop-blur-sm bg-background/30 rounded-xl px-4 py-2"
+              className="text-lg text-muted-foreground max-w-2xl mx-auto"
             >
               {t('hero.description')}
             </motion.p>
@@ -292,18 +292,33 @@ const Index = () => {
                 {t('hero.demo')}
               </Button>
             </motion.div>
+
+            {/* What the app actually holds, counted from its own datasets */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.4 }}
+              className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-sm text-muted-foreground"
+            >
+              {stats.map((stat) => (
+                <span key={stat.id}>
+                  <span className="font-semibold text-foreground">{stat.value}</span>{" "}
+                  {stat.label.charAt(0).toLowerCase() + stat.label.slice(1)}
+                </span>
+              ))}
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* SMS-for-feature-phones banner */}
-      <section className="py-10 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-y border-primary/20">
+      <section className="py-14 lg:py-16 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 border-y border-primary/20">
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left md:justify-between">
             <div className="max-w-2xl">
-              <Badge className="mb-2">{t('landing.sms_banner.badge')}</Badge>
-              <h2 className="text-2xl font-bold sm:text-3xl">{t('landing.sms_banner.title')}</h2>
-              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              <Badge className="mb-2 text-sm">{t('landing.sms_banner.badge')}</Badge>
+              <h2 className="text-3xl lg:text-4xl font-bold text-foreground">{t('landing.sms_banner.title')}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
                 {t('landing.sms_banner.description')}
               </p>
             </div>
@@ -317,7 +332,7 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 bg-gradient-to-b from-amber-50 via-orange-50 to-amber-50 relative">
+      <section className="py-16 lg:py-28 bg-gradient-to-b from-amber-50 via-orange-50 to-amber-50 relative">
         <div className="container mx-auto px-4">
           <motion.div
             initial="hidden"
@@ -331,7 +346,7 @@ const Index = () => {
             <motion.h2 variants={fadeUp} custom={1} className="text-3xl lg:text-4xl font-bold mb-4 text-foreground font-heading">
               {t('features.title')} <span className="text-gradient-tricolor">{t('features.highlight')}</span>
             </motion.h2>
-            <motion.p variants={fadeUp} custom={2} className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            <motion.p variants={fadeUp} custom={2} className="text-lg text-muted-foreground max-w-2xl mx-auto">
               {t('features.description')}
             </motion.p>
           </motion.div>
@@ -345,9 +360,10 @@ const Index = () => {
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 variants={scaleIn}
+                className="h-full"
               >
                 <Card className={`${feature.borderColor} border-2 text-center p-6 cursor-pointer h-full group hover:shadow-xl transition-all duration-300 hover:scale-105`}>
-                  <CardContent className="space-y-4 pt-6 flex flex-col items-center">
+                  <CardContent className="space-y-4 pt-6 flex flex-col items-center h-full">
                     <motion.div
                       whileHover={{ rotate: [0, -10, 10, 0], scale: 1.15 }}
                       transition={{ duration: 0.4 }}
@@ -366,7 +382,7 @@ const Index = () => {
                       )}
                     </motion.div>
                     <h3 className="text-lg font-semibold text-foreground">{feature.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed flex-1">{feature.description}</p>
                     <Button 
                       variant="outline" 
                       size="sm"
@@ -439,7 +455,7 @@ const Index = () => {
       )}
 
       {/* Stats + Benefits Section */}
-      <section className="py-20">
+      <section className="py-16 lg:py-28">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div
@@ -451,7 +467,7 @@ const Index = () => {
               <motion.h2 variants={fadeUp} custom={0} className="text-3xl lg:text-4xl font-bold text-foreground font-heading">
                 {t('landing.join_thousands')} <span className="text-gradient-tricolor">{t('landing.smart_farmers')}</span>
               </motion.h2>
-              <motion.p variants={fadeUp} custom={1} className="text-xl text-muted-foreground">
+              <motion.p variants={fadeUp} custom={1} className="text-lg text-muted-foreground">
                 {t('landing.join_description')}
               </motion.p>
               <div className="space-y-4">
@@ -473,7 +489,7 @@ const Index = () => {
                     className="flex items-center gap-3"
                   >
                     <CheckCircle className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-lg text-foreground">{benefit}</span>
+                    <span className="text-sm text-foreground">{benefit}</span>
                   </motion.div>
                 ))}
               </div>
@@ -501,15 +517,15 @@ const Index = () => {
                         <div>
                           <CountUp
                             target={stat.value}
-                            className="text-3xl font-bold text-foreground"
+                            className="text-4xl font-bold text-foreground"
                           />
-                          <div className="text-foreground font-medium">{stat.label}</div>
+                          <div className="text-sm font-medium text-foreground">{stat.label}</div>
                           <div className="text-sm text-muted-foreground">{stat.note}</div>
                         </div>
                       </div>
                     </ScrollReveal>
                   ))}
-                  <p className="text-xs text-muted-foreground border-t border-border pt-4">
+                  <p className="text-sm text-muted-foreground border-t border-border pt-4">
                     {t('landing.stats.note')}
                   </p>
                 </div>
@@ -520,7 +536,7 @@ const Index = () => {
       </section>
 
       {/* Footer */}
-      <footer className="bg-card border-t border-border py-12">
+      <footer className="bg-card border-t border-border py-14 lg:py-16">
         <div className="container mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0 }}
@@ -529,12 +545,12 @@ const Index = () => {
           >
             <div className="flex items-center justify-center gap-3 mb-4">
               <AshokaChakra size={28} animate={false} />
-               <span className="text-xl font-bold text-foreground font-heading">{t('header.app_title')}</span>
+               <span className="text-lg font-bold text-foreground font-heading">{t('header.app_title')}</span>
              </div>
-             <p className="text-muted-foreground">
+             <p className="text-sm text-muted-foreground">
                {t('landing.footer_tagline')}
              </p>
-             <p className="text-xs text-muted-foreground mt-4">
+             <p className="text-sm text-muted-foreground mt-4">
                {t('landing.footer_copyright')}
              </p>
           </motion.div>

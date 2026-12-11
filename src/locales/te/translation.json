@@ -78,7 +78,6 @@
   "nav.polls": "పోల్స్",
   "nav.schemes": "ప్రభుత్వ పథకాలు",
   "hero.title": "స్మార్ట్ క్రాప్ అడ్వైజరీ",
-  "hero.subtitle": "సిస్టమ్",
   "hero.demo": "Listen to Bhoomi Aasha",
   "features.title": "స్మార్ట్ వ్యవసాయానికి",
   "features.highlight": "అంతా",
@@ -292,7 +291,6 @@
   "dashboard.scheme_matches": "Scheme matches",
   "dashboard.field_events": "Field events",
   "landing.get_started": "ప్రారంభించండి",
-  "landing.proudly_indian_badge": "🇮🇳 గర్వంగా భారతీయ — తదుపరి తరం వ్యవసాయ నిర్వహణ",
   "landing.sms_banner.cta": "SMS అలర్ట్‌ల కోసం నమోదు చేసుకోండి",
   "landing.know_more": "ఇంకా తెలుసుకోండి",
   "landing.overview": "సారాంశం",
@@ -302,6 +300,5 @@
   "landing.footer_copyright": "© 2026 సమృద్ధ్. అన్ని హక్కులు రిజర్వు.",
   "landing.demo_title": "Bhoomi Aasha",
   "landing.demo_subtitle": "Listen to the Bhoomi Aasha audio",
-  "landing.sms_banner.badge": "📱 కొత్తది • సమగ్రం",
   "landing.hero_image_alt": "బంగారు గోధుమ పొలాలతో భారతీయ వ్యవసాయ దృశ్యం"
 }

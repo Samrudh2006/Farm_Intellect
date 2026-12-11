@@ -78,7 +78,6 @@
   "nav.polls": "मतदान",
   "nav.schemes": "सरकारी योजनाहरू",
   "hero.title": "स्मार्ट क्रप एडभाइजरी",
-  "hero.subtitle": "प्रणाली",
   "hero.demo": "Listen to Bhoomi Aasha",
   "features.title": "स्मार्ट खेतीको लागि",
   "features.highlight": "सबै कुरा",
@@ -292,7 +291,6 @@
   "dashboard.scheme_matches": "Scheme matches",
   "dashboard.field_events": "Field events",
   "landing.get_started": "Get Started",
-  "landing.proudly_indian_badge": "🇮🇳 Proudly Indian — Next-Generation Farm Management",
   "landing.sms_banner.cta": "Register for SMS Alerts",
   "landing.know_more": "Know More",
   "landing.overview": "Overview",
@@ -302,6 +300,5 @@
   "landing.footer_copyright": "© 2026 Samrudh. All Rights Reserved.",
   "landing.demo_title": "Bhoomi Aasha",
   "landing.demo_subtitle": "Listen to the Bhoomi Aasha audio",
-  "landing.sms_banner.badge": "📱 New • Inclusive",
   "landing.hero_image_alt": "Indian farming landscape with golden wheat fields"
 }
