@@ -79,11 +79,12 @@ export const AlertEnginePanel = () => {
     const marketPrice = cropMarket?.price.modalPrice;
     const msp = cropReference?.mspPrice;
     if (marketPrice && msp && marketPrice < msp) {
+      const recorded = cropMarket?.price.date;
       generated.push({
         id: `market-${geo.preferredMarket}-${geo.primaryCrop}`,
-        title: `Market drop for ${geo.primaryCrop}`,
-        message: `${geo.preferredMarket} mandi is trading around ₹${marketPrice}/quintal, below the MSP of ₹${msp}.`,
-        priority: "high",
+        title: `${geo.primaryCrop} traded below MSP in the ${recorded ?? "stored"} price record`,
+        message: `In the ${recorded ?? "stored"} price record, ${geo.preferredMarket} mandi traded around ₹${marketPrice}/quintal, below the MSP of ₹${msp}. This is the stored figure, not today's rate - check the current mandi price before selling.`,
+        priority: "medium",
         category: "market",
         action: "Review mandi strategy",
       });
