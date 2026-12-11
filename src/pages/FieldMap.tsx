@@ -292,7 +292,7 @@ const FieldMap = () => {
 
                           <div className="space-y-3">
                             <h4 className="font-medium">Active Sensors</h4>
-                            {field.sensors.map((sensor, index) => {
+                            {(field.sensors ?? []).map((sensor, index) => {
                               const SensorIcon = sensorIcons[sensor.type as keyof typeof sensorIcons];
                               return (
                                 <div key={index} className="flex items-center justify-between p-2 rounded-lg border">
