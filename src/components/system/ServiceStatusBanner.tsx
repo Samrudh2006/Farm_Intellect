@@ -20,6 +20,7 @@ import { apiBaseUrl } from "@/lib/api";
  */
 
 const PROBE_TIMEOUT_MS = 8000;
+const CHECKING_DELAY_MS = 600;
 const RECHECK_MS = 60000;
 
 type Status = "checking" | "up" | "down";
@@ -39,6 +40,10 @@ const probe = async (signal: AbortSignal): Promise<Status> => {
 
 const ServiceStatusBanner = () => {
   const [status, setStatus] = useState<Status>("checking");
+  // A slow probe should look like it is working, not like the site is broken.
+  // The quiet strip only appears if the probe is still running after this delay,
+  // so a healthy site never flashes anything.
+  const [showChecking, setShowChecking] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [retrying, setRetrying] = useState(false);
 
@@ -50,6 +55,15 @@ const ServiceStatusBanner = () => {
     setStatus(next);
     return next;
   }, []);
+
+  useEffect(() => {
+    if (status !== "checking") {
+      setShowChecking(false);
+      return;
+    }
+    const delay = window.setTimeout(() => setShowChecking(true), CHECKING_DELAY_MS);
+    return () => window.clearTimeout(delay);
+  }, [status]);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,6 +82,21 @@ const ServiceStatusBanner = () => {
       if (timer) window.clearTimeout(timer);
     };
   }, [check]);
+
+  if (status === "checking" && showChecking && !dismissed) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="border-b border-border bg-muted/60 px-4 py-1.5 text-xs text-muted-foreground"
+      >
+        <div className="mx-auto flex max-w-5xl items-center gap-2">
+          <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground/60" />
+          <span>Checking whether the live services are reachable…</span>
+        </div>
+      </div>
+    );
+  }
 
   if (status !== "down" || dismissed) return null;
 
