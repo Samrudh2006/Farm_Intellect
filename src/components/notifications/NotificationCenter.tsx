@@ -31,7 +31,17 @@ interface Prefs {
 
 const DEFAULT_PREFS: Prefs = { crop_enabled: true, weather_enabled: true, market_enabled: true, push_enabled: true };
 
-export const NotificationCenter = () => {
+type NotificationCenterProps = {
+  /**
+   * Heading level for the "Notifications" title. The farmer notifications page
+   * has no other heading, so this title is its h1; the merchant, expert and
+   * admin pages already render their own h1 above it, so they pass "h2" and
+   * keep a single h1 per page.
+   */
+  headingLevel?: "h1" | "h2";
+};
+
+export const NotificationCenter = ({ headingLevel = "h1" }: NotificationCenterProps = {}) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const { permission, requestPermission } = usePushNotifications();
@@ -153,7 +163,11 @@ export const NotificationCenter = () => {
         <div className="flex items-center gap-3">
           <Bell className="h-7 w-7 sm:h-8 sm:w-8 text-chakra shrink-0" />
           <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient-tricolor truncate">Notifications</h2>
+            {headingLevel === "h1" ? (
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient-tricolor truncate">Notifications</h1>
+            ) : (
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient-tricolor truncate">Notifications</h2>
+            )}
             <p className="text-xs sm:text-sm text-muted-foreground">Stay updated with important alerts and reminders</p>
           </div>
         </div>

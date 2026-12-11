@@ -35,7 +35,7 @@ const ExpertNotifications = () => {
             </p>
           </div>
           
-          <NotificationCenter />
+          <NotificationCenter headingLevel="h2" />
         </div>
       </main>
     </div>
