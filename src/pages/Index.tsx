@@ -188,7 +188,7 @@ const Index = () => {
       <section className="relative overflow-hidden pb-8 md:pb-16 flex flex-col">
         {/* Photograph band, capped at 420px on desktop */}
         <div className="relative w-full">
-          <div className="relative w-full h-[236px] md:h-[420px] overflow-hidden bg-muted">
+          <div className="relative w-full h-[236px] md:h-[360px] overflow-hidden bg-muted">
             <img
               src={heroFarmingMobile}
               alt={t('landing.hero_image_alt')}
