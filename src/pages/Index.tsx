@@ -17,6 +17,7 @@ import {
 import { getLandingStats, type LandingStatId } from "@/lib/landingStats";
 
 import heroFarmingImg from "@/assets/hero-farming.webp";
+import heroFarmingMobile from "@/assets/hero-farming-mobile.webp";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -186,9 +187,9 @@ const Index = () => {
       </motion.header>
 
       {/* Hero Section with Background Image */}
-      <section className="relative py-12 lg:py-16 overflow-hidden min-h-[calc(100svh-109px)] sm:min-h-[calc(100svh-73px)] flex items-center">
+      <section className="relative overflow-hidden pb-8 md:py-16 md:min-h-[calc(100svh-73px)] flex flex-col md:items-center">
         {/* Background Image */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
+        <div className="absolute inset-0 z-0 overflow-hidden hidden md:block">
           <motion.img
             style={{ y: backgroundY }}
             src={heroFarmingImg}
@@ -203,14 +204,27 @@ const Index = () => {
           <div className="absolute inset-0 bg-gradient-to-b from-background/45 via-background/25 to-background/55" />
         </div>
 
+        <div className="md:hidden relative w-full h-[244px] overflow-hidden">
+          <img
+            src={heroFarmingMobile}
+            alt={t('landing.hero_image_alt')}
+            className="w-full h-full object-cover"
+            width={1170}
+            height={732}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
+
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
+          <div className="max-w-4xl mx-auto text-center space-y-3 md:space-y-6">
             {/* Animated Ashoka Chakra */}
             <motion.div
               initial={{ scale: 0, rotate: -180 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ duration: 1, type: "spring", stiffness: 100 }}
-              className="flex justify-center mb-6"
+              className="flex justify-center -mt-24 mb-1 md:mt-0 md:mb-6 relative z-10"
             >
               <div className="relative">
                 <AshokaChakra size={80} className="drop-shadow-lg" />
@@ -229,7 +243,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-4xl lg:text-7xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
+              className="text-3xl sm:text-4xl lg:text-7xl font-extrabold text-foreground leading-tight font-heading drop-shadow-sm"
             >
               {t('hero.title')}
               <motion.span
@@ -246,7 +260,7 @@ const Index = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 1 }}
-              className="text-lg text-muted-foreground max-w-2xl mx-auto"
+              className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto"
             >
               {t('hero.description')}
             </motion.p>
@@ -255,7 +269,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.2 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center pt-6"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-2 md:pt-6"
             >
               <Link to="/login">
                 <Button size="lg" className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 group font-semibold">

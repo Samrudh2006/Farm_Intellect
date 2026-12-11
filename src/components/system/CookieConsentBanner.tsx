@@ -24,14 +24,14 @@ export const CookieConsentBanner = () => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur p-4">
-      <div className="mx-auto max-w-5xl flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <p className="text-sm text-muted-foreground">
-          We use essential cookies to run the app and optional analytics cookies to improve experience.
+    <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur px-3 py-2">
+      <div className="mx-auto max-w-5xl flex items-center justify-between gap-3">
+        <p className="text-xs leading-snug text-muted-foreground">
+          Essential cookies run the app. Analytics cookies are optional.
         </p>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={reject}>Essential only</Button>
-          <Button onClick={accept}>Accept all</Button>
+        <div className="flex shrink-0 gap-2">
+          <Button variant="outline" size="sm" className="h-8 px-3 text-xs" onClick={reject}>Essential only</Button>
+          <Button size="sm" className="h-8 px-3 text-xs" onClick={accept}>Accept all</Button>
         </div>
       </div>
     </div>

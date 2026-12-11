@@ -76,7 +76,7 @@ export const AmbientMusic = () => {
   }, [trackIndex, playing, switchTrack]);
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1.5">
+    <div className="fixed bottom-4 left-4 z-50 hidden sm:flex items-center gap-1.5">
       <Button
         variant="ghost"
         size="icon"
