@@ -251,14 +251,26 @@ export const SeasonalCropGuide = () => {
               )}
 
               {/* Action Button */}
-              <Button
-                className="w-full"
-                size="sm"
-                aria-expanded={expandedId === crop.id}
-                onClick={() => setExpandedId(expandedId === crop.id ? null : crop.id)}
-              >
-                {expandedId === crop.id ? "Hide Details" : "View Details"}
-              </Button>
+              {/* isExpanded is computed once and used for the attribute, the
+                  label and the handler, and the label sits in a keyed span:
+                  live, the button's aria-expanded flipped to true while its
+                  text stayed "View Details", so the two must not be able to
+                  drift apart. */}
+              {(() => {
+                const isExpanded = expandedId === crop.id;
+                return (
+                  <Button
+                    className="w-full"
+                    size="sm"
+                    aria-expanded={isExpanded}
+                    onClick={() => setExpandedId(isExpanded ? null : crop.id)}
+                  >
+                    <span key={isExpanded ? "open" : "closed"}>
+                      {isExpanded ? "Hide Details" : "View Details"}
+                    </span>
+                  </Button>
+                );
+              })()}
             </CardContent>
           </Card>
         ))}
