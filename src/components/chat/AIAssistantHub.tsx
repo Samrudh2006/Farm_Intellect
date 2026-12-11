@@ -387,6 +387,7 @@ export const AIAssistantHub = () => {
             onChange={e => setInputMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={uploadedImage ? "Describe the crop issue..." : t('ai.placeholder') || "Ask Farm Intellect..."}
+            aria-label={t('ai.placeholder') || "Message the farm assistant"}
             disabled={isLoading}
             className="pr-12"
           />

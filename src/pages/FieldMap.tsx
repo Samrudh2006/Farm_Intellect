@@ -124,7 +124,7 @@ const FieldMap = () => {
           {/* Page Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-3xl font-bold text-foreground">Field Map</h2>
+              <h1 className="text-3xl font-bold text-foreground">Field Map</h1>
               <p className="text-muted-foreground">
                 Interactive field mapping and sensor data visualization
               </p>

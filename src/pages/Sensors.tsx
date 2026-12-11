@@ -137,7 +137,7 @@ const Sensors = () => {
           {/* Page Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-3xl font-bold text-foreground">Sensor Network</h2>
+              <h1 className="text-3xl font-bold text-foreground">Sensor Network</h1>
               <p className="text-muted-foreground">
                 Monitor soil conditions and environmental parameters across your fields
               </p>

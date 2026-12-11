@@ -216,7 +216,7 @@ const Weather = () => {
           {/* Page Header */}
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h2 className="text-3xl font-bold text-foreground">{t('weather.title')}</h2>
+              <h1 className="text-3xl font-bold text-foreground">{t('weather.title')}</h1>
               <p className="text-muted-foreground flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
                 {currentWeather?.location || location} • {t('weather.subtitle')}

@@ -152,6 +152,7 @@ const Merchants = () => {
                 <CardContent className="p-6">
                   <Input
                     placeholder="Search merchants by name or location..."
+                    aria-label="Search merchants by name or location"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
