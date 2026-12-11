@@ -265,7 +265,7 @@ const AdminUsers = () => {
                             <SelectItem value="farmer">🌾 Farmer</SelectItem>
                             <SelectItem value="merchant">🏢 Merchant</SelectItem>
                             <SelectItem value="expert">🎓 Expert</SelectItem>
-                            <SelectItem value="admin">🛡️ Admin</SelectItem>
+                            <SelectItem value="admin">Admin</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>

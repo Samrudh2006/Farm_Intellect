@@ -57,7 +57,7 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="h-10 w-10 md:hidden"
               onClick={onMenuClick}
             >
               <Menu className="h-5 w-5" />
@@ -77,6 +77,7 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
             <Button
               variant="ghost"
               size="icon"
+              className="h-10 w-10"
               onClick={() => {
                 const html = document.documentElement;
                 const isDark = html.classList.toggle("dark");
@@ -101,7 +102,7 @@ export const Header = ({ user, onMenuClick, notificationCount = 0 }: HeaderProps
             <Button
               variant="ghost"
               size="icon"
-              className="relative"
+              className="relative h-10 w-10"
               aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : "Notifications"}
               onClick={() => navigate(`/${user?.role || "farmer"}/notifications`)}
             >

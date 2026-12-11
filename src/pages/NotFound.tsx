@@ -20,7 +20,7 @@ const NotFound = () => {
   }, [currentLocation.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+    <div role="main" className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="tricolor-bar h-1.5 fixed top-0 left-0 right-0" />
       <Card className="max-w-md w-full tricolor-card">
         <CardContent className="text-center p-8">
