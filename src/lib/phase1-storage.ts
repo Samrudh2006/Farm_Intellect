@@ -19,6 +19,24 @@ export interface StoredCropEntry {
   reminders: StoredCropReminder[];
 }
 
+export interface StoredCalendarReminder {
+  id: string;
+  date: string;
+  task: string;
+  priority: "low" | "medium" | "high";
+  completed: boolean;
+}
+
+export interface StoredCalendarEntry {
+  id: string;
+  cropType: string;
+  plantingDate: string;
+  harvestDate?: string;
+  stage: string;
+  notes: string;
+  reminders: StoredCalendarReminder[];
+}
+
 export interface FieldHistoryEntry {
   id: string;
   fieldId: number;
@@ -71,6 +89,7 @@ import { getSecureItem, setSecureItem } from "./secure-storage";
 
 const CROP_PLANS_KEY = "phase1-crop-plans";
 const FIELD_HISTORY_KEY = "phase1-field-history";
+const CALENDAR_ENTRIES_KEY = "phase1-calendar-entries";
 const SCHEME_WIZARD_KEY = "phase1-scheme-wizard";
 const GEO_PREFERENCE_KEY = "phase1-geo-preference";
 const EXPERT_BOOKINGS_KEY = "phase1-expert-bookings";
@@ -127,6 +146,12 @@ export const getPolls = () => readFromStorage<StoredPoll[]>(POLLS_KEY, []);
 
 export const savePolls = (polls: StoredPoll[]) => {
   writeToStorage(POLLS_KEY, polls);
+};
+
+export const getCalendarEntries = () => readStable<StoredCalendarEntry[]>(CALENDAR_ENTRIES_KEY, []);
+
+export const saveCalendarEntries = (entries: StoredCalendarEntry[]) => {
+  writeToStorage(CALENDAR_ENTRIES_KEY, entries);
 };
 
 export const getFieldHistoryEntries = () => readStable<FieldHistoryEntry[]>(FIELD_HISTORY_KEY, []);
