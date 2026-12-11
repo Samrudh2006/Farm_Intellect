@@ -13,24 +13,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://farminggamma.vercel.app/app</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://farminggamma.vercel.app/launch</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://farminggamma.vercel.app/reset-password</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
     <loc>https://farminggamma.vercel.app/sms-register</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
