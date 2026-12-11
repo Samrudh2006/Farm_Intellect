@@ -256,7 +256,7 @@ export const CommunityForum = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold">Community Forum</h2>
+          <h1 className="text-3xl font-bold">Community Forum</h1>
           <p className="text-muted-foreground">
             Posts you write stay in this browser. They are not shared with other farmers yet, so there is no
             community feed to read.

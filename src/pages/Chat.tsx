@@ -26,7 +26,7 @@ const Chat = () => {
       <main id="main-content" tabIndex={-1} className="md:ml-64 p-6">
         <div className="space-y-6">
           <div>
-            <h2 className="text-3xl font-bold text-foreground">{t('ai.title') || "AI Assistant"}</h2>
+            <h1 className="text-3xl font-bold text-foreground">{t('ai.title') || "AI Assistant"}</h1>
             <p className="text-muted-foreground">
               {t('ai.description') || "Get instant help and expert advice from our AI-powered farming assistant"}
             </p>

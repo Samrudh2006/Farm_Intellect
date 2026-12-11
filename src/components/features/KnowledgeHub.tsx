@@ -70,10 +70,10 @@ export const KnowledgeHub = () => {
     <div className="space-y-6">
       <Card className="bg-gradient-to-r from-primary/5 via-background to-accent/5">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <h1 className="flex items-center gap-2 text-2xl font-semibold leading-none tracking-tight">
             <BookOpen className="h-5 w-5 text-chakra" />
             Knowledge Hub (ज्ञान केंद्र)
-          </CardTitle>
+          </h1>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">
