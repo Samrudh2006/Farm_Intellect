@@ -173,55 +173,37 @@ const FieldMap = () => {
                       <div className="w-full h-full min-h-[480px] relative z-10">
                         <link rel="stylesheet" href={`${import.meta.env.BASE_URL}vendor/leaflet/leaflet.css`} />
                         <iframe
+                          key={`map-${selectedField}-${mapView}-${fields.length}`}
                           srcDoc={`
                             <!DOCTYPE html>
                             <html>
                             <head>
                               <link rel="stylesheet" href="${import.meta.env.BASE_URL}vendor/leaflet/leaflet.css" />
                               <script src="${import.meta.env.BASE_URL}vendor/leaflet/leaflet.js"></script>
+                              <script src="${import.meta.env.BASE_URL}vendor/field-map-init.js"></script>
                               <style>
                                 html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
                               </style>
                             </head>
                             <body>
                               <div id="map"></div>
-                              <script>
-                                const map = L.map('map').setView([${centerLat}, ${centerLng}], 17);
-                                
-                                const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                                  attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-                                });
-                                
-                                const terrain = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{y}/{x}.html' === '' ? '' : 'https://{s}.tile.openstreetmap.org/{z}/{y}/{x}.png', {
-                                  attribution: '&copy; OpenStreetMap contributors'
-                                });
-
-                                if ('${mapView}' === 'satellite') {
-                                  satellite.addTo(map);
-                                } else {
-                                  terrain.addTo(map);
-                                }
-
-                                const fields = ${JSON.stringify(fields)};
-                                fields.forEach(f => {
-                                  const coords = (f.coordinates || []).map(c => [c.lat, c.lng]);
-                                  const poly = L.polygon(coords, {
-                                    color: f.id === ${selectedField} ? '#ff7800' : '#3388ff',
-                                    weight: f.id === ${selectedField} ? 4 : 2,
-                                    fillColor: f.id === ${selectedField} ? '#ff7800' : '#3388ff',
-                                    fillOpacity: 0.35
-                                  }).addTo(map);
-                                  
-                                  poly.bindPopup('<b>' + f.name + '</b><br>Crop: ' + f.crop + '<br>Area: ' + f.area);
-                                  
-                                  if (f.id === ${selectedField}) {
-                                    poly.openPopup();
-                                  }
-                                });
-                              </script>
                             </body>
                             </html>
                           `}
+                          onLoad={(event) => {
+                            const frameWindow = event.currentTarget.contentWindow as
+                              | (Window & { __renderFieldMap?: (config: unknown) => void })
+                              | null;
+                            if (!frameWindow || typeof frameWindow.__renderFieldMap !== "function") return;
+                            frameWindow.__renderFieldMap({
+                              centerLat,
+                              centerLng,
+                              zoom: 17,
+                              view: mapView,
+                              selectedId: selectedField,
+                              fields,
+                            });
+                          }}
                           className="w-full h-full border-0 absolute inset-0"
                           title="Interactive Field Map Layer"
                         />
