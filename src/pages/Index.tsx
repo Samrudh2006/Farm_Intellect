@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,8 +42,6 @@ const Index = () => {
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   
-  const { scrollY } = useScroll();
-  const backgroundY = useTransform(scrollY, [0, 1000], ["0%", "30%"]);
 
   // Auto-redirect authenticated users to their role dashboard
   if (!loading && user && profile) {
@@ -186,55 +184,50 @@ const Index = () => {
         </div>
       </motion.header>
 
-      {/* Hero Section with Background Image */}
-      <section className="relative overflow-hidden pb-8 md:py-16 md:min-h-[calc(100svh-73px)] flex flex-col md:items-center">
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0 overflow-hidden hidden md:block">
-          <motion.img
-            style={{ y: backgroundY }}
-            src={heroFarmingImg}
-            alt={t('landing.hero_image_alt')}
-            className="w-full h-[130%] object-cover object-[72%_50%] absolute top-[-15%]"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            width={1440}
-            height={1042}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/45 via-background/25 to-background/55" />
+      {/* Hero Section */}
+      <section className="relative overflow-hidden pb-8 md:pb-16 flex flex-col">
+        {/* Photograph band, capped at 420px on desktop */}
+        <div className="relative w-full">
+          <div className="relative w-full h-[236px] md:h-[420px] overflow-hidden bg-muted">
+            <img
+              src={heroFarmingMobile}
+              alt={t('landing.hero_image_alt')}
+              className="md:hidden w-full h-full object-cover"
+              width={1170}
+              height={732}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+            <img
+              src={heroFarmingImg}
+              alt={t('landing.hero_image_alt')}
+              className="hidden md:block w-full h-full object-cover object-[72%_50%]"
+              width={1440}
+              height={1075}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+          </div>
+          {/* Chakra seal straddling the photo/cream boundary */}
+          <motion.div
+            initial={{ scale: 0, rotate: -180 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ duration: 1, type: "spring", stiffness: 100 }}
+            className="absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 z-10"
+          >
+            <div className="rounded-full bg-background p-1.5 md:p-2">
+              <AshokaChakra size={72} className="md:hidden" />
+              <AshokaChakra size={104} className="hidden md:block" />
+            </div>
+          </motion.div>
         </div>
 
-        <div className="md:hidden relative w-full h-[244px] overflow-hidden">
-          <img
-            src={heroFarmingMobile}
-            alt={t('landing.hero_image_alt')}
-            className="w-full h-full object-cover"
-            width={1170}
-            height={732}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
-
-        <div className="container mx-auto px-4 relative z-10">
+        <div className="container mx-auto px-4 relative z-10 pt-10 md:pt-20">
           <div className="max-w-4xl mx-auto text-center space-y-3 md:space-y-6">
-            {/* Animated Ashoka Chakra */}
-            <motion.div
-              initial={{ scale: 0, rotate: -180 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ duration: 1, type: "spring", stiffness: 100 }}
-              className="flex justify-center -mt-24 mb-1 md:mt-0 md:mb-6 relative z-10"
-            >
-              <div className="relative">
-                <AshokaChakra size={80} className="drop-shadow-lg" />
-                <div className="absolute -inset-4 rounded-full border border-dashed border-border animate-[chakra-spin_20s_linear_infinite_reverse]" />
-                <div className="absolute -inset-8 rounded-full border border-border/60 animate-[chakra-spin_30s_linear_infinite]" />
-              </div>
-            </motion.div>
-
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Badge className="mb-4 bg-muted text-muted-foreground border-border text-sm px-4 py-1.5" variant="outline">
+              <Badge className="mb-1 md:mb-4 bg-muted text-muted-foreground border-border text-sm px-4 py-1.5" variant="outline">
                 {t('landing.proudly_indian_badge')}
               </Badge>
             </motion.div>
