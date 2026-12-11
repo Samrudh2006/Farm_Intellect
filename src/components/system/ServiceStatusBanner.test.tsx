@@ -50,6 +50,25 @@ describe("ServiceStatusBanner", () => {
     expect(screen.queryByText(/Checking whether the live services/)).toBeNull();
   });
 
+  it("drops the checking line the moment the probe fails, after it has painted", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise<Response>((resolve) => {
+        setTimeout(() => resolve({ status: 500 } as Response), 900);
+      })),
+    );
+    render(<ServiceStatusBanner />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(700);
+    });
+    expect(screen.getByText(/Checking whether the live services are reachable/)).toBeTruthy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    expect(screen.getByText(/not answering right now/)).toBeTruthy();
+    expect(screen.queryByText(/Checking whether the live services/)).toBeNull();
+  });
+
   it("treats a 404 as down, because this probe can only be the API", async () => {
     vi.stubGlobal("fetch", respond(404));
     render(<ServiceStatusBanner />);

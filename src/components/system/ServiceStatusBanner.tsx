@@ -86,6 +86,7 @@ const ServiceStatusBanner = () => {
   if (status === "checking" && showChecking && !dismissed) {
     return (
       <div
+        key="checking"
         role="status"
         aria-live="polite"
         className="border-b border-border bg-muted/60 px-4 py-1.5 text-xs text-muted-foreground"
@@ -102,6 +103,7 @@ const ServiceStatusBanner = () => {
 
   return (
     <div
+      key="down"
       role="status"
       aria-live="polite"
       className="border-b border-amber-300/60 bg-amber-50 px-4 py-2 text-amber-950"
