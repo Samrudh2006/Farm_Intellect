@@ -9,9 +9,9 @@ type RoleGuardResult =
   | { status: "allowed" };
 
 export const useRoleGuard = (allowedRoles?: AppRole[]): RoleGuardResult => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, profileLoading } = useAuth();
 
-  if (loading) {
+  if (loading || profileLoading) {
     return { status: "loading" };
   }
 

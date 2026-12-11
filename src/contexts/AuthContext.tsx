@@ -23,6 +23,9 @@ interface AuthContextType {
   session: SupabaseSession | null;
   profile: UserProfile | null;
   loading: boolean;
+  /** True while the profile row is being fetched for a signed-in user. The route
+   *  guard must wait on this rather than treat "no profile yet" as an error. */
+  profileLoading: boolean;
   signUpWithAadhaar: (aadhaar: string, passkey: string, metadata: { first_name: string; role: 'farmer' | 'merchant' | 'expert' | 'admin'; phone_number?: string; state?: string; district?: string; village?: string }) => Promise<{ error: Error | null }>;
   signUpWithEmail: (email: string, password: string, metadata: { first_name: string; role: 'farmer' | 'merchant' | 'expert' | 'admin'; phone_number?: string; state?: string; district?: string; village?: string }) => Promise<{ error: Error | null; needsEmailConfirmation?: boolean }>;
   signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
@@ -48,8 +51,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<SupabaseSession | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(false);
 
   const fetchProfile = async (userId: string) => {
+    setProfileLoading(true);
     try {
       console.debug("[v0] Fetching profile");
       if (!hasSupabaseEnv) {
@@ -108,6 +113,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.error("[v0] Error fetching profile:", err);
       setProfile(null);
       return null;
+    } finally {
+      setProfileLoading(false);
     }
   };
 
@@ -362,6 +369,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       session,
       profile,
       loading,
+      profileLoading,
       signUpWithAadhaar,
       signUpWithEmail,
       signInWithEmail,
