@@ -13,7 +13,7 @@ const NotFound = () => {
     // Without this the tab and the screen reader keep the last page's title, so a
     // missing page announces itself as whatever the visitor came from.
     const previousTitle = document.title;
-    document.title = "Page not found — Farm Intellect";
+    document.title = "Page not found. Farm Intellect";
     return () => {
       document.title = previousTitle;
     };

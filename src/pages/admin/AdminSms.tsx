@@ -475,8 +475,8 @@ const AdminSms = () => {
                           <td className="py-2">{s.name}</td>
                           <td className="font-mono text-xs">{s.phone}</td>
                           <td>{s.district}, {s.state}</td>
-                          <td className="text-xs">{s.village ?? "—"}{s.gram_panchayat ? ` (${s.gram_panchayat})` : ""}</td>
-                          <td>{s.crop ?? "—"}</td>
+                          <td className="text-xs">{s.village ?? "n/a"}{s.gram_panchayat ? ` (${s.gram_panchayat})` : ""}</td>
+                          <td>{s.crop ?? "n/a"}</td>
                           <td><Badge variant="secondary">{s.plan_tier}</Badge> <span className="text-xs text-muted-foreground">{s.plan_status}</span></td>
                           <td className="text-xs">{s.sms_sent_this_month}/{s.monthly_sms_quota}</td>
                           <td>{s.active ? <Badge>Active</Badge> : <Badge variant="outline">Off</Badge>}</td>
@@ -573,7 +573,7 @@ const AdminSms = () => {
                         <tr key={t.id} className="border-t border-border align-top">
                           <td className="py-2 text-xs">{t.key}</td>
                           <td><Badge variant="secondary">{t.language}</Badge></td>
-                          <td className="text-xs">{t.dlt_template_id ?? "—"}</td>
+                          <td className="text-xs">{t.dlt_template_id ?? "n/a"}</td>
                           <td className="text-xs text-muted-foreground">{t.body}</td>
                         </tr>
                       ))}
@@ -630,8 +630,8 @@ const AdminSms = () => {
                         <tr key={row.id} className="border-t border-border">
                           <td className="py-2 text-xs">{row.template_key}</td>
                           <td><Badge variant="destructive">{row.status}</Badge></td>
-                          <td className="text-xs text-muted-foreground">{row.error ?? "—"}</td>
-                          <td className="text-xs">{row.sent_at ? new Date(row.sent_at).toLocaleString("en-IN") : "—"}</td>
+                          <td className="text-xs text-muted-foreground">{row.error ?? "n/a"}</td>
+                          <td className="text-xs">{row.sent_at ? new Date(row.sent_at).toLocaleString("en-IN") : "n/a"}</td>
                         </tr>
                       ))}
                     </tbody>

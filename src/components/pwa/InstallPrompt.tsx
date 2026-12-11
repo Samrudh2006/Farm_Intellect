@@ -71,7 +71,7 @@ export const InstallPrompt = () => {
             className="fixed top-0 left-0 right-0 z-[100] bg-destructive text-destructive-foreground px-4 py-2 flex items-center justify-center gap-2 text-sm font-medium"
           >
             <WifiOff className="h-4 w-4" />
-            You're offline — cached data is available
+            You're offline. Cached data is available
           </motion.div>
         )}
       </AnimatePresence>

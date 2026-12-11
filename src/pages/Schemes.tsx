@@ -378,7 +378,7 @@ const Schemes = () => {
           ? `${eligibleSchemes.length} schemes matched by AI.`
           : allMatches.length > 0
             ? `${allMatches.length} schemes matched your profile.`
-            : "No direct matches yet — try adjusting state, interest, or farmer type.",
+            : "No direct matches yet. Try adjusting state, interest, or farmer type.",
       });
     } catch (error: any) {
       const now = new Date().toISOString();
@@ -391,7 +391,7 @@ const Schemes = () => {
       setLastUpdated(now);
       toast({
         title: "Eligibility updated",
-        description: matches.length > 0 ? `${matches.length} schemes matched your profile.` : "No direct matches yet — try adjusting state, interest, or farmer type.",
+        description: matches.length > 0 ? `${matches.length} schemes matched your profile.` : "No direct matches yet. Try adjusting state, interest, or farmer type.",
       });
     } finally {
       setAiLoading(false);

@@ -67,12 +67,12 @@ export const VoiceImageQuery = () => {
       ...r.treatment.cultural.map(t => `Cultural: ${t}`),
     ];
     const otherPredictions = r.topPredictions.slice(1)
-      .map(p => `${p.label.replace(/___/g, ' — ').replace(/_/g, ' ')} (${p.confidence}%)`)
+      .map(p => `${p.label.replace(/___/g, ', ').replace(/_/g, ' ')} (${p.confidence}%)`)
       .join(', ');
     return {
       type,
       confidence: r.confidence,
-      title: r.isHealthy ? `${r.crop} — Healthy` : r.disease,
+      title: r.isHealthy ? `${r.crop}. Healthy` : r.disease,
       description: r.isHealthy
         ? `Your ${r.crop} plant appears healthy with ${r.confidence}% confidence. No disease symptoms detected.`
         : `${r.disease} detected on ${r.crop} (${r.severity} severity). Estimated yield loss: ${r.yieldLossEstimate}.`,
@@ -175,11 +175,11 @@ export const VoiceImageQuery = () => {
 
   const getKnowledgeBasedResult = (crop: string): DetectionResult => {
     const cropResults: Record<string, DetectionResult> = {
-      tomato: { type: 'disease', confidence: 78, title: 'Possible Early Blight', description: 'Dark concentric ring spots detected — characteristic of Alternaria solani', recommendation: 'Apply Mancozeb 75WP @ 2g/L. Remove affected leaves. Use Trichoderma viride as preventive.', severity: 'high' },
-      rice: { type: 'disease', confidence: 75, title: 'Possible Leaf Blast', description: 'Elliptical spots with grey center — indicative of Magnaporthe oryzae', recommendation: 'Apply Tricyclazole 75WP @ 0.6g/L. Ensure balanced nitrogen. Use resistant varieties.', severity: 'high' },
-      wheat: { type: 'disease', confidence: 73, title: 'Possible Yellow Rust', description: 'Yellow-orange pustules in stripes — characteristic of Puccinia striiformis', recommendation: 'Apply Propiconazole 1ml/L immediately. Use resistant varieties PBW 550, HD 3086.', severity: 'high' },
+      tomato: { type: 'disease', confidence: 78, title: 'Possible Early Blight', description: 'Dark concentric ring spots detected. Characteristic of Alternaria solani', recommendation: 'Apply Mancozeb 75WP @ 2g/L. Remove affected leaves. Use Trichoderma viride as preventive.', severity: 'high' },
+      rice: { type: 'disease', confidence: 75, title: 'Possible Leaf Blast', description: 'Elliptical spots with grey center. Indicative of Magnaporthe oryzae', recommendation: 'Apply Tricyclazole 75WP @ 0.6g/L. Ensure balanced nitrogen. Use resistant varieties.', severity: 'high' },
+      wheat: { type: 'disease', confidence: 73, title: 'Possible Yellow Rust', description: 'Yellow-orange pustules in stripes. Characteristic of Puccinia striiformis', recommendation: 'Apply Propiconazole 1ml/L immediately. Use resistant varieties PBW 550, HD 3086.', severity: 'high' },
       cotton: { type: 'disease', confidence: 70, title: 'Possible Leaf Curl Virus', description: 'Upward curling of leaves with stunted growth indicates CLCuV', recommendation: 'Control whitefly vector with Thiamethoxam 0.3g/L. Use Bt cotton varieties.', severity: 'high' },
-      potato: { type: 'disease', confidence: 76, title: 'Possible Late Blight', description: 'Water-soaked lesions with white mold — Phytophthora infestans', recommendation: 'Apply Metalaxyl + Mancozeb @ 2.5g/L. Avoid overhead irrigation. Destroy infected debris.', severity: 'high' },
+      potato: { type: 'disease', confidence: 76, title: 'Possible Late Blight', description: 'Water-soaked lesions with white mold. Phytophthora infestans', recommendation: 'Apply Metalaxyl + Mancozeb @ 2.5g/L. Avoid overhead irrigation. Destroy infected debris.', severity: 'high' },
     };
     return cropResults[crop?.toLowerCase()] || {
       type: 'disease', confidence: 65, title: 'Analysis Complete',
@@ -393,7 +393,7 @@ export const VoiceImageQuery = () => {
               {modelLoaded && (
                 <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 dark:bg-green-950/30 rounded-lg px-3 py-2">
                   <WifiOff className="h-3.5 w-3.5" />
-                  <span>Offline model loaded — disease detection works without internet</span>
+                  <span>Offline model loaded. Disease detection works without internet</span>
                 </div>
               )}
               <div className="flex items-center gap-3">

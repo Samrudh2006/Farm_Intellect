@@ -12,12 +12,12 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const VOICES = [
-  { id: "alloy",   label: "Alloy — neutral, warm" },
-  { id: "nova",    label: "Nova — bright, friendly (female)" },
-  { id: "shimmer", label: "Shimmer — soft, calm (female)" },
-  { id: "onyx",    label: "Onyx — deep, steady (male)" },
-  { id: "echo",    label: "Echo — clear, thoughtful (male)" },
-  { id: "sage",    label: "Sage — wise, unhurried" },
+  { id: "alloy",   label: "Alloy: neutral, warm" },
+  { id: "nova",    label: "Nova: bright, friendly (female)" },
+  { id: "shimmer", label: "Shimmer: soft, calm (female)" },
+  { id: "onyx",    label: "Onyx: deep, steady (male)" },
+  { id: "echo",    label: "Echo: clear, thoughtful (male)" },
+  { id: "sage",    label: "Sage: wise, unhurried" },
 ];
 
 const LANGS = [

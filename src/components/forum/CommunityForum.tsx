@@ -107,14 +107,9 @@ export const CommunityForum = () => {
   const handleCreatePost = () => {
     if (!newPost.title || !newPost.content || !newPost.category) {
       // The button used to return in silence, so a half-filled form looked broken.
-      const missing = [
-        !newPost.title && "a title",
-        !newPost.category && "a category",
-        !newPost.content && "a message",
-      ].filter(Boolean).join(", ");
       toast({
         title: "Post not created",
-        description: `Add ${missing} before posting.`,
+        description: "Add a title, category and message first.",
         variant: "destructive",
       });
       return;

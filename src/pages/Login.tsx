@@ -326,7 +326,7 @@ const Login = () => {
       // Verify credentials are valid before storing them locally
       const { error } = await signInWithEmail(cleanEmail, formData.passkey);
       if (error) {
-        toast({ title: "Invalid credentials", description: "Cannot register biometric — email/passkey did not work.", variant: "destructive" });
+        toast({ title: "Invalid credentials", description: "Cannot register biometric. Email/passkey did not work.", variant: "destructive" });
         return;
       }
       await registerBiometric(kind, {
@@ -1084,7 +1084,7 @@ const Login = () => {
                     <p id="passkey-error" role="alert" className="text-xs text-destructive">{fieldErrors.passkey}</p>
                   )}
                   {!isLogin && (
-                    <p className="text-[11px] text-muted-foreground">Remember this passkey — you'll use it every time you login</p>
+                    <p className="text-[11px] text-muted-foreground">Remember this passkey. You'll use it every time you login</p>
                   )}
                 </div>
 

@@ -69,14 +69,14 @@ export interface NDVIAlert {
 // Based on NASA MODIS land product documentation and FAO vegetation monitoring standards
 
 export const ndviClassification: VegetationIndexRange[] = [
-  { min: -1.0, max: 0.0,  category: "Water/Cloud/Snow", cropCondition: "N/A — water body, cloud cover, or snow",                 color: "#1565C0", action: "No field action needed" },
-  { min: 0.0,  max: 0.10, category: "Bare Soil",         cropCondition: "No vegetation — soil exposed, dead/failed crop",          color: "#8D6E63", action: "Investigate crop failure, replant if needed" },
-  { min: 0.10, max: 0.20, category: "Sparse Vegetation", cropCondition: "Very sparse — poor establishment or severe stress",        color: "#F9A825", action: "Check germination, water stress, soil health" },
-  { min: 0.20, max: 0.35, category: "Low Vegetation",    cropCondition: "Below average — early growth or stressed crop",           color: "#FDD835", action: "Apply irrigation, check nutrient deficiency" },
-  { min: 0.35, max: 0.50, category: "Moderate Vegetation","cropCondition": "Moderate growth — crop establishing, needs monitoring", color: "#8BC34A", action: "Monitor closely, ensure adequate nutrition" },
-  { min: 0.50, max: 0.65, category: "Good Vegetation",   cropCondition: "Good canopy — healthy crop growing normally",             color: "#4CAF50", action: "Continue standard management" },
-  { min: 0.65, max: 0.80, category: "Very Good Vegetation","cropCondition": "Dense canopy — excellent crop health, peak growth",   color: "#2E7D32", action: "Maintain current management practices" },
-  { min: 0.80, max: 1.00, category: "Excellent Vegetation","cropCondition": "Maximum/mature canopy — prime or dense forest cover", color: "#1B5E20", action: "Timely harvest if mature stage" },
+  { min: -1.0, max: 0.0,  category: "Water/Cloud/Snow", cropCondition: "N/A. Water body, cloud cover, or snow",                 color: "#1565C0", action: "No field action needed" },
+  { min: 0.0,  max: 0.10, category: "Bare Soil",         cropCondition: "No vegetation. Soil exposed, dead/failed crop",          color: "#8D6E63", action: "Investigate crop failure, replant if needed" },
+  { min: 0.10, max: 0.20, category: "Sparse Vegetation", cropCondition: "Very sparse. Poor establishment or severe stress",        color: "#F9A825", action: "Check germination, water stress, soil health" },
+  { min: 0.20, max: 0.35, category: "Low Vegetation",    cropCondition: "Below average. Early growth or stressed crop",           color: "#FDD835", action: "Apply irrigation, check nutrient deficiency" },
+  { min: 0.35, max: 0.50, category: "Moderate Vegetation","cropCondition": "Moderate growth. Crop establishing, needs monitoring", color: "#8BC34A", action: "Monitor closely, ensure adequate nutrition" },
+  { min: 0.50, max: 0.65, category: "Good Vegetation",   cropCondition: "Good canopy. Healthy crop growing normally",             color: "#4CAF50", action: "Continue standard management" },
+  { min: 0.65, max: 0.80, category: "Very Good Vegetation","cropCondition": "Dense canopy. Excellent crop health, peak growth",   color: "#2E7D32", action: "Maintain current management practices" },
+  { min: 0.80, max: 1.00, category: "Excellent Vegetation","cropCondition": "Maximum/mature canopy. Prime or dense forest cover", color: "#1B5E20", action: "Timely harvest if mature stage" },
 ];
 
 // ======================== EVI CLASSIFICATION ========================
@@ -89,19 +89,19 @@ export const eviClassification: VegetationIndexRange[] = [
   { min: 0.20, max: 0.35, category: "Low Biomass",       cropCondition: "Early vegetative, below expected canopy",       color: "#F9A825" },
   { min: 0.35, max: 0.50, category: "Moderate Biomass",  cropCondition: "Active vegetative stage",                      color: "#9CCC65" },
   { min: 0.50, max: 0.65, category: "High Biomass",      cropCondition: "Rapid growth, dense canopy",                   color: "#43A047" },
-  { min: 0.65, max: 1.00, category: "Very High Biomass", cropCondition: "Absolute maximum — dense tropical / irrigated", color: "#1B5E20" },
+  { min: 0.65, max: 1.00, category: "Very High Biomass", cropCondition: "Absolute maximum. Dense tropical / irrigated", color: "#1B5E20" },
 ];
 
 // ======================== NDWI/LSWI CLASSIFICATION ========================
 // Normalized Difference Water Index — for soil moisture and crop water stress
 
 export const ndwiClassification: VegetationIndexRange[] = [
-  { min: -1.0, max: -0.3, category: "Severe Water Stress",  cropCondition: "Critical drought — immediate irrigation needed",  color: "#BF360C", action: "Irrigate immediately" },
-  { min: -0.3, max: -0.1, category: "Moderate Water Stress","cropCondition": "Drought stress — yield reduction likely",        color: "#F57F17", action: "Irrigate within 24-48 hours" },
-  { min: -0.1, max: 0.10, category: "Mild Stress",          cropCondition: "Slightly dry — monitor closely",                  color: "#FDD835", action: "Plan irrigation in 3-5 days" },
-  { min: 0.10, max: 0.30, category: "Adequate Moisture",    cropCondition: "Good soil moisture — no immediate irrigation",    color: "#66BB6A", action: "Monitor normal" },
-  { min: 0.30, max: 0.60, category: "High Moisture",        cropCondition: "Field capacity — good conditions",                color: "#26A69A", action: "No irrigation needed" },
-  { min: 0.60, max: 1.00, category: "Saturated/Flooded",    cropCondition: "Waterlogged — may cause anaerobic stress",        color: "#1565C0", action: "Drain excess water" },
+  { min: -1.0, max: -0.3, category: "Severe Water Stress",  cropCondition: "Critical drought. Immediate irrigation needed",  color: "#BF360C", action: "Irrigate immediately" },
+  { min: -0.3, max: -0.1, category: "Moderate Water Stress","cropCondition": "Drought stress. Yield reduction likely",        color: "#F57F17", action: "Irrigate within 24-48 hours" },
+  { min: -0.1, max: 0.10, category: "Mild Stress",          cropCondition: "Slightly dry. Monitor closely",                  color: "#FDD835", action: "Plan irrigation in 3-5 days" },
+  { min: 0.10, max: 0.30, category: "Adequate Moisture",    cropCondition: "Good soil moisture. No immediate irrigation",    color: "#66BB6A", action: "Monitor normal" },
+  { min: 0.30, max: 0.60, category: "High Moisture",        cropCondition: "Field capacity. Good conditions",                color: "#26A69A", action: "No irrigation needed" },
+  { min: 0.60, max: 1.00, category: "Saturated/Flooded",    cropCondition: "Waterlogged: may cause anaerobic stress",        color: "#1565C0", action: "Drain excess water" },
 ];
 
 // ======================== CROP-SPECIFIC NDVI PROFILES ========================
@@ -287,7 +287,7 @@ export const ndviAlerts: NDVIAlert[] = [
   { id: "al005", indexName: "NDWI",  threshold: 0.60, operator: ">",       alertLevel: "warning",  title: "Waterlogging Risk",     description: "NDWI > 0.60 indicates saturated or flooded conditions",       recommendation: "Drain excess water within 48 hours to prevent root anoxia" },
   { id: "al006", indexName: "NDRE",  threshold: 0.15, operator: "<",       alertLevel: "warning",  title: "Nitrogen Deficiency",   description: "NDRE < 0.15 at vegetative stage indicates N deficiency",      recommendation: "Apply urea top-dressing immediately", crops: ["Rice", "Wheat", "Maize"] },
   { id: "al007", indexName: "LST",   threshold: 35,   operator: ">",       alertLevel: "warning",  title: "Heat Stress Risk",      description: "Land surface temperature > 35°C, crop heat stress likely",    recommendation: "Irrigate, apply KCl foliar, schedule field operations for early morning" },
-  { id: "al008", indexName: "LST",   threshold: 42,   operator: ">",       alertLevel: "critical", title: "Critical Heat Event",   description: "LST > 42°C — severe heat stress, pollen sterility risk",      recommendation: "Emergency irrigation within 6 hours for flowering crops" },
+  { id: "al008", indexName: "LST",   threshold: 42,   operator: ">",       alertLevel: "critical", title: "Critical Heat Event",   description: "LST > 42°C. Severe heat stress, pollen sterility risk",      recommendation: "Emergency irrigation within 6 hours for flowering crops" },
 ];
 
 // ======================== HELPER FUNCTIONS ========================

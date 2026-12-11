@@ -409,7 +409,7 @@ const FieldMap = () => {
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
                   {selectedField
-                    ? `${fields.find(f => f.id === selectedField)?.crop} — expected NDVI range per growth stage`
+                    ? `${fields.find(f => f.id === selectedField)?.crop}. Expected NDVI range per growth stage`
                     : "Select a field above to view crop-specific NDVI thresholds"}
                 </p>
               </CardHeader>
