@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useToast } from "@/hooks/use-toast";
 import { 
   MessageSquare, 
   Plus, 
@@ -76,6 +77,7 @@ const postToStored = (post: Post): StoredForumPost => ({
 });
 
 export const CommunityForum = () => {
+  const { toast } = useToast();
   const [posts, setPosts] = useState<Post[]>(() => getForumPosts().map(storedToPost));
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
@@ -104,6 +106,17 @@ export const CommunityForum = () => {
 
   const handleCreatePost = () => {
     if (!newPost.title || !newPost.content || !newPost.category) {
+      // The button used to return in silence, so a half-filled form looked broken.
+      const missing = [
+        !newPost.title && "a title",
+        !newPost.category && "a category",
+        !newPost.content && "a message",
+      ].filter(Boolean).join(", ");
+      toast({
+        title: "Post not created",
+        description: `Add ${missing} before posting.`,
+        variant: "destructive",
+      });
       return;
     }
 
