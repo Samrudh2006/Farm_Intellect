@@ -146,7 +146,7 @@ const FieldMap = () => {
                 <Layers className="h-4 w-4 mr-1" />
                 Terrain
               </Button>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" aria-label="Map settings">
                 <Settings className="h-4 w-4" />
               </Button>
             </div>
@@ -314,7 +314,7 @@ const FieldMap = () => {
                             <Button size="sm" className="flex-1">
                               View Details
                             </Button>
-                            <Button size="sm" variant="outline">
+                            <Button size="sm" variant="outline" aria-label="Field settings">
                               <Settings className="h-4 w-4" />
                             </Button>
                           </div>

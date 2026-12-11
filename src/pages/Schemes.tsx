@@ -705,7 +705,7 @@ const Schemes = () => {
             <div className="grid gap-4 md:grid-cols-4">
               <div className="relative">
                 <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search schemes..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="pl-10" />
+                <Input placeholder="Search schemes..." aria-label="Search schemes" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="pl-10" />
               </div>
 
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
