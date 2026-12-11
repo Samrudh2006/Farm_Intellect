@@ -27,6 +27,9 @@ const BANNED: Array<{ label: string; pattern: RegExp }> = [
   { label: "15-day forecast", pattern: /15[\s-]day/i },
   { label: "premium market access", pattern: /premium market/i },
   { label: "free trial", pattern: /free trial/i },
+  // The app claimed "22 farmer languages" while three were complete. Any count
+  // of languages now has to come from completeLanguageNames().
+  { label: "language count claim", pattern: /\b2[0-9]\s*(farmer\s*)?languages?\b/i },
 ];
 
 const claimEntries = (map: Record<string, string>) =>

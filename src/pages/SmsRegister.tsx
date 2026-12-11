@@ -1,3 +1,4 @@
+import { completeLanguageNames } from "@/i18n/translations";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
@@ -261,7 +262,7 @@ const SmsRegister = () => {
           <div className="mt-6 grid gap-3 sm:grid-cols-3 text-sm">
             {[
               { icon: Sprout, t: "Crop advisory" },
-              { icon: MessageSquare, t: "22 languages" },
+              { icon: MessageSquare, t: `${completeLanguageNames().length} languages: ${completeLanguageNames().join(", ")}` },
               { icon: ShieldCheck, t: "Free, no spam" },
             ].map(({ icon: Icon, t }) => (
               <div key={t} className="flex items-center gap-2 rounded-md border border-border bg-card p-3">

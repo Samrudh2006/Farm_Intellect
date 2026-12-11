@@ -4271,3 +4271,23 @@ export const translations: Record<Language, Record<string, string>> = {
  sat,
  brx,
 };
+
+/**
+ * The languages the app can actually show, as native names, derived from the
+ * same list the picker filters on. Copy that counts languages has to come from
+ * here: the app once claimed "22 farmer languages" while three were complete
+ * and the rest were still in progress.
+ */
+export const completeLanguageNames = (): string[] =>
+  languageOptions
+    .filter((lang) => lang.code === "en" || COMPLETE_LANGUAGES.includes(lang.code))
+    .map((lang) => lang.nativeName);
+
+export const completeLanguageCount = (): number => completeLanguageNames().length;
+
+export const languageCoverage = () => ({
+  offered: completeLanguageNames(),
+  offeredCount: completeLanguageNames().length,
+  total: languageOptions.length,
+  inProgress: languageOptions.length - completeLanguageNames().length,
+});
