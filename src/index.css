@@ -270,14 +270,14 @@
   }
 
   .tricolor-bar {
-    background: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%);
+    background: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%);
   }
   .tricolor-bar-vertical {
-    background: linear-gradient(180deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%);
+    background: linear-gradient(180deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%);
   }
   .tricolor-bar-top {
     border-top: 3px solid transparent;
-    border-image: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%) 1;
+    border-image: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%) 1;
   }
   .gradient-tricolor {
     background: linear-gradient(135deg, hsl(24 95% 48%), hsl(220 72% 25%), hsl(145 63% 30%));
@@ -311,7 +311,7 @@
 
   /* Tricolor shimmer hover on buttons / badges */
   .tricolor-shimmer {
-    background: linear-gradient(90deg, hsl(24 95% 48%), hsl(var(--tricolor-white)), hsl(145 63% 30%), hsl(24 95% 48%));
+    background: linear-gradient(90deg, hsl(24 95% 48%), hsl(var(--border)), hsl(145 63% 30%), hsl(24 95% 48%));
     background-size: 300% 100%;
   }
   .tricolor-shimmer:hover {
@@ -329,13 +329,13 @@
   /* Tricolor left border accent */
   .tricolor-left-border {
     border-left: 4px solid transparent;
-    border-image: linear-gradient(180deg, hsl(24 95% 48%), hsl(var(--tricolor-white)), hsl(145 63% 30%)) 1;
+    border-image: linear-gradient(180deg, hsl(24 95% 48%), hsl(var(--border)), hsl(145 63% 30%)) 1;
   }
 
   /* Tricolor bottom border */
   .tricolor-bottom {
     border-bottom: 3px solid transparent;
-    border-image: linear-gradient(90deg, hsl(24 95% 48%) 33%, hsl(var(--tricolor-white)) 33%, hsl(var(--tricolor-white)) 66%, hsl(145 63% 30%) 66%) 1;
+    border-image: linear-gradient(90deg, hsl(24 95% 48%) 33%, hsl(var(--border)) 33%, hsl(var(--border)) 66%, hsl(145 63% 30%) 66%) 1;
   }
 
   /* Magnetic hover for cards */
