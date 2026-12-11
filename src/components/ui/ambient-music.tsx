@@ -101,6 +101,7 @@ export const AmbientMusic = () => {
         onClick={toggle}
         className="rounded-full bg-card/90 backdrop-blur-md shadow-lg border border-border hover:bg-primary/10 h-11 w-11 transition-all"
         title={playing ? "Mute ambient sounds" : "Play ambient farm sounds"}
+        aria-label={playing ? "Mute ambient sounds" : "Play ambient farm sounds"}
       >
         {playing ? (
           <Volume2 className="h-5 w-5 text-chakra animate-pulse" />
@@ -115,6 +116,7 @@ export const AmbientMusic = () => {
         onClick={nextTrack}
         className="rounded-full bg-card/90 backdrop-blur-md shadow-lg border border-border hover:bg-primary/10 h-9 w-9 transition-all"
         title="Next track"
+        aria-label="Next ambient track"
       >
         <SkipForward className="h-4 w-4 text-muted-foreground" />
       </Button>

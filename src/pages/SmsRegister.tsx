@@ -229,7 +229,7 @@ const SmsRegister = () => {
                   </div>
 
                   <label className={`flex items-start gap-3 rounded-md border bg-muted/40 p-3 text-sm ${errors.consent ? "border-destructive/60" : "border-border"}`}>
-                    <Checkbox checked={form.consent} onCheckedChange={(v) => { setForm({ ...form, consent: !!v }); clearError("consent"); }} className="mt-0.5" aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "consent-error" : undefined} />
+                    <Checkbox checked={form.consent} onCheckedChange={(v) => { setForm({ ...form, consent: !!v }); clearError("consent"); }} aria-label="I agree to receive SMS alerts from Farm Intellect" className="mt-0.5" aria-invalid={!!errors.consent} aria-describedby={errors.consent ? "consent-error" : undefined} />
                     <span className="text-muted-foreground">
                       I agree to receive SMS from Farm Intellect (free tier and future paid plans) about weather, mandi prices, pest alerts and government schemes.
                       Reply <strong>STOP</strong> to opt out anytime. Standard SMS rates do not apply (we pay for the SMS).
