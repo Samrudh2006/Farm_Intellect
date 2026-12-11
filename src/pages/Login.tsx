@@ -35,6 +35,8 @@ const Login = () => {
 
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const phoneInputRef = useRef<HTMLInputElement | null>(null);
+  const roleButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const lastRoleRef = useRef<string | null>(null);
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showPasskey, setShowPasskey] = useState(false);
@@ -50,6 +52,18 @@ const Login = () => {
   // keyboard user has to tab from the top of the page again.
   useEffect(() => {
     if (selectedRole) phoneInputRef.current?.focus();
+  }, [selectedRole]);
+
+  // Leaving the form with "Back to role selection" removes the button that had
+  // focus, which drops a keyboard user on <body>. Put them back on the card
+  // they came from.
+  useEffect(() => {
+    if (selectedRole) {
+      lastRoleRef.current = selectedRole;
+      return;
+    }
+    const last = lastRoleRef.current;
+    if (last) roleButtonRefs.current[last]?.focus();
   }, [selectedRole]);
 
   const [fieldErrors, setFieldErrors] = useState<{ phone?: string; email?: string; aadhaar?: string; passkey?: string; confirmPasskey?: string }>({});
@@ -606,6 +620,7 @@ const Login = () => {
                 <CardContent className="p-4">
                   <p className="text-sm text-muted-foreground leading-relaxed mb-3">{card.description}</p>
                   <Button
+                    ref={(el) => { roleButtonRefs.current[card.role] = el; }}
                     className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                     size="sm"
                     aria-label={`${t("common.continue")}: ${card.title}`}
