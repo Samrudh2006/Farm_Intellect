@@ -274,12 +274,10 @@
   }
 
   .tricolor-bar {
-    /* Three flag bands, 3px, bounded top and bottom by a hairline so the white
-       third reads as a band instead of vanishing into the cream page. */
-    height: 4px;
+    /* Three flag bands, 6px of colour edge to edge: no border, so what shows is
+       the band itself and not a hairline with a sliver of colour in it. */
+    height: 6px;
     background: linear-gradient(90deg, hsl(var(--saffron)) 0 33.33%, hsl(var(--tricolor-white)) 33.33% 66.66%, hsl(var(--primary)) 66.66% 100%);
-    border-top: 1px solid hsl(var(--border));
-    border-bottom: 1px solid hsl(var(--border));
   }
   .tricolor-bar-vertical {
     background: linear-gradient(180deg, hsl(24 95% 48%) 33.33%, hsl(var(--border)) 33.33%, hsl(var(--border)) 66.66%, hsl(145 63% 30%) 66.66%);
