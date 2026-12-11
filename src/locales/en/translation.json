@@ -414,5 +414,17 @@
   "page.welcome": "Welcome",
   "page.email_address": "Email address",
   "page.passkey": "Passkey",
-  "page.sign_in_failed__please_try_again": "Sign-in failed. Please try again."
+  "page.sign_in_failed__please_try_again": "Sign-in failed. Please try again.",
+  "nav.knowledge": "Knowledge Hub",
+  "page.build_season_wise_crop_plans": "Build season-wise crop plans",
+  "page.field_history": "Field History",
+  "page.track_field_events": "Track field events",
+  "page.scheme_wizard": "Scheme Wizard",
+  "page.match_subsidies___credit": "Match subsidies & credit",
+  "page.get_professional_guidance": "Get professional guidance",
+  "page.ask_an_expert": "Ask an Expert",
+  "page.question_title": "Question Title",
+  "page.priority": "Priority",
+  "page.describe_your_issue": "Describe your issue",
+  "page.submit_to_expert_queue": "Submit to Expert Queue"
 }
