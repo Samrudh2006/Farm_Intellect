@@ -188,7 +188,7 @@ const Index = () => {
       <section className="relative overflow-hidden pb-8 md:pb-16 flex flex-col">
         {/* Photograph band, capped at 420px on desktop */}
         <div className="relative w-full">
-          <div className="relative w-full h-[236px] md:h-[360px] overflow-hidden bg-muted">
+          <div className="relative w-full h-[236px] md:h-[320px] overflow-hidden bg-muted">
             <img
               src={heroFarmingMobile}
               alt={t('landing.hero_image_alt')}
@@ -224,10 +224,10 @@ const Index = () => {
           </motion.div>
         </div>
 
-        <div className="container mx-auto px-4 relative z-10 pt-10 md:pt-20">
-          <div className="max-w-4xl mx-auto text-center space-y-3 md:space-y-6">
+        <div className="container mx-auto px-4 relative z-10 pt-10 md:pt-18">
+          <div className="max-w-4xl mx-auto text-center space-y-3 md:space-y-4">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <Badge className="mb-1 md:mb-4 bg-muted text-muted-foreground border-border text-sm px-4 py-1.5" variant="outline">
+              <Badge className="mb-1 md:mb-1 bg-muted text-muted-foreground border-border text-sm px-4 py-1.5" variant="outline">
                 {t('landing.proudly_indian_badge')}
               </Badge>
             </motion.div>
@@ -243,7 +243,7 @@ const Index = () => {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.8, duration: 0.5 }}
-                className="block text-foreground mt-2"
+                className="block text-foreground mt-2 md:mt-1"
               >
                 {t('hero.subtitle')}
               </motion.span>
@@ -262,7 +262,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.2 }}
-              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-2 md:pt-6"
+              className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-2 md:pt-2"
             >
               <Link to="/login">
                 <Button size="lg" className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 group font-semibold">
