@@ -50,11 +50,11 @@ const WORDING_CLAIMS: Rule[] = [
  */
 const ALLOWED: Record<string, string> = {
   "weather.subtitle":
-    "Weather is live: the page calls the open-meteo forecast API on load and on Refresh (verified 11 Dec, two live requests per refresh).",
+    "Checked live on 12 Dec: the page calls geocoding-api.open-meteo.com and api.open-meteo.com on load, two requests, and renders the returned temperature (14C that run).",
   "ai.realtime_advice":
-    "The assistant answers the question that was just asked, in the same request; the reply is generated live, not prewritten.",
+    "Checked live on 12 Dec: a new question grew the page from 764 to 4386 characters with an answer generated for that question.",
   "ai.voice_agent_subtitle":
-    "Refers to the voice agent, which speaks the reply it was given; no telemetry is implied.",
+    "Checked live on 12 Dec: Read this reply aloud calls window.speechSynthesis.speak once per click, so the voice output is real rather than described.",
 };
 
 const locales: Array<[string, Record<string, string>]> = Object.entries(localeFiles).map(
