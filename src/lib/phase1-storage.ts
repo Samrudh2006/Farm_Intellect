@@ -81,6 +81,20 @@ const readFromStorage = <T,>(key: string, fallback: T): T => {
   return getSecureItem<T>(key, fallback);
 };
 
+// useSyncExternalStore compares snapshots by reference, so a getter that parses
+// the stored JSON on every call returns a new array each time and React reports
+// "Maximum update depth exceeded" (error #185) instead of rendering. These
+// getters hand back the same object until the stored value actually changes.
+const snapshotCache = new Map<string, { raw: string; value: unknown }>();
+const readStable = <T,>(key: string, fallback: T): T => {
+  const fresh = getSecureItem<T>(key, fallback);
+  const raw = JSON.stringify(fresh);
+  const cached = snapshotCache.get(key);
+  if (cached && cached.raw === raw) return cached.value as T;
+  snapshotCache.set(key, { raw, value: fresh });
+  return fresh;
+};
+
 let cachedSummary: any = null;
 
 const writeToStorage = <T,>(key: string, value: T) => {
@@ -90,7 +104,7 @@ const writeToStorage = <T,>(key: string, value: T) => {
 };
 
 
-export const getCropPlans = () => readFromStorage<StoredCropEntry[]>(CROP_PLANS_KEY, []);
+export const getCropPlans = () => readStable<StoredCropEntry[]>(CROP_PLANS_KEY, []);
 
 export const saveCropPlans = (plans: StoredCropEntry[]) => {
   writeToStorage(CROP_PLANS_KEY, plans);
@@ -115,7 +129,7 @@ export const savePolls = (polls: StoredPoll[]) => {
   writeToStorage(POLLS_KEY, polls);
 };
 
-export const getFieldHistoryEntries = () => readFromStorage<FieldHistoryEntry[]>(FIELD_HISTORY_KEY, []);
+export const getFieldHistoryEntries = () => readStable<FieldHistoryEntry[]>(FIELD_HISTORY_KEY, []);
 
 export const saveFieldHistoryEntries = (entries: FieldHistoryEntry[]) => {
   writeToStorage(FIELD_HISTORY_KEY, entries);
