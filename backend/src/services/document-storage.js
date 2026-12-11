@@ -42,11 +42,25 @@ const ensureBucket = () => {
   if (!bucketPromise) {
     bucketPromise = supabaseAdminClient.storage
       .createBucket(BUCKET, { public: false })
-      .then(({ error }) => {
+      .then(async ({ error }) => {
         if (!error) return true;
-        if (/already exists|duplicate/i.test(error.message || '')) return true;
-        logger.error('Document bucket unavailable:', error.message);
-        return false;
+        if (!/already exists|duplicate/i.test(error.message || '')) {
+          logger.error('Document bucket unavailable:', error.message);
+          return false;
+        }
+        // A bucket of the same name that already existed must not be public:
+        // documents are streamed back through the API, so a public bucket would
+        // make every file readable by anyone who guessed its path.
+        const { data, error: readError } = await supabaseAdminClient.storage.getBucket(BUCKET);
+        if (readError) {
+          logger.error('Document bucket check failed:', readError.message);
+          return false;
+        }
+        if (data && data.public) {
+          logger.error('Document bucket is public; refusing to store documents in it');
+          return false;
+        }
+        return true;
       })
       .catch((error) => {
         logger.error('Document bucket check failed:', error?.message || error);
