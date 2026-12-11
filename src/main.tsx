@@ -34,10 +34,14 @@ if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-s
 // The worker URL carries the build id, so every deploy installs a different
 // worker: its cache names change with it, the activate handler drops the old
 // caches, and a stale worker cannot keep serving the previous index.html.
+//
+// This registers public/sw.js, the versioned worker. public/service-worker.js
+// is the older unversioned worker (it hardcodes the farm-intellect-v1 cache);
+// it stays in the repo for reference but nothing registers it any more.
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register(`${import.meta.env.BASE_URL}service-worker.js?v=${__BUILD_ID__}`)
+      .register(`${import.meta.env.BASE_URL}sw.js?v=${__BUILD_ID__}`)
       .then((registration) => {
         setInterval(() => registration.update(), 60 * 1000);
 
