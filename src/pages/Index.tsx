@@ -299,7 +299,7 @@ const Index = () => {
       </section>
 
       {/* SMS-for-feature-phones banner */}
-      <section className="py-14 lg:py-16 bg-muted/40 border-y border-border">
+      <section className="py-16 lg:py-28 bg-muted/40 border-y border-border">
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left md:justify-between md:items-start">
             <div className="max-w-2xl">
@@ -493,7 +493,7 @@ const Index = () => {
       </section>
 
       {/* Footer */}
-      <footer className="bg-card border-t border-border py-14 lg:py-16">
+      <footer className="bg-card border-t border-border py-16 lg:py-28">
         <div className="container mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0 }}
