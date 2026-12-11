@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LocationSelector } from "@/components/ui/location-selector";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchWeatherByCity } from "@/lib/openMeteo";
 import { 
   CloudSun, 
   MapPin, 
@@ -112,57 +112,33 @@ const Weather = () => {
     setWeatherError(null);
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("weather", { body: { city } });
-      if (error) throw new Error("Weather fetch failed");
-      if (!data?.current) throw new Error("Location not found");
+      const data = await fetchWeatherByCity(city);
       const cur = data.current;
-      const fore = data.forecast;
 
       setCurrentWeather({
-        temp: Math.round(cur.main.temp),
-        feelsLike: Math.round(cur.main.feels_like),
-        humidity: cur.main.humidity,
-        wind: Math.round(cur.wind.speed * 3.6),
-        visibility: cur.visibility ? parseFloat((cur.visibility / 1000).toFixed(1)) : 10,
-        pressure: cur.main.pressure,
-        condition: cur.weather[0].main,
-        description: cur.weather[0].description,
-        icon: cur.weather[0].icon,
-        location: `${cur.name}, ${cur.sys.country}`,
+        temp: cur.temp,
+        feelsLike: cur.feelsLike,
+        humidity: cur.humidity,
+        wind: cur.wind,
+        visibility: cur.visibility,
+        pressure: cur.pressure,
+        condition: cur.condition,
+        description: cur.description,
+        icon: "",
+        location: cur.location,
       });
 
-      const dailyMap = new Map<string, { temps: number[]; conditions: string[]; descriptions: string[]; rain: number; winds: number[]; humidities: number[] }>();
-      for (const item of fore.list) {
-        const date = item.dt_txt.split(" ")[0];
-        if (!dailyMap.has(date)) {
-          dailyMap.set(date, { temps: [], conditions: [], descriptions: [], rain: 0, winds: [], humidities: [] });
-        }
-        const day = dailyMap.get(date)!;
-        day.temps.push(item.main.temp);
-        day.conditions.push(item.weather[0].main);
-        day.descriptions.push(item.weather[0].description);
-        day.rain += (item.rain?.["3h"] || 0);
-        day.winds.push(item.wind.speed * 3.6);
-        day.humidities.push(item.main.humidity);
-      }
-
-      const forecastDays: ForecastDay[] = [];
-      let i = 0;
-      for (const [date, data] of dailyMap) {
-        const d = new Date(date);
-        forecastDays.push({
-          date,
-          dayName: i === 0 ? t('calendar.today') : d.toLocaleDateString("en-IN", { weekday: "short" }),
-          tempMax: Math.round(Math.max(...data.temps)),
-          tempMin: Math.round(Math.min(...data.temps)),
-          condition: getMostCommon(data.conditions),
-          description: getMostCommon(data.descriptions),
-          rain: Math.round(data.rain),
-          wind: Math.round(data.winds.reduce((a, b) => a + b, 0) / data.winds.length),
-          humidity: Math.round(data.humidities.reduce((a, b) => a + b, 0) / data.humidities.length),
-        });
-        i++;
-      }
+      const forecastDays: ForecastDay[] = data.days.map((day, i) => ({
+        date: day.date,
+        dayName: i === 0 ? t('calendar.today') : new Date(day.date).toLocaleDateString("en-IN", { weekday: "short" }),
+        tempMax: day.tempMax,
+        tempMin: day.tempMin,
+        condition: day.condition,
+        description: day.description,
+        rain: day.rain,
+        wind: day.wind,
+        humidity: day.humidity,
+      }));
       setForecast(forecastDays);
 
       // Smart alerts from real data
