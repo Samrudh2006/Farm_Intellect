@@ -31,17 +31,12 @@ interface Prefs {
 
 const DEFAULT_PREFS: Prefs = { crop_enabled: true, weather_enabled: true, market_enabled: true, push_enabled: true };
 
-type NotificationCenterProps = {
-  /**
-   * Heading level for the "Notifications" title. The farmer notifications page
-   * has no other heading, so this title is its h1; the merchant, expert and
-   * admin pages already render their own h1 above it, so they pass "h2" and
-   * keep a single h1 per page.
-   */
+interface NotificationCenterProps {
+  /** Heading level for the panel title. Pages that already render an h1 pass "h2". */
   headingLevel?: "h1" | "h2";
-};
+}
 
-export const NotificationCenter = ({ headingLevel = "h1" }: NotificationCenterProps = {}) => {
+export const NotificationCenter = ({ headingLevel = "h2" }: NotificationCenterProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const { permission, requestPermission } = usePushNotifications();

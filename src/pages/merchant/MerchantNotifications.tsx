@@ -32,7 +32,7 @@ const MerchantNotifications = () => {
             </p>
           </div>
           
-          <NotificationCenter headingLevel="h2" />
+          <NotificationCenter />
         </div>
       </main>
     </div>

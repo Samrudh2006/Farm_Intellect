@@ -24,7 +24,7 @@ const Notifications = () => {
 
       <main id="main-content" tabIndex={-1} className="space-y-6 p-6 md:ml-64">
         <AlertEnginePanel />
-        <NotificationCenter />
+        <NotificationCenter headingLevel="h1" />
       </main>
     </div>
   );
