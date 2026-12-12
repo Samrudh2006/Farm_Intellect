@@ -249,9 +249,37 @@ const AdminSms = () => {
       toast({ title: "Dispatch failed", description: error.message, variant: "destructive" });
       return;
     }
+
+    const provider = String(data?.provider ?? "the SMS provider");
+    const providerConfigured = data?.providerConfigured as boolean | undefined;
+    const total = Number(data?.total ?? 0);
+    const sent = Number(data?.sent ?? 0);
+    const skipped = Number(data?.skipped ?? 0);
+
+    // The function only counts a message as skipped when the run is a dry run or the provider
+    // has no key, and this call is never a dry run. A skipped run is a failure, not a dispatch.
+    if (providerConfigured === false || (sent === 0 && skipped > 0)) {
+      toast({
+        title: "Nothing was dispatched",
+        description: `${provider} is not configured for this project, so ${skipped} message${skipped === 1 ? "" : "s"} were skipped and none were sent.`,
+        variant: "destructive",
+      });
+      void load();
+      return;
+    }
+
+    if (total === 0) {
+      toast({
+        title: "No subscribers to dispatch to",
+        description: "Nothing was sent because there are no subscribers for this alert yet.",
+      });
+      void load();
+      return;
+    }
+
     toast({
       title: retryFailed ? "Retry batch complete" : "Batch dispatched",
-      description: `Sent ${data?.sent ?? 0} • Failed ${data?.failed ?? 0} • Blocked ${data?.blocked ?? 0} • Skipped ${data?.skipped ?? 0}`,
+      description: `Sent ${sent} • Failed ${data?.failed ?? 0} • Blocked ${data?.blocked ?? 0} • Skipped ${skipped}`,
     });
     void load();
   };

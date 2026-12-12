@@ -231,6 +231,7 @@ Deno.serve(async (req) => {
       });
     }
 
+    const providerConfigured = provider === "msg91" ? !!MSG91_AUTH_KEY : !!(GUPSHUP_API_KEY && GUPSHUP_SOURCE);
     const subscribers = await loadSubscribers(kind, limit, retryFailed);
 
     let sent = 0;
@@ -256,7 +257,6 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      const providerConfigured = provider === "msg91" ? !!MSG91_AUTH_KEY : !!(GUPSHUP_API_KEY && GUPSHUP_SOURCE);
       if (dryRun || !providerConfigured) {
         skipped++;
         logs.push({
@@ -303,6 +303,7 @@ Deno.serve(async (req) => {
       ok: true,
       kind,
       provider,
+      providerConfigured,
       retryFailed,
       total: subscribers.length,
       sent,
