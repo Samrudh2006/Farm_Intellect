@@ -9,9 +9,12 @@
 // }
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
+// The supabase-js client sends the four x-supabase-* headers below, and a preflight that does
+// not allow them fails before the request leaves the browser. The other functions in this
+// project allow them; without them the admin Send buttons fail with net::ERR_FAILED.
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
