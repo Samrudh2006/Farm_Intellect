@@ -50,7 +50,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
   const loadDocuments = async () => {
     try {
       setLoadingDocuments(true);
-      const response = await apiFetch<{ documents: Document[] }>("/api/documents/my-documents");
+      const response = await apiFetch<{ documents: Document[] }>("/documents/my-documents");
       setDocuments(response.documents);
     } catch (err) {
       setError(describeApiFailure(err, "The document library"));
@@ -118,7 +118,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
       formData.append("document", selectedFile);
       formData.append("type", documentType);
 
-      const response = await apiFetch<{ document: Document }>("/api/documents/upload", {
+      const response = await apiFetch<{ document: Document }>("/documents/upload", {
         method: "POST",
         body: formData,
       });
@@ -152,7 +152,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
       }
 
       const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch(`${apiBaseUrl}/api/documents/download/${id}`, {
+      const response = await fetch(`${apiBaseUrl}/documents/download/${id}`, {
         headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : undefined,
       });
 
@@ -174,7 +174,7 @@ export const DocumentUpload = ({ onUploadComplete }: DocumentUploadProps) => {
 
   const deleteDocument = async (id: string) => {
     try {
-      await apiFetch(`/api/documents/${id}`, { method: "DELETE" });
+      await apiFetch(`/documents/${id}`, { method: "DELETE" });
       setDocuments((current) => current.filter((document) => document.id !== id));
       toast({ title: "Document deleted", description: "The document was removed successfully." });
     } catch (err) {
