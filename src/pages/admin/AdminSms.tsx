@@ -15,6 +15,17 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { MessageSquare, Search, Send, Users, CheckCircle2, XCircle, Upload, CalendarClock, IndianRupee } from "lucide-react";
 
+type PanelKey = "subs" | "logs" | "schedules" | "templates" | "billing" | "payments" | "optout";
+
+// supabase-js resolves query errors instead of throwing them, so a panel whose query failed
+// would otherwise render an empty table or a row of zeros and read as "nothing has happened yet".
+const LoadFailure = ({ label, message }: { label: string; message?: string }) =>
+  message ? (
+    <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+      {label} could not be loaded: {message}
+    </p>
+  ) : null;
+
 type SmsKind = "weather" | "market" | "crop" | "scheme";
 
 interface Subscriber {
@@ -146,6 +157,8 @@ const AdminSms = () => {
   const [subs, setSubs] = useState<Subscriber[]>([]);
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [schedules, setSchedules] = useState<ScheduleRow[]>([]);
+  // Which of the seven queries failed, so a failed panel says so instead of showing zeros.
+  const [loadErrors, setLoadErrors] = useState<Partial<Record<PanelKey, string>>>({});
   const [templates, setTemplates] = useState<TemplateRow[]>([]);
   const [billingAccounts, setBillingAccounts] = useState<BillingAccountRow[]>([]);
   const [payments, setPayments] = useState<PaymentRow[]>([]);
@@ -193,6 +206,25 @@ const AdminSms = () => {
     setBillingAccounts((billingRes.data as unknown as BillingAccountRow[]) ?? []);
     setPayments((paymentsRes.data as unknown as PaymentRow[]) ?? []);
     setOptOutEvents((optOutRes.data as unknown as OptOutRow[]) ?? []);
+
+    const errors: Partial<Record<PanelKey, string>> = {};
+    if (subsRes.error) errors.subs = subsRes.error.message;
+    if (logsRes.error) errors.logs = logsRes.error.message;
+    if (schedulesRes.error) errors.schedules = schedulesRes.error.message;
+    if (templatesRes.error) errors.templates = templatesRes.error.message;
+    if (billingRes.error) errors.billing = billingRes.error.message;
+    if (paymentsRes.error) errors.payments = paymentsRes.error.message;
+    if (optOutRes.error) errors.optout = optOutRes.error.message;
+    setLoadErrors(errors);
+
+    const failedPanels = Object.keys(errors) as PanelKey[];
+    if (failedPanels.length > 0) {
+      toast({
+        title: "Some SMS data could not be loaded",
+        description: `Failed: ${failedPanels.join(", ")}. ${errors[failedPanels[0]] ?? ""}`.trim(),
+        variant: "destructive",
+      });
+    }
     setLoading(false);
   };
 
@@ -462,6 +494,7 @@ const AdminSms = () => {
                 </div>
               </CardHeader>
               <CardContent className="overflow-x-auto">
+                <LoadFailure label="Subscribers" message={loadErrors.subs} />
                 {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : filtered.length === 0 ? (
                   <p className="text-sm text-muted-foreground">No subscribers yet. Share <code>/sms-register</code>.</p>
                 ) : (
@@ -513,6 +546,7 @@ const AdminSms = () => {
             <Card>
               <CardHeader><CardTitle>Weekly schedule builder</CardTitle></CardHeader>
               <CardContent className="space-y-4">
+                <LoadFailure label="Schedules" message={loadErrors.schedules} />
                 <div className="grid gap-3 sm:grid-cols-5">
                   <div className="space-y-1"><Label>Name</Label><Input value={newSchedule.name} onChange={(e) => setNewSchedule((s) => ({ ...s, name: e.target.value }))} /></div>
                   <div className="space-y-1">
@@ -558,6 +592,7 @@ const AdminSms = () => {
             <Card>
               <CardHeader><CardTitle>Template editor (language fallback ready)</CardTitle></CardHeader>
               <CardContent className="space-y-3">
+                <LoadFailure label="Templates" message={loadErrors.templates} />
                 <div className="grid gap-3 sm:grid-cols-4">
                   <div className="space-y-1"><Label>Key</Label><Input value={newTemplate.key} onChange={(e) => setNewTemplate((s) => ({ ...s, key: e.target.value }))} /></div>
                   <div className="space-y-1"><Label>Language</Label><Input value={newTemplate.language} onChange={(e) => setNewTemplate((s) => ({ ...s, language: e.target.value }))} /></div>
@@ -588,6 +623,8 @@ const AdminSms = () => {
             <Card>
               <CardHeader><CardTitle>Billing placeholders and plan monitor</CardTitle></CardHeader>
               <CardContent className="space-y-4">
+                <LoadFailure label="Billing accounts" message={loadErrors.billing} />
+                <LoadFailure label="Payment transactions" message={loadErrors.payments} />
                 <div className="grid gap-4 sm:grid-cols-3">
                   <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Billing accounts</div><div className="text-2xl font-bold">{billingAccounts.length}</div></CardContent></Card>
                   <Card><CardContent className="p-4"><div className="text-xs text-muted-foreground">Monthly budget</div><div className="text-2xl font-bold">₹{(totalBudget / 100).toLocaleString("en-IN")}</div></CardContent></Card>
@@ -617,6 +654,7 @@ const AdminSms = () => {
             <Card>
               <CardHeader><CardTitle>Failed-delivery retry queue</CardTitle></CardHeader>
               <CardContent className="space-y-3">
+                <LoadFailure label="Delivery log" message={loadErrors.logs} />
                 <div className="flex flex-wrap gap-2">
                   {(["weather", "market", "crop", "scheme"] as SmsKind[]).map((kind) => (
                     <Button key={kind} variant="outline" disabled={sending} onClick={() => void sendBatch(kind, true)}>Retry {kind} failures</Button>
@@ -645,6 +683,7 @@ const AdminSms = () => {
             <Card>
               <CardHeader><CardTitle>STOP / opt-out audit</CardTitle></CardHeader>
               <CardContent className="overflow-x-auto">
+                <LoadFailure label="Opt-out events" message={loadErrors.optout} />
                 <table className="w-full min-w-[660px] text-sm">
                   <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2">Phone</th><th>Keyword</th><th>Source</th><th>At</th></tr></thead>
                   <tbody>
