@@ -241,14 +241,35 @@ const AdminSms = () => {
 
   const sendBatch = async (kind: SmsKind, retryFailed = false) => {
     setSending(true);
-    const { data, error } = await supabase.functions.invoke("sms-dispatcher", {
-      body: { kind, dryRun: false, limit: 100, retryFailed },
-    });
-    setSending(false);
-    if (error) {
-      toast({ title: "Dispatch failed", description: error.message, variant: "destructive" });
+    // Called with plain fetch rather than supabase.functions.invoke: the client adds four
+    // x-supabase-* headers, and the deployed function's preflight does not allow them, so the
+    // invoke failed with net::ERR_FAILED before the request left the browser. This sends only
+    // the headers the function allows.
+    let data: Record<string, unknown> | null = null;
+    try {
+      const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+      const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined;
+      if (!url || !key) throw new Error("Supabase is not configured for this build.");
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token ?? key;
+      const res = await fetch(`${url}/functions/v1/sms-dispatcher`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ kind, dryRun: false, limit: 100, retryFailed }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) throw new Error(String(payload?.error ?? `Dispatcher returned ${res.status}`));
+      data = payload;
+    } catch (dispatchError) {
+      setSending(false);
+      toast({
+        title: "Dispatch failed",
+        description: dispatchError instanceof Error ? dispatchError.message : "Unknown error",
+        variant: "destructive",
+      });
       return;
     }
+    setSending(false);
 
     const provider = String(data?.provider ?? "the SMS provider");
     const providerConfigured = data?.providerConfigured as boolean | undefined;
