@@ -1,25 +1,31 @@
 import { supabase, hasSupabaseEnv } from "@/integrations/supabase/client";
-import { buildOfflineUrl, enqueueOfflineRequest } from "@/lib/offlineSync";
+import { enqueueOfflineRequest } from "@/lib/offlineSync";
 
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
 
-// Determine API base URL based on environment
+// Callers pass paths that start with /api, so the base has to end with that same /api root
+// exactly once. The Pages build sets a bare origin (https://farm-intellect.onrender.com)
+// and the Vercel build has no env var, so both end up with the /api root here instead of one
+// host requesting /api/api/... and the other dropping it.
 const getApiBaseUrl = (): string => {
-  // If explicitly configured via env var, use that (e.g., external backend URL)
+  const withApiRoot = (base: string) => (/\/api$/.test(base) ? base : `${base}/api`);
+
   if (configuredBaseUrl) {
-    return configuredBaseUrl.replace(/\/$/, "");
+    return withApiRoot(configuredBaseUrl.replace(/\/+$/, ""));
   }
-  
-  // In development, use localhost:3001 (local Express backend)
+
   if (import.meta.env.DEV) {
-    return "http://localhost:3001";
+    return "http://localhost:3001/api";
   }
-  
-  // In production (Vercel), use /api (backend runs on same Vercel project)
+
   return "/api";
 };
 
 export const apiBaseUrl = getApiBaseUrl();
+
+// A path may or may not repeat the /api root the base already carries.
+export const apiUrl = (path: string): string =>
+  `${apiBaseUrl}${path.replace(/^\/api(?=\/|$)/, "")}`;
 
 export class ApiError extends Error {
   status: number;
@@ -56,7 +62,7 @@ export const apiFetch = async <T>(path: string, init: RequestInit = {}): Promise
 
   if (typeof navigator !== "undefined" && !navigator.onLine && canQueue) {
     enqueueOfflineRequest({
-      url: buildOfflineUrl(path),
+      url: apiUrl(path),
       method,
       headers: Object.fromEntries(headers.entries()),
       body: typeof init.body === "string" ? init.body : init.body ? JSON.stringify(init.body) : undefined,
@@ -68,14 +74,14 @@ export const apiFetch = async <T>(path: string, init: RequestInit = {}): Promise
 
   let response: Response;
   try {
-    response = await fetch(`${apiBaseUrl}${path}`, {
+    response = await fetch(apiUrl(path), {
       ...init,
       headers,
     });
   } catch (error) {
     if (canQueue) {
       enqueueOfflineRequest({
-        url: buildOfflineUrl(path),
+        url: apiUrl(path),
         method,
         headers: Object.fromEntries(headers.entries()),
         body: typeof init.body === "string" ? init.body : init.body ? JSON.stringify(init.body) : undefined,
