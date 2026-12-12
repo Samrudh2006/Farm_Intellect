@@ -278,7 +278,11 @@
        old sheet gave it none, so without this it collapses and disappears. The
        reference render at d65f097 measures 6 rows of colour, edge to edge. */
     height: 6px;
-    background: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%);
+    /* The middle band is off-white, not pure white, and the whole bar carries a
+       hairline top and bottom edge: on a white page a pure white middle reads as
+       a gap between two blocks instead of one bar with three bands. */
+    background: linear-gradient(90deg, hsl(24 95% 48%) 33.33%, hsl(40 30% 96%) 33.33%, hsl(40 30% 96%) 66.66%, hsl(145 63% 30%) 66.66%);
+    box-shadow: inset 0 1px 0 hsl(220 12% 86%), inset 0 -1px 0 hsl(220 12% 86%);
   }
   .tricolor-bar-vertical {
     background: linear-gradient(180deg, hsl(24 95% 48%) 33.33%, hsl(var(--tricolor-white)) 33.33%, hsl(var(--tricolor-white)) 66.66%, hsl(145 63% 30%) 66.66%);
