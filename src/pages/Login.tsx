@@ -383,6 +383,16 @@ const Login = () => {
     }
   };
 
+  // A function that was never deployed answers the browser with a failed preflight, which
+  // reaches JavaScript as an opaque transport error. A simple GET needs no preflight, so a 404
+  // there is a straight answer: the function is not deployed on this project.
+  const edgeFunctionMissing = async (name: string): Promise<boolean> => {
+    const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+    if (!url) return false;
+    const probe = await fetch(`${url}/functions/v1/${name}`).catch(() => null);
+    return probe?.status === 404;
+  };
+
   // ── Real SMS OTP via edge function ──
   const sendRealOTP = async (phone: string, purpose: string) => {
     const fullPhone = `+91${phone.replace(/\D/g, "")}`;
@@ -390,6 +400,9 @@ const Login = () => {
       body: { phone: fullPhone, purpose },
     });
     if (error || !data?.success) {
+      if (await edgeFunctionMissing("send-otp")) {
+        throw new Error("The OTP service is not deployed on this project, so no code can be sent.");
+      }
       throw new Error(data?.error || error?.message || "Failed to send OTP");
     }
   };
@@ -436,7 +449,10 @@ const Login = () => {
       });
 
       if (verifyError || !data?.verified) {
-        toast({ title: t("auth.error"), description: data?.error || "Invalid OTP. Please try again.", variant: "destructive" });
+        const description = (await edgeFunctionMissing("verify-otp"))
+          ? "The OTP service is not deployed on this project, so no code can be verified."
+          : data?.error || "Invalid OTP. Please try again.";
+        toast({ title: t("auth.error"), description, variant: "destructive" });
         setLoading(false);
         return;
       }
