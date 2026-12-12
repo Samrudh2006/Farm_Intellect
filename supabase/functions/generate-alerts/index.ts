@@ -1,5 +1,6 @@
 // Generates crop, weather, and market-price push notifications for users.
-// Triggered by pg_cron (daily) or invoked manually by admins.
+// Invoked manually by an admin. Nothing schedules it: this project has no pg_cron extension,
+// and no migration in the repo creates a job for it, so the earlier "triggered daily" note was wrong.
 // Uses service_role to bypass RLS on notifications. Respects notification_preferences.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
