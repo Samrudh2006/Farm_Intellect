@@ -265,11 +265,20 @@ const AdminSms = () => {
       data = payload;
     } catch (dispatchError) {
       setSending(false);
-      toast({
-        title: "Dispatch failed",
-        description: dispatchError instanceof Error ? dispatchError.message : "Unknown error",
-        variant: "destructive",
-      });
+      let description = dispatchError instanceof Error ? dispatchError.message : "Unknown error";
+      // A preflight that the gateway rejects surfaces in the browser only as "Failed to fetch",
+      // so ask the gateway plainly: a simple GET needs no preflight and a 404 there means the
+      // function was never deployed on this project.
+      if (/failed to fetch/i.test(description)) {
+        const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+        if (url) {
+          const probe = await fetch(`${url}/functions/v1/sms-dispatcher`).catch(() => null);
+          if (probe && probe.status === 404) {
+            description = "The sms-dispatcher function is not deployed on this Supabase project, so nothing can be sent.";
+          }
+        }
+      }
+      toast({ title: "Dispatch failed", description, variant: "destructive" });
       return;
     }
     setSending(false);
