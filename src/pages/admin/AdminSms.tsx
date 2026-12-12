@@ -258,7 +258,10 @@ const AdminSms = () => {
         body: JSON.stringify({ kind, dryRun: false, limit: 100, retryFailed }),
       });
       const payload = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!res.ok) throw new Error(String(payload?.error ?? `Dispatcher returned ${res.status}`));
+      if (res.status === 404) {
+        throw new Error("The sms-dispatcher function is not deployed on this Supabase project, so nothing can be sent.");
+      }
+      if (!res.ok) throw new Error(String(payload?.message ?? payload?.error ?? `Dispatcher returned ${res.status}`));
       data = payload;
     } catch (dispatchError) {
       setSending(false);
