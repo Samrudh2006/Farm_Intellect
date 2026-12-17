@@ -506,6 +506,10 @@ const Index = () => {
              <p className="text-sm text-muted-foreground mt-4">
                {t('landing.footer_copyright')}
              </p>
+             <nav className="mt-4 flex items-center justify-center gap-5 text-sm" aria-label="Legal">
+               <a href={`${import.meta.env.BASE_URL}privacy.html`} className="text-muted-foreground underline-offset-4 hover:text-chakra hover:underline">Privacy</a>
+               <a href={`${import.meta.env.BASE_URL}terms.html`} className="text-muted-foreground underline-offset-4 hover:text-chakra hover:underline">Terms</a>
+             </nav>
           </motion.div>
         </div>
       </footer>
