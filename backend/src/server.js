@@ -63,10 +63,16 @@ const io = new Server(server, {
 const PORT = process.env.PORT || 3001;
 
 // Rate limiting
+// Health checks are exempt. Uptime monitors, the platform's own probes and a
+// person reloading the page all hit these routes, and a limiter must never be
+// what answers them: a 429 on /health reads as a dead service and no monitor
+// can tell the two apart.
+const HEALTH_PATHS = new Set(['/health', '/api/health']);
 const limiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000, // 15 minutes
   max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100,
-  message: 'Too many requests from this IP, please try again later.'
+  message: 'Too many requests from this IP, please try again later.',
+  skip: (req) => HEALTH_PATHS.has(req.path)
 });
 
 const authLimiter = rateLimit({
